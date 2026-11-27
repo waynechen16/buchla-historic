@@ -16,3 +16,6 @@ _autosave-*
 .DS_Store
 __pycache__/
 *.pyc
+
+# --- Slide decks use a confidential corporate template: keep local ---
+206/docs/presentation/

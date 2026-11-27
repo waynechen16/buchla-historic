@@ -92,7 +92,6 @@ Every departure from the original schematic is recorded in [SPEC §2 and §5](do
 | PCB faceplate | [kicad/206-panel.kicad_pcb](kicad/206-panel.kicad_pcb) | `gen_panel.py` → `gen_panel_pcb.py` → `check_panel_pcb.py` |
 | BOM | [interactive HTML](docs/bom/206_ibom.html), [CSV](docs/206_bom.csv), [hardware](docs/206_hardware.csv) | `gen_ibom.py` |
 | Board images | [front copper](docs/pcb/206_copper_front.png), [back copper](docs/pcb/206_copper_back.png), [top](docs/pcb/206_top.png), [bottom](docs/pcb/206_bottom.png) | KiCad export |
-| Slides | [project review (English)](docs/presentation/Buchla206_Project_Review.pptx), [Traditional Chinese](docs/presentation/Buchla206_Project_Review_TC.pptx) | — |
 | Reviews | [Gemini, circuit](docs/reviews/2026-11-25_gemini.md), [Gemini, PCB](docs/reviews/2026-11-26_gemini_pcb.md), [SI/PI](docs/reviews/2026-11-26_si_pi.md), [SC-208N fader study](docs/reviews/2026-11-27_fader_sc208n.md) | — |
 
 `panel/alt_*` holds panel variants that were evaluated and not used: black panel, aluminium, MTS-102 toggles, 30 mm faders.
