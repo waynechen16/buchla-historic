@@ -1,20 +1,22 @@
 # Buchla Historic
 
-以 Eurorack 3U 重建 Buchla 歷史模組的系列專案。
+A series of Eurorack 3U rebuilds of historic Buchla modules.
 
-| 模組 | 功能 | 狀態 |
+| Module | Function | Status |
 |---|---|---|
-| [206](206/README.md) | 雙 3 聲道混音器（16 HP） | 電路圖、主板 PCB rev B、PCB 面板 rev A 完成；未送廠 |
+| [206](206/README.md) | Dual three-channel mixer (16 HP) | Schematic, main PCB rev B and PCB faceplate rev A done; not yet fabricated |
 
-## 系列慣例
+## Series conventions
 
-- **電路**：拓樸與阻容值照原圖；零件用現代品，SMT 為主。每一處偏離都要寫進該模組的 SPEC。
-- **電源**：±12V，2×5 Eurorack 接頭（pin 1/2 = −12V，紅線側），每軌一顆串聯 Schottky + 10R + 10µF。
-- **介面**：3.5mm 插孔。命名從原圖位號開始，新增零件的位號接在原圖最大號之後。
-- **可追溯**：網表每個零件標 `1970`（原圖）或 `new`（新增）。
-- **面板**：依原機比例與字樣復刻到 3U，不使用 Buchla 或 MEMS 的商標。
-- **reference/**：原始掃描與他人的組裝文件，只供本機查閱，不隨專案發布、不改動。
+- **Circuit:** topology and component values follow the original schematic. Parts are modern, mostly SMT. Every departure is recorded in the module's SPEC.
+- **Power:** ±12 V on a 2×5 Eurorack header (pins 1/2 = −12 V, red stripe side). Each rail has a series Schottky + 10 Ω + 10 µF.
+- **Interface:** 3.5 mm jacks. Reference designators start from the original schematic's; new parts are numbered after the original's highest number.
+- **Traceability:** every part in the netlist is tagged `1970` (original schematic) or `new` (added).
+- **Panel:** the original's proportions and lettering are reproduced at 3U, without Buchla or MEMS trademarks.
+- **reference/:** original scans and other people's build documents. They are for local reference only, are not distributed with the project, and are never edited.
 
-## 新增模組
+## Adding a module
 
-複製 `_template/` 為新模組編號，填 `docs/SPEC.md`。流程：原始資料 → 差異核對 → 網表與計算 → **規格審查** → KiCad 電路圖 → PCB → 面板。
+Copy `_template/` to a folder named after the module number and fill in `docs/SPEC.md`. The workflow is: source documents → cross-check discrepancies → netlist and calculations → **spec review** → KiCad schematic → PCB → panel.
+
+Module specs and review notes are written in Traditional Chinese.
