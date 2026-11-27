@@ -20,3 +20,16 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 Copy `_template/` to a folder named after the module number and fill in `docs/SPEC.md`. The workflow is: source documents → cross-check discrepancies → netlist and calculations → **spec review** → KiCad schematic → PCB → panel.
 
 Module specs and review notes are written in Traditional Chinese.
+
+## License
+
+Copyright 2026 Wayne Chen.
+
+The hardware designs in this repository are licensed under the [CERN Open Hardware Licence Version 2 – Strongly Reciprocal](LICENSE) (CERN-OHL-S-2.0). This covers the schematics, PCB and panel files, netlists, BOMs, documentation and the generator scripts that produce them. You may study, modify, make and distribute them, but modified versions you distribute must be released under the same licence with their source.
+
+These files are **not** covered by this licence:
+
+- Third-party 3D models such as `*/kicad/*.3dshapes/*.step`. They are the manufacturers' models (Bourns, Thonk, Dailywell, …), included only for KiCad 3D views, and remain under their owners' terms.
+- Original Buchla schematics and other people's build documents. They are not in this repository.
+
+"Buchla" is a trademark of its respective owner and is used here only to identify the historic modules these designs are based on.

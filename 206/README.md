@@ -132,3 +132,7 @@ All five checks must print `RESULT: ALL PASS`.
 - The circuit is based on the hand-drawn Buchla Associates schematic B2060 (1970-07-02), cross-checked against the 206M BOM and assembly drawings. These source documents are other people's work. They are kept in a local `reference/` folder for study and are **not included in this project**.
 - The R40 analysis draws on the [Buchla 205 page at modularsynthesis.com](https://www.modularsynthesis.com/roman/buchla205/205dmm.htm).
 - This is a personal restoration study. It is not affiliated with Buchla & Associates or the holders of its trademarks.
+
+## License
+
+[CERN-OHL-S-2.0](../LICENSE). The manufacturer 3D models in `kicad/206.3dshapes/` are not covered and remain under their owners' terms. See the [series README](../README.md#license) for details.
