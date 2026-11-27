@@ -1,0 +1,18 @@
+# --- Third-party originals: keep locally, never commit (CLAUDE.md: reference/ is read-only, not for distribution) ---
+*/reference/*
+!*/reference/.gitkeep
+258/*.pdf
+258/*.jpg
+
+# --- KiCad per-user / generated clutter ---
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+\#auto_saved_files#
+_autosave-*
+
+# --- OS / Python ---
+.DS_Store
+__pycache__/
+*.pyc

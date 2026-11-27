@@ -1,0 +1,97 @@
+ref,value,origin,pins,spec,mpn
+J1,3.5mm jack,new,T=IN1;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+C1,470n,1970,1=IN1;2=AC1,"PET film 63V, 5 mm pitch, body 3.5x8.5x7.2",WIMA MKS2C034701C00
+R1,68k,1970,1=MS1;2=MONSUM,1% 0805,
+R7,100k,1970,1=AC1;2=AGND,1% 0805,
+SWM1,SPDT,1970,1=MS1;2=AC1;3=NC,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+SWP1,SPDT,1970,1=AC1;2=PS1;3=AGND,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+R13,33k,1970,1=PS1;2=W1,1% 0805,
+RV21,50k lin,1970,1=AGND;2=W1;3=SUMA;MP=AGND,"50k linear, 45 mm travel, no centre detent, ~15 mm lever, 4 snap tabs, body 60x9x6.5",PTA4543-2015CPB503
+J2,3.5mm jack,new,T=IN2;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+C2,470n,1970,1=IN2;2=AC2,"PET film 63V, 5 mm pitch, body 3.5x8.5x7.2",WIMA MKS2C034701C00
+R2,68k,1970,1=MS2;2=MONSUM,1% 0805,
+R8,100k,1970,1=AC2;2=AGND,1% 0805,
+SWM2,SPDT,1970,1=MS2;2=AC2;3=NC,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+SWP2,SPDT,1970,1=AC2;2=PS2;3=AGND,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+R14,33k,1970,1=PS2;2=W2,1% 0805,
+RV22,50k lin,1970,1=AGND;2=W2;3=SUMA;MP=AGND,"50k linear, 45 mm travel, no centre detent, ~15 mm lever, 4 snap tabs, body 60x9x6.5",PTA4543-2015CPB503
+J3,3.5mm jack,new,T=IN3;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+C3,470n,1970,1=IN3;2=AC3,"PET film 63V, 5 mm pitch, body 3.5x8.5x7.2",WIMA MKS2C034701C00
+R3,68k,1970,1=MS3;2=MONSUM,1% 0805,
+R9,100k,1970,1=AC3;2=AGND,1% 0805,
+SWM3,SPDT,1970,1=MS3;2=AC3;3=NC,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+SWP3,SPDT,1970,1=AC3;2=PS3;3=AGND,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+R15,33k,1970,1=PS3;2=W3,1% 0805,
+RV23,50k lin,1970,1=AGND;2=W3;3=SUMA;MP=AGND,"50k linear, 45 mm travel, no centre detent, ~15 mm lever, 4 snap tabs, body 60x9x6.5",PTA4543-2015CPB503
+J4,3.5mm jack,new,T=IN4;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+C4,470n,1970,1=IN4;2=AC4,"PET film 63V, 5 mm pitch, body 3.5x8.5x7.2",WIMA MKS2C034701C00
+R4,68k,1970,1=MS4;2=MONSUM,1% 0805,
+R10,100k,1970,1=AC4;2=AGND,1% 0805,
+SWM4,SPDT,1970,1=MS4;2=AC4;3=NC,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+SWP4,SPDT,1970,1=AC4;2=PS4;3=AGND,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+R18,33k,1970,1=PS4;2=W4,1% 0805,
+RV24,50k lin,1970,1=AGND;2=W4;3=SUMB;MP=AGND,"50k linear, 45 mm travel, no centre detent, ~15 mm lever, 4 snap tabs, body 60x9x6.5",PTA4543-2015CPB503
+J5,3.5mm jack,new,T=IN5;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+C5,470n,1970,1=IN5;2=AC5,"PET film 63V, 5 mm pitch, body 3.5x8.5x7.2",WIMA MKS2C034701C00
+R5,68k,1970,1=MS5;2=MONSUM,1% 0805,
+R11,100k,1970,1=AC5;2=AGND,1% 0805,
+SWM5,SPDT,1970,1=MS5;2=AC5;3=NC,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+SWP5,SPDT,1970,1=AC5;2=PS5;3=AGND,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+R19,33k,1970,1=PS5;2=W5,1% 0805,
+RV25,50k lin,1970,1=AGND;2=W5;3=SUMB;MP=AGND,"50k linear, 45 mm travel, no centre detent, ~15 mm lever, 4 snap tabs, body 60x9x6.5",PTA4543-2015CPB503
+J6,3.5mm jack,new,T=IN6;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+C6,470n,1970,1=IN6;2=AC6,"PET film 63V, 5 mm pitch, body 3.5x8.5x7.2",WIMA MKS2C034701C00
+R6,68k,1970,1=MS6;2=MONSUM,1% 0805,
+R12,100k,1970,1=AC6;2=AGND,1% 0805,
+SWM6,SPDT,1970,1=MS6;2=AC6;3=NC,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+SWP6,SPDT,1970,1=AC6;2=PS6;3=AGND,"sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever",Dailywell 2MS1T1B1M2QES
+R20,33k,1970,1=PS6;2=W6,1% 0805,
+RV26,50k lin,1970,1=AGND;2=W6;3=SUMB;MP=AGND,"50k linear, 45 mm travel, no centre detent, ~15 mm lever, 4 snap tabs, body 60x9x6.5",PTA4543-2015CPB503
+R16,10k,1970,1=PA;2=AGND,1% 0805,
+R17,10k,1970,1=PB;2=AGND,1% 0805,
+R27,33k,1970,1=SUMA;2=OA,1% 0805,
+R28,470,1970,1=OA;2=OUT13,1% 1206 >=0.25W (output short),
+R29,15k,1970,1=OA;2=SUMC,1% 0805,
+R30,15k,1970,1=SUMC;2=OC,1% 0805,
+R31,4k7,1970,1=PC;2=AGND,1% 0805,
+R32,470,1970,1=OC;2=OUTALL,1% 1206 >=0.25W (output short),
+R33,15k,1970,1=OB;2=SUMC,1% 0805,
+R34,33k,1970,1=SUMB;2=OB,1% 0805,
+R35,470,1970,1=OB;2=OUT46,1% 1206 >=0.25W (output short),
+R36,68k,1970,1=MONSUM;2=OD,1% 0805,
+R37,15k,1970,1=OD;2=MON_L,1% 0805,
+R38,15k,1970,1=OD;2=MON_R,1% 0805,
+R39,10k,1970,1=PD;2=AGND,1% 0805,
+C7,100p,1970,1=SUMA;2=OA,C0G/NP0 50V 0805,
+C8,100p,1970,1=SUMC;2=OC,C0G/NP0 50V 0805,
+C9,100p,1970,1=SUMB;2=OB,C0G/NP0 50V 0805,
+C10,47p,1970,1=MONSUM;2=OD,C0G/NP0 50V 0805,
+R40,0R (1970: 2.2R),1970,1=AGND;2=PGND,0R only; do not fit 2.2R (crosstalk),
+U1,TL074H,new,1=OA;2=SUMA;3=PA;4=V+;5=PB;6=SUMB;7=OB;8=OC;9=SUMC;10=PC;11=V-;12=PD;13=MONSUM;14=OD,"SOIC-14; not TL074 / TL074C, not TSSOP",TL074HIDR
+R41,470,new,1=OD;2=MONJ,1% 1206 >=0.25W (output short),
+J7,3.5mm jack,new,T=OUT13;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+J8,3.5mm jack,new,T=OUT13;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+J9,3.5mm jack,new,T=OUTALL;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+J10,3.5mm jack,new,T=OUTALL;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+J11,3.5mm jack,new,T=OUT46;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+J12,3.5mm jack,new,T=OUT46;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM); buy nuts separately",WQP518MA
+J14,1x4 header (rear monitor out),new,1=MON_L;2=AGND;3=MON_R;4=MONJ,,
+J13,2x5 Eurorack power,new,1=-12V;2=-12V;3=PGND;4=PGND;5=PGND;6=PGND;7=PGND;8=PGND;9=+12V;10=+12V,,
+D1,B5819W,new,A=+12V;K=P12F,"Schottky 40V 1A SOD-123, IFSM >=9A",B5819W
+D2,B5819W,new,A=N12F;K=-12V,"Schottky 40V 1A SOD-123, IFSM >=9A",B5819W
+R42,10R,new,1=P12F;2=V+,1% 1206 >=0.25W (inrush pulse),
+R43,10R,new,1=N12F;2=V-,1% 1206 >=0.25W (inrush pulse),
+C11,10u,new,1=V+;2=PGND,aluminium electrolytic 35V SMD 5x5.4,UWT1V100MCL1GB
+C12,10u,new,1=PGND;2=V-,aluminium electrolytic 35V SMD 5x5.4,UWT1V100MCL1GB
+C13,1u,new,1=V+;2=AGND,X7R 50V 0805 (1 uF),
+C14,1u,new,1=AGND;2=V-,X7R 50V 0805 (1 uF),
+R44,10k,new,1=V+;2=PLED,1% 0805,
+D3,LED white,new,A=PLED;K=AGND,"white LED 0805, Vf ~3 V, >=100 mcd @ 5 mA (runs at ~0.85 mA); under the panel light pipe",
+TP1,V+,new,1=V+,,
+TP2,V-,new,1=V-,,
+TP3,AGND,new,1=AGND,,
+TP4,PGND,new,1=PGND,,
+TP5,OA,new,1=OA,,
+TP6,OB,new,1=OB,,
+TP7,OC,new,1=OC,,
+TP8,OD,new,1=OD,,
