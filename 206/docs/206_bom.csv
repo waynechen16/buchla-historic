@@ -8,7 +8,7 @@
 "J1-J12","12","3.5mm jack","Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles","mono, switched, vertical THT (= PJ398SM); buy nuts separately","WQP518MA"
 "J13","1","Eurorack power","Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical","",""
 "J14","1","Monitor (rear)","Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","",""
-"J15","1","Panel lights","Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical","1x2 male pin header 2.54 mm, vertical THT, plastic 2.5 mm, mating pin 6.0 mm; mates the SMD socket on the panel back",""
+"J15","1","Panel lights","Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical","2x2 male pin header 2.54 mm, THT, long pins 13 mm total (7.5 mm above the plastic), fitted from the board back: plastic under the board, 5.9 mm of pin above the front; pins 2/4 NC (retention only); mates the 8.5 mm SMD socket on the panel back",""
 "R1-R6,R36","7","68k","Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","1% 0805",""
 "R7-R12","6","100k","Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","1% 0805",""
 "R13-R15,R18-R20,R27,R34","8","33k","Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","1% 0805",""

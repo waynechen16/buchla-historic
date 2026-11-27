@@ -26,7 +26,7 @@ add("J13","2x5 Eurorack power","new",**{f"p{i}":("-12V" if i<3 else "+12V" if i>
 add("D1","B5819W","new",pA="+12V",pK="P12F"); add("D2","B5819W","new",pA="N12F",pK="-12V")
 add("R42","10R","new",p1="P12F",p2="V+"); add("R43","10R","new",p1="N12F",p2="V-")
 for c,v,a,b in [("C11","10u","V+","PGND"),("C12","10u","PGND","V-"),("C13","1u","V+","AGND"),("C14","1u","AGND","V-")]: add(c,v,"new",p1=a,p2=b)   # C13/C14 1 uF (was 100n; SI/PI review 2026-11-26: damps the long V+ trace)
-add("J15","1x2 header (panel slot lights)","new",p1="V+",p2="V-")   # slot lights (2026-11-27): feeds the LEDs on the back of the PCB panel, rail to rail so no LED current flows in a ground
+add("J15","2x2 header (panel slot lights)","new",p1="V-",p2="NC",p3="V+",p4="NC")   # slot lights (2026-11-27): feeds the LEDs on the back of the PCB panel, rail to rail so no LED current flows in a ground
 for i,n in enumerate(("V+","V-","AGND","PGND","OA","OB","OC","OD"),1): add(f"TP{i}",n,"new",p1=n)
 # purchasing spec and confirmed part numbers (blank mpn = still to be chosen, see SPEC 7)
 def spec(ref,val):
@@ -42,7 +42,7 @@ def spec(ref,val):
     if ref=="U1": return "SOIC-14; not TL074 / TL074C, not TSSOP","TL074HIDR"
     if val=="3.5mm jack": return "mono, switched, vertical THT (= PJ398SM); buy nuts separately","WQP518MA"
     if val=="SPDT": return "sub-miniature on-on, 2.54 mm pitch, 9.4 mm lever","Dailywell 2MS1T1B1M2QES"
-    if ref=="J15": return "1x2 male pin header 2.54 mm, vertical THT, plastic 2.5 mm, mating pin 6.0 mm; mates the SMD socket on the panel back",""
+    if ref=="J15": return "2x2 male pin header 2.54 mm, THT, long pins 13 mm total (7.5 mm above the plastic), fitted from the board back: plastic under the board, 5.9 mm of pin above the front; pins 2/4 NC (retention only); mates the 8.5 mm SMD socket on the panel back",""
     if ref[0]=="D": return "Schottky 40V 1A SOD-123, IFSM >=9A","B5819W"
     return "",""
 for r in rows: r+=list(spec(r[0],r[1]))

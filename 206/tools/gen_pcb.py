@@ -33,7 +33,7 @@ P.update({"U1":(*U,90),"C13":(CX,40.2,90),"R16":(38.25,40.2,90),"R17":(42.65,40.
  "TP1":(33.3,69.4),"TP2":(47.6,69.4),"TP3":(CX,35.4),"TP4":(CX,79.6),"TP5":(30.6,40.2),"TP6":(50.3,40.2),"TP7":(50.3,51.6),"TP8":(30.6,51.6)})
 P["TP1"]=(28.0,70.4); P["TP2"]=(52.9,70.4)
 FRONT={"J15"}                                               # panel-light header: on the front, mates the socket on the panel back
-P["J15"]=(g["HDR"][0],g["HDR"][1]+1.27,0)                   # courtyard centre; pin 1 (V+) at HDR, pin 2 (V-) 2.54 below
+P["J15"]=(g["HDR"][0]+1.27,g["HDR"][1]+1.27,0)              # 2x2: courtyard centre; pin 1 (V-) at HDR, pin 3 (V+) 2.54 below, pins 2/4 (NC) to the right
 ANCH={"J":(0,6.48,180),"RV":(29.25,1.75,90),"SW":(0,0,180)}  # footprint point on the panel centre, angle
 # ---- netlist ----
 with tempfile.TemporaryDirectory() as d:
@@ -82,7 +82,7 @@ def turn(r):
 if padpos("U1","1")[1]>U[1] or padpos("U1","1")[0]>U[0]: turn("U1")
 assert padpos("U1","1")[0]<U[0] and padpos("U1","1")[1]<U[1] and padpos("U1","7")[0]>U[0] and padpos("U1","14")[0]<U[0], "U1 orientation"
 if padpos("J13","1")[1]<P["J13"][1]: turn("J13")            # red stripe / -12 V end faces down
-assert math.dist(padpos("J15","1"),g["HDR"])<.01 and math.dist(padpos("J15","2"),(g["HDR"][0],g["HDR"][1]+2.54))<.01, "J15 position"
+hx,hy=g["HDR"]; assert all(math.dist(padpos("J15",n),q)<.01 for n,q in(("1",(hx,hy)),("2",(hx+2.54,hy)),("3",(hx,hy+2.54)),("4",(hx+2.54,hy+2.54)))), "J15 position"
 # two-pad parts: flip by 180 deg when that shortens the ratsnest
 two=[r for r in P if FP[r].GetPadCount()==2 and not r.startswith("TP") and r not in FRONT]
 def wl():
@@ -220,7 +220,7 @@ pi={(p["ref"],p["num"]):i for i,p in enumerate(J["pads"])}
 LT=[(idx["/V+"],pi[("U1","4")],pi[("C13","1")])]     # V+ reaches C13 before U1 pin 4 (C14 is boxed in by pads; V- keeps the plain route)
 o+= [str(KM),str(len(ST))]+[" ".join(map(str,a)) for a in ST]+[str(len(CB))]+[" ".join(f"{v:.3f}" for v in a) for a in CB]+[str(QK),str(len(LT))]+[" ".join(map(str,t)) for t in LT]
 import os
-AG=float(os.environ.get("AG","0.9")); SG=float(os.environ.get("SG","0.6")); PW=float(os.environ.get("PW","6"))   # keep-apart: edge gap (mm) and cost per 0.1 mm cell inside it
+AG=float(os.environ.get("AG","0.9")); SG=float(os.environ.get("SG","0.6")); PW=float(os.environ.get("PW","4"))   # keep-apart: edge gap (mm) and cost per 0.1 mm cell inside it; PW 6 -> 4 (rev C, 2x2 J15 by PROGRAM 1): 6 leaves 16 conflicts, 4 routes clean
 AP=[(idx["/SUMB"],idx["/OUTALL"],1.3)]+[(idx[m],idx[n],SG) for m in os.environ.get("SUMS","/SUMA,/SUMB,/SUMC,/MONSUM").split(",") for n in("/V+","/V-") if SG>0]+[(idx[m],idx[n],AG) for m in J["hard"] for n in N if n in J["loud"] or n in WIDE]   # pairs that must not run side by side on one layer
 o+= [str(len(AP))]+[f"{a} {c} {e}" for a,c,e in AP]+[str(PW)]
 (tmp/"in.txt").write_text("\n".join(o)); r_=subprocess.run([str(exe),str(tmp/"in.txt"),str(tmp/"out.txt")],text=True,capture_output=True); print(r_.stderr[-1500:])

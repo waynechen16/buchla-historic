@@ -92,7 +92,7 @@ def pwr(kind,x,y,rot=0):
     place(lid,f"#PWR{npw[0]:03d}" if kind!="FLAG" else f"#FLG{npw[0]:03d}",val,x,y,rot,vt=o,hideval=kind=="FLAG")
 FP={"R":"Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","C":"Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder","film":"Capacitor_THT:C_Rect_L7.2mm_W3.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2",
  "CP":"Capacitor_SMD:CP_Elec_5x5.4","RV":"Potentiometer_THT:Potentiometer_Bourns_PTA4543_Single_Slide","SW":"206:SW_Toggle_Dailywell_2MS1_SPDT","J":"Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles",
- "D":"Diode_SMD:D_SOD-123","J13":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical","J14":"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder","TP":"TestPoint:TestPoint_Pad_D1.5mm","U":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","J15":"Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"}
+ "D":"Diode_SMD:D_SOD-123","J13":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical","J14":"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder","TP":"TestPoint:TestPoint_Pad_D1.5mm","U":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","J15":"Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical"}
 def part(ref,x,y,rot=0,mir=None,unit=1,**k):
     v=NET[ref]["value"].split(" (")[0]; o=NET[ref]["origin"]; c=re.match(r"[A-Z]+",ref)[0]
     lid={"R":"Device:R","C":"Device:C","RV":"Device:R_Potentiometer_MountingPin","TP":"Connector:TestPoint","SWM":"Switch:SW_SPDT","SWP":"Switch:SW_SPDT","J":"Connector_Audio:AudioJack2_SwitchT","D":"Device:D_Schottky","U":"Amplifier_Operational:TL074"}[c]
@@ -102,7 +102,7 @@ def part(ref,x,y,rot=0,mir=None,unit=1,**k):
     if ref in("C11","C12"): lid,fp="Device:C_Polarized",FP["CP"]
     if ref=="J13": lid="Connector_Generic:Conn_02x05_Odd_Even"
     if ref=="J14": lid="Connector_Generic:Conn_01x04"; 
-    if ref=="J15": lid="Connector_Generic:Conn_01x02"
+    if ref=="J15": lid="Connector_Generic:Conn_02x02_Odd_Even"
     ex={"Origin":o}; 
     if NET[ref]["spec"]: ex["Spec"]=NET[ref]["spec"]
     if NET[ref]["mpn"]: ex["MPN"]=NET[ref]["mpn"]
@@ -210,7 +210,7 @@ text("AGND is joined to PGND only at R40",bx+5.08,149.86,1.5)
 r=part("R40",345.44,160.02,90); wire((332.74,160.02),r["1"]); wire((332.74,160.02),(332.74,162.56)); pwr("AGND",332.74,162.56); wire(r["2"],(358.14,160.02)); wire((358.14,160.02),(358.14,162.56)); pwr("PGND",358.14,162.56)
 text("Panel slot lights (LEDs on the panel back)",bx+60.96,149.86,1.5)
 jl=part("J15",391.16,162.56,rt=(0,-5.08),vt=(0,7.62))
-wire(jl["1"],(381,jl["1"][1])); label("V+",381,jl["1"][1],180); wire(jl["2"],(381,jl["2"][1])); label("V-",381,jl["2"][1],180)
+wire(jl["1"],(381,jl["1"][1])); label("V-",381,jl["1"][1],180); wire(jl["3"],(381,jl["3"][1])); label("V+",381,jl["3"][1],180); nc(*jl["2"]); nc(*jl["4"])
 text("rail to rail: no LED current in AGND",bx+60.96,172.72,1.27)
 text("Power flags",bx+5.08,177.8,1.5)
 for x,k in((317.5,"+12V"),(337.82,"-12V"),(358.14,"PGND"),(378.46,"AGND")):

@@ -70,7 +70,7 @@ The 4U original's proportions are scaled to 3U. The six divider lines, the lines
 
 The left half of the image above is the aluminium version in the original colours. The panel actually being made is the white-on-black PCB faceplate shown at the top.
 
-Each fader slot is lit from behind, after the Roland TR-8: a clear acrylic light guide sits under the slot, with a side-view white LED at each end. The slot is 3.5 mm wide so about 0.55 mm of the guide's edge glows on each side, and the fader cap shows as a dark band where it sits. The LEDs, their resistors and a 1×2 socket are on the back of the faceplate PCB; the socket plugs onto header J15 on the main board. See the [slot backlight study](docs/reviews/2026-11-27_slot_backlight.md) and SPEC §6.
+Each fader slot is lit from behind, after the Roland TR-8: a clear acrylic light guide sits under the slot, with a side-view white LED at each end. The slot is 3.5 mm wide so about 0.55 mm of the guide's edge glows on each side, and the fader cap shows as a dark band where it sits. The LEDs, their resistors and a 2×2 socket are on the back of the faceplate PCB; the socket plugs onto header J15 on the main board (two of its four pins carry power, the other two only hold it). See the [slot backlight study](docs/reviews/2026-11-27_slot_backlight.md) and SPEC §6.
 
 <p align="center">
   <img src="panel/206_panel_pcb_back.png" alt="Back of the PCB faceplate with the slot-light LEDs" width="300">
@@ -131,7 +131,7 @@ All five checks must print `RESULT: ALL PASS`.
 - [ ] Rack rail clearance: the PCB's top and bottom edges are assumed at 10.0 / 118.8 mm (SPEC §7.1)
 - [ ] Fader shaft length: the part number says 15 mm, but the datasheet drawing says 10.4 mm (SPEC §7.7)
 - [ ] Toggle orientation and the hand-drawn toggle footprint, checked against real parts
-- [ ] Faceplate socket PJ1: a 1×2 SMD socket with a body 4.5–7.5 mm tall (part not chosen)
+- [ ] Faceplate socket PJ1 (2×2 SMD, 2.54 mm) on a sample: body height 8.5 mm assumed, mating with J15 fitted from the board back
 - [ ] Side-view LEDs and the acrylic light guides: brightness and evenness on a sample (see the test-panel plan in the slot backlight study)
 - [ ] Fader cap part number (nominal 4 × 8 mm)
 

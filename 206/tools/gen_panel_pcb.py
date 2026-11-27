@@ -2,7 +2,7 @@
 Geometry and lettering come from tools/gen_panel.py (run it first: it writes panel/206_panel_ink.json).
 Ink -> F.Silkscreen (filled glyph outlines + rules), holes and fader slots -> Edge.Cuts, a small fab note on B.Silkscreen.
 Back (B.Cu, 2026-11-27): slot lights. Per slot a side-view white LED at each end of the acrylic light guide, both in series with one 10k,
-rail to rail (V+ bus along the top, V- bus along the bottom), fed by an SMD 1x2 socket that mates header J15 on the main board.
+rail to rail (V+ bus along the top, V- bus along the bottom), fed by a 2x2 SMD socket (2 pins power, 2 NC) that mates header J15 on the main board.
 A V- pour on the back keeps LED light out of the FR4. No copper on the front.
 Run with KiCad's own python3. Coordinates are panel mm seen from the front; KiCad = panel + (50, 30), same as the main board.
 Refuses to overwrite a board edited by hand (use --force)."""
@@ -128,13 +128,28 @@ for i,x in enumerate(CHs):
     xs=x-s*3.9                                              # series link runs just outside the guide edge
     track([k1,(xs,k1[1]),(xs,a2[1]-1.2),(a2[0],a2[1]-1.2),a2],f"/M{n}")
     track([k2,(k2[0],BUS_B)],"V-")
-# socket for header J15: contacts on HDR (pin 1, V+) and 2.54 below (pin 2, V-)
-sk=back("PJ1","Connector_PinSocket_2.54mm","PinSocket_1x02_P2.54mm_Vertical_SMD_Pin1Left","1x2 socket",HX,HY+1.27,180,
-        "1x2 female socket 2.54 mm, SMD, body height 4.5-7.5 mm (mates J15: 2.5 mm plastic + 6.0 mm pin across the 10.0 mm board-to-panel gap)")
-sk.FindPadByNumber("1").SetNet(net("V+")); sk.FindPadByNumber("2").SetNet(net("V-"))
-p1,p2=padxy(sk,"1"),padxy(sk,"2"); xv=HX+.95
-assert p1[0]>HX>p2[0] and abs(p1[1]-HY)<1e-3 and abs(p2[1]-HY-2.54)<1e-3, "socket: pin 1 (V+) pad right at HDR, pin 2 (V-) left 2.54 below"   # SMD pads sit level with their contacts
-track([p1,(xv,p1[1]),(xv,BUS_T)],"V+"); track([p2,(p2[0],BUS_B)],"V-")
+# socket for header J15 (2x2, 2026-11-27): contacts on the J15 pin grid; HDR = pin 1 (V-), pin 3 (V+) below it, pins 2/4 (NC, retention) to the right.
+# Turned 90 deg so the SMD pads run up and down: across, they would reach past the panel edge.
+SPEC_SK="2x2 female socket 2.54 mm, SMD, standard 8.5 mm body (mates J15 fitted from the board back: 5.9 mm of pin above the board, 4.4 mm engaged); pins 2/4 NC"
+G={(HX,HY):"V-",(HX,HY+2.54):"V+",(HX+2.54,HY):None,(HX+2.54,HY+2.54):None}
+cx,cy=HX+1.27,HY+1.27
+for rot in(90,270):
+    sk=back("PJ1","Connector_PinSocket_2.54mm","PinSocket_2x02_P2.54mm_Vertical_SMD","2x2 socket",cx,cy,rot,SPEC_SK)
+    cont={}
+    for q in("1","2","3","4"):
+        px,py=padxy(sk,q); dx,dy=px-cx,py-cy
+        c=(cx+(1.27 if dx>0 else -1.27),cy+dy) if abs(dx)>abs(dy) else (cx+dx,cy+(1.27 if dy>0 else -1.27))   # contact = inner end of the pad, on the pin grid
+        cont[q]=min(G,key=lambda z:(z[0]-c[0])**2+(z[1]-c[1])**2)
+    if all(abs(padxy(sk,q)[0]-cx)<1.5 for q in cont): break
+    b.Remove(sk)
+for q,c in cont.items():
+    if G[c]: sk.FindPadByNumber(q).SetNet(net(G[c]))
+inv={G[c]:q for q,c in cont.items() if G[c]}
+pm,pp=padxy(sk,inv["V-"]),padxy(sk,inv["V+"])
+assert pm[1]<HY<HY+2.54<pp[1], "socket: V- pad runs up, V+ pad runs down"
+xe=.9                                                       # V+ riser along the left edge, outside the V- bus
+track([(pm[0],pm[1]-1.3),(pm[0],BUS_B)],"V-"); track([pm,(pm[0],pm[1]-1.3)],"V-")
+track([pp,(pp[0],pp[1]+1.3),(xe,pp[1]+1.3),(xe,BUS_T)],"V+")
 xr=[padxy(f,"1")[0] for f in LEDS]+[x for x in CHs]
 vp=[pcbnew.ToMM(t.GetEnd().x)-OFF[0] for t in b.GetTracks() if t.GetNetname()=="V+" and abs(pcbnew.ToMM(t.GetEnd().y)-OFF[1]-BUS_T)<1e-6]
 vm=[pcbnew.ToMM(t.GetEnd().x)-OFF[0] for t in b.GetTracks() if t.GetNetname()=="V-" and abs(pcbnew.ToMM(t.GetEnd().y)-OFF[1]-BUS_B)<1e-6]

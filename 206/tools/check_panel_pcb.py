@@ -53,13 +53,19 @@ for n in range(1,7):
 ok(not v,f"panel holes line up with the main board parts (12 jacks, 12 toggles, 6 faders) {v}")
 # --- slot lights ---
 pp=lambda f,n:xy(f.FindPadByNumber(n).GetPosition())
-HX,HY=g["HDR"]; sk=FPS["PJ1"]
-ok(math.dist(pp(sk,"1"),(HX+1.65,HY))<.01 and math.dist(pp(sk,"2"),(HX-1.65,HY+2.54))<.01 and math.dist(pad("J15","1"),(HX,HY))<.01 and math.dist(pad("J15","2"),(HX,HY+2.54))<.01
-   and sk.FindPadByNumber("1").GetNetname()=="V+" and F["J15"].FindPadByNumber("1").GetNetname()=="/V+" and sk.FindPadByNumber("2").GetNetname()=="V-" and F["J15"].FindPadByNumber("2").GetNetname()=="/V-" and not F["J15"].IsFlipped(),
-   "socket PJ1 contacts sit on header J15 pins (pin 1 V+, pin 2 V-)")
-PL,PH,GAP=2.5,6.0,10.0                                # J15 plastic, pin above it; main board to panel back (jack height)
-lo,hi=GAP-(PL+PH)+3.0,GAP-PL                          # socket body height: >= 3 mm of pin engaged, socket clear of the header plastic
-ok(lo<=hi and "4.5-7.5 mm" in sk.GetFieldText("Spec"),f"connector stack: socket body {lo:.1f}-{hi:.1f} mm tall mates J15 across the {GAP} mm gap (part spec: {sk.GetFieldText('Spec')[:60]}...)")
+HX,HY=g["HDR"]; sk=FPS["PJ1"]; cx,cy=HX+1.27,HY+1.27
+def contact(q):
+    px,py=pp(sk,q); dx,dy=px-cx,py-cy
+    return (cx+(1.27 if dx>0 else -1.27),cy+dy) if abs(dx)>abs(dy) else (cx+dx,cy+(1.27 if dy>0 else -1.27))
+want_={(HX,HY):("V-","/V-"),(HX,HY+2.54):("V+","/V+"),(HX+2.54,HY):("",None),(HX+2.54,HY+2.54):("",None)}
+e=[]
+for q in "1234":
+    c=contact(q); k=min(want_,key=lambda z:math.dist(z,c)); jp=[n for n in "1234" if math.dist(pad("J15",n),k)<.01]
+    if math.dist(c,k)>.01 or len(jp)!=1 or sk.FindPadByNumber(q).GetNetname()!=want_[k][0] or (want_[k][1] and F["J15"].FindPadByNumber(jp[0]).GetNetname()!=want_[k][1]): e.append(q)
+ok(not e and not F["J15"].IsFlipped() and len(sk.Pads())==4,f"2x2 socket PJ1 contacts sit on the J15 pins: V- at {HX},{HY}, V+ below, two NC for retention {e}")
+GAP,SOCK,PIN,BRD=10.0,8.5,7.5,1.6                    # board-to-panel; socket body; J15 pin above its plastic (13 mm pin, fitted from the board back); board
+eng=PIN-BRD-(GAP-SOCK)
+ok("8.5 mm" in sk.GetFieldText("Spec") and 3<=eng<=SOCK-1,f"connector stack: {SOCK} mm socket, J15 plastic under the board, {PIN-BRD:.1f} mm of pin above the board, {eng:.1f} mm engaged")
 GW,GH,GS,GT=g["GUIDE"]; YT,YB=YF-GH/2,YF+GH/2; e=[]
 def lens(f):
     c=xy(f.GetPosition()); q=[xy(z) for d in f.GraphicalItems() if d.GetLayer()==pcbnew.B_Fab and isinstance(d,pcbnew.PCB_SHAPE) for z in(d.GetStart(),d.GetEnd())]

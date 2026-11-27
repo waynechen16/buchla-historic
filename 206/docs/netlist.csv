@@ -85,7 +85,7 @@ C11,10u,new,1=V+;2=PGND,aluminium electrolytic 35V SMD 5x5.4,UWT1V100MCL1GB
 C12,10u,new,1=PGND;2=V-,aluminium electrolytic 35V SMD 5x5.4,UWT1V100MCL1GB
 C13,1u,new,1=V+;2=AGND,X7R 50V 0805 (1 uF),
 C14,1u,new,1=AGND;2=V-,X7R 50V 0805 (1 uF),
-J15,1x2 header (panel slot lights),new,1=V+;2=V-,"1x2 male pin header 2.54 mm, vertical THT, plastic 2.5 mm, mating pin 6.0 mm; mates the SMD socket on the panel back",
+J15,2x2 header (panel slot lights),new,1=V-;2=NC;3=V+;4=NC,"2x2 male pin header 2.54 mm, THT, long pins 13 mm total (7.5 mm above the plastic), fitted from the board back: plastic under the board, 5.9 mm of pin above the front; pins 2/4 NC (retention only); mates the 8.5 mm SMD socket on the panel back",
 TP1,V+,new,1=V+,,
 TP2,V-,new,1=V-,,
 TP3,AGND,new,1=AGND,,

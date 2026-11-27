@@ -30,8 +30,8 @@ for i,x in enumerate(CH):
     parts.append(put(f"SWP{n}",T,0,0,x,YP,180,(-2.54,-4.065,2.54,4.065),{"3":"AGND"}))
     parts.append(put(f"SWM{n}",T,0,0,x,YM,180,(-2.54,-4.065,2.54,4.065),{}))
     parts.append(put(f"IN{n}",J,0,6.48,x,YI,180,jb,{"S":"AGND","TN":"AGND"}))
-HD=LIB/"Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod"
-parts.append(put("J15",HD,0,0,*g["HDR"],0,(-1.27,-1.27,1.27,3.81),{"1":"V+","2":"V-"}))   # panel-light header, pin 1 at HDR; body = plastic 2.54 x 5.08
+HD=LIB/"Connector_PinHeader_2.54mm.pretty/PinHeader_2x02_P2.54mm_Vertical.kicad_mod"
+parts.append(put("J15",HD,0,0,*g["HDR"],0,(-1.27,-1.27,3.81,3.81),{"1":"V-","3":"V+"}))   # panel-light header 2x2, pin 1 at HDR; body = the 5.08 x 5.08 socket above it
 def gap(a,b):
     dx=max(b[0]-a[2],a[0]-b[2]); dy=max(b[1]-a[3],a[1]-b[3])
     return math.hypot(max(dx,0),max(dy,0)) if dx>0 or dy>0 else max(dx,dy)

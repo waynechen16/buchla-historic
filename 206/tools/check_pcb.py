@@ -36,9 +36,10 @@ for i,x in enumerate(OX): q=pad(f"J{7+i}","S"); at(f"J{7+i}",(q[0],q[1]-6.48),x,
 for i,x in enumerate(CH):
     n=i+1; q=pad(f"J{n}","S"); at(f"J{n}",(q[0],q[1]-6.48),x,YI); at(f"SWP{n}",pad(f"SWP{n}","2"),x,YP); at(f"SWM{n}",pad(f"SWM{n}","2"),x,YM)
     a,c=pad(f"RV{20+n}","1"),pad(f"RV{20+n}","3"); at(f"RV{20+n}",((a[0]+c[0])/2+1.75,(a[1]+c[1])/2),x,YF)
-at("J15",pad("J15","1"),*g["HDR"]); at("J15",pad("J15","2"),g["HDR"][0],g["HDR"][1]+2.54)
+hx,hy=g["HDR"]
+for n,q in(("1",(hx,hy)),("2",(hx+2.54,hy)),("3",(hx,hy+2.54)),("4",(hx+2.54,hy+2.54))): at("J15",pad("J15",n),*q)
 ok(not e,f"30 panel parts and J15 at panel coordinates; wrong {e[:3]}")
-ok(net("J15","1")=="/V+" and net("J15","2")=="/V-",f"J15 pin 1 V+, pin 2 V- ({net('J15','1')}, {net('J15','2')})")
+ok(net("J15","1")=="/V-" and net("J15","3")=="/V+" and not net("J15","2").startswith("/") and not net("J15","4").startswith("/"),f"J15 pin 1 V-, pin 3 V+, pins 2/4 NC ({[net('J15',n) for n in '1234']})")
 w=[r for i in range(6) for r in(f"RV{21+i}",) if not(pad(r,"3")[1]<pad(r,"1")[1])]+[r for i in range(1,7) for r in(f"SWP{i}",f"SWM{i}") if not pad(r,"1")[1]>pad(r,"3")[1]]
 ok(not w,f"fader pin 3 up, toggle pin 1 down; wrong {w}"); ok(pad("J13","1")[1]>pad("J13","10")[1],"J13 pin 1 (-12 V, red stripe) faces down")
 side=[r for r,f in F.items() if f.IsFlipped()==bool(re.fullmatch(r"J([1-9]|1[0-2]|15)|RV\d+|SW[PM]\d|H\d",r))]; ok(not side,f"panel parts and the panel-light header J15 on F, rest on B; wrong {side}")

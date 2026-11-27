@@ -25,7 +25,7 @@ BOARD=(10.0,118.8)   # assumed PCB top/bottom edge
 SLOT=(3.5,52.5); CAP=(4.0,8.0); TRAVEL=45; SCREW=[(x,y) for x in(7.5,7.5+13*5.08) for y in(3,125.5)]; RACK=(5.6,3.2)   # rack holes: horizontal slots (w x h) so the panel finds the rail thread
 TRIM=[]   # the original's six faceplate screws are left out (2026-11-26): panel and board are held by the jack and toggle nuts
 GUIDE=(7.0,54.5,2.4,2.0)   # slot lights (2026-11-27): clear acrylic light guide behind each slot (w x h, inner slot width, thickness); slot 3.5 wide so 0.55 mm of guide edge shows each side
-HDR=(3.4,40.0)   # panel-light connector: pin 1 (V+) of the board header J15 / panel socket; pin 2 (V-) 2.54 mm below
+HDR=(1.9,89.5)   # panel-light connector 2x2 (2026-11-27): pin 1 (V-) of the board header J15 / panel socket, left of PROGRAM 1; pin 3 (V+) 2.54 mm below; pins 2/4 (NC) 2.54 mm right
 RULES=[6.0,23.4,81.6,94.5,105.7,121.0]
 INK,AL="#1f4389","#d9d7d1"
 # ---- mechanical check (PTA4543 60x9.4 with lugs, Dailywell 2MS1 5.08x8.13, WQP518MA 9x10.5 + lug; toggle nut 8.0 across corners) ----
