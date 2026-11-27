@@ -1,0 +1,4 @@
+"Refs","Qty","Value","Footprint","Spec","MPN"
+"PD1-PD12","12","white side-view","LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal","white right-angle LED 1.6x0.6x1.2 (Kingbright APA1606 footprint), lens 0.6 mm high",""
+"PJ1","1","1x2 socket","Connector_PinSocket_2.54mm:PinSocket_1x02_P2.54mm_Vertical_SMD_Pin1Left","1x2 female socket 2.54 mm, SMD, body height 4.5-7.5 mm (mates J15: 2.5 mm plastic + 6.0 mm pin across the 10.0 mm board-to-panel gap)",""
+"PR1-PR6","6","10k","Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","1% 0805",""

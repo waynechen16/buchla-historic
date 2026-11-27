@@ -85,8 +85,7 @@ C11,10u,new,1=V+;2=PGND,aluminium electrolytic 35V SMD 5x5.4,UWT1V100MCL1GB
 C12,10u,new,1=PGND;2=V-,aluminium electrolytic 35V SMD 5x5.4,UWT1V100MCL1GB
 C13,1u,new,1=V+;2=AGND,X7R 50V 0805 (1 uF),
 C14,1u,new,1=AGND;2=V-,X7R 50V 0805 (1 uF),
-R44,10k,new,1=V+;2=PLED,1% 0805,
-D3,LED white,new,A=PLED;K=AGND,"white LED 0805, Vf ~3 V, >=100 mcd @ 5 mA (runs at ~0.85 mA); under the panel light pipe",
+J15,1x2 header (panel slot lights),new,1=V+;2=V-,"1x2 male pin header 2.54 mm, vertical THT, plastic 2.5 mm, mating pin 6.0 mm; mates the SMD socket on the panel back",
 TP1,V+,new,1=V+,,
 TP2,V-,new,1=V-,,
 TP3,AGND,new,1=AGND,,
