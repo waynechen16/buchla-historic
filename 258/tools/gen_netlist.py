@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Generate 258/docs/netlist.csv for the 258 Eurorack rebuild.
+
+Source of truth for the oscillator circuit is cell258.py (also used by the
+SPICE checks in sim_258.py).  This script turns two cells into the full
+module: designator offsets (cell 1 = 1xx, cell 2 = 2xx), part numbers,
+packages and pin numbers, the saw/square jumpers, the panel jacks, and the
+module-level power and reference parts (3xx).
+
+Run:  python3 -I 258/tools/gen_netlist.py
+"""
+import csv
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from cell258 import cell, NEW, ORIGINAL  # noqa: E402
+
+OUT = os.path.join(HERE, "..", "docs", "netlist.csv")
+
+GLOBAL = {"VP": "+12V", "VN": "-12V", "0": "AGND", "REFP": "+10VREF", "REFN": "-10VREF"}
+
+# kind -> (part, package, pin names in the order of the cell's node tuple)
+PART = {
+    "NPN": ("BC847C", "SOT-23", ("3", "1", "2")),      # c b e -> pins C=3 B=1 E=2
+    "PNP": ("BC857C", "SOT-23", ("3", "1", "2")),
+    "NJF_4339": ("MMBFJ201", "SOT-23", ("1", "3", "2")),   # d g s -> D=1 G=3 S=2 (verify)
+    "NJF_4339S": ("MMBFJ201 (select Vgs(off) 0.8-1.2 V)", "SOT-23", ("1", "3", "2")),
+    "NJF_4341": ("MMBF5485", "SOT-23", ("1", "3", "2")),
+    "Z6V": ("MMSZ5233B (6.0 V)", "SOD-123", ("2", "1")),  # anode, cathode -> A=2 K=1
+    "D": ("BAS416 (low leakage, matched pair)", "SOD-323", ("2", "1")),
+}
+
+# THAT340: one per cell.  cell element -> pins (c, b, e)
+THAT340 = {
+    "Q3A": ("1", "2", "3"),     # NPN Q1: reference transistor (uA726 9/1/11)
+    "Q3B": ("14", "13", "12"),  # NPN Q2: output transistor (uA726 4/2/3)
+    "Q4A": ("7", "6", "5"),     # PNP Q3: mirror output -> C3
+    "Q4B": ("8", "9", "10"),    # PNP Q4: mirror diode side
+}
+
+# dual op-amps: IC1+IC2 -> OPA2172 (A/B); IC4+IC5 -> TL072H (A/B); pins (+, -, out)
+OPAMP = {
+    "IC1": ("IC1", "OPA2172IDR", ("3", "2", "1")),
+    "IC2": ("IC1", "OPA2172IDR", ("5", "6", "7")),
+    "IC4": ("IC4", "TL072HIDR", ("3", "2", "1")),
+    "IC5": ("IC4", "TL072HIDR", ("5", "6", "7")),
+}
+
+# Saw/square starred resistors (B2580C table) -> jumper-selected alternatives
+STAR = {"R34", "R40", "R43", "R44", "R58"}
+PANEL = {"RV1", "RV2", "RV3", "RV4", "RV6", "R50"}
+
+
+def fmt(v):
+    if isinstance(v, str):
+        return v
+    for unit, s in ((1e6, "M"), (1e3, "k"), (1, "R")):
+        if v >= unit:
+            x = v / unit
+            t = ("%.3g" % x)
+            return t.replace(".", s) if "." in t else t + s
+    if v >= 1e-6:
+        return ("%.3g" % (v * 1e6)) + "u"
+    if v >= 1e-9:
+        return ("%.3g" % (v * 1e9)) + "n"
+    return ("%.3g" % (v * 1e12)) + "p"
+
+
+def rows_for_cell(n):
+    """Rows (ref, value, part, package, tag, pins{pin: net}, note) for cell n."""
+    off = 100 * n
+    shape_default = "saw" if n == 1 else "square"
+    parts = [p for p in cell("euro", "saw") if p[0] not in STAR]
+
+    def net(x):
+        return GLOBAL.get(x, "O%d_%s" % (n, x))
+
+    def ref(r):
+        # R34 -> R134; RV1 -> RV101; IC1 -> IC101; R17A -> R117A; JP1 -> JP101
+        m = re.fullmatch(r"([A-Z]+)(\d+)([A-Z]?)", r)
+        return "%s%d%s" % (m.group(1), off + int(m.group(2)), m.group(3))
+
+    rows = []
+    ic_pins = {}
+    for r, kind, val, nodes, tag, note in parts:
+        if kind in ("R", "C"):
+            pkg = "0805"
+            part = ""
+            if r == "C1":
+                part, pkg = "15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)", "D5"
+            elif r == "C3":
+                part, pkg = "C0G 1% 50V", "1206"
+            elif r == "C4":
+                part = "C0G"
+            elif r in ("R65",):
+                pkg = "1206"
+            rows.append((ref(r), fmt(val), part, pkg, tag, {"1": net(nodes[0]), "2": net(nodes[1])}, note))
+        elif kind == "PTC":
+            rows.append((ref(r), "1k", "PTC 3300 ppm/K (Panasonic ERA-V33J102V, verify)", "0603", tag,
+                         {"1": net(nodes[0]), "2": net(nodes[1])}, note))
+        elif kind == "VAR":  # trimmer or panel pot wired as rheostat: pin 2 (wiper) tied to pin 3
+            panel = r in PANEL
+            pkg = "Alpha 9mm vertical" if panel else "Bourns 3362P"
+            rows.append((ref(r), fmt(val), "", pkg, tag,
+                         {"1": net(nodes[0]), "2": net(nodes[1]), "3": net(nodes[1])}, note))
+        elif kind == "POT":
+            panel = r in PANEL
+            pkg = "Alpha 9mm vertical" if panel else "Bourns 3362P"
+            rows.append((ref(r), fmt(val) + ("B" if panel else ""), "", pkg, tag,
+                         {"1": net(nodes[0]), "2": net(nodes[2]), "3": net(nodes[1])}, note))
+        elif kind in ("NPN_X", "PNP_X"):
+            c, b, e = THAT340[r]
+            d = ic_pins.setdefault(("IC3", "THAT340S14-U"), {})
+            d.update({c: net(nodes[0]), b: net(nodes[1]), e: net(nodes[2])})
+        elif kind == "U":
+            pkgref, part, pins = OPAMP[r]
+            d = ic_pins.setdefault((pkgref, part), {})
+            for pin, x in zip(pins, nodes):
+                d[pin] = net(x)
+        elif kind in PART:
+            part, pkg, pins = PART[kind]
+            rows.append((ref(r), part.split(" ")[0], part, pkg, tag,
+                         {p: net(x) for p, x in zip(pins, nodes)}, note))
+        else:
+            raise ValueError(kind)
+
+    for (pkgref, part), d in ic_pins.items():
+        if part.startswith("THAT"):
+            d["4"] = d["11"] = "AGND"  # substrate: AC ground (datasheet)
+            rows.append((ref(pkgref), part, "THAT340: NPN Q1/Q2 expo (was uA726C), PNP Q3/Q4 mirror (was ITE3802)",
+                         "SOIC-14", NEW, d, "keep PTC R%d18 in thermal contact" % n))
+        else:
+            d["4"] = "-12V"
+            d["8"] = "+12V"
+            rows.append((ref(pkgref), part, part, "SOIC-8", NEW, d,
+                         "A/B = B2580C IC%s/IC%s" % (("1", "2") if pkgref == "IC1" else ("4", "5"))))
+
+    # saw/square alternatives + 3-pin jumpers (pin 1 = SAW, pin 3 = SQUARE, pin 2 = common)
+    N = lambda x: net(x)  # noqa: E731
+    rows += [
+        (ref("R34"), "150k", "", "0805", ORIGINAL, {"1": N("EC"), "2": N("JA1")}, "* SAW"),
+        (ref("R40"), "330k", "", "0805", ORIGINAL, {"1": N("H"), "2": N("JA3")}, "* SQUARE"),
+        (ref("R44"), "820k", "", "0805", ORIGINAL, {"1": N("O4"), "2": N("JB1")}, "* SAW"),
+        (ref("R43"), "820k", "", "0805", ORIGINAL, {"1": "AGND", "2": N("JB3")}, "* SQUARE, B2580C 680k-1M"),
+        (ref("R58"), "470R", "", "0805", ORIGINAL, {"1": N("S10"), "2": N("JC1")}, "* SAW"),
+        (ref("R71"), "2k2", "", "0805", NEW, {"1": N("S10"), "2": N("JC3")}, "* SQUARE value of R58"),
+        (ref("JP1"), "1x3", "jumper, default %s" % shape_default.upper(), "2.54 mm header", NEW,
+         {"1": N("JA1"), "2": N("SN4"), "3": N("JA3")}, "IC4 input: SAW=R34, SQUARE=R40"),
+        (ref("JP2"), "1x3", "jumper, default %s" % shape_default.upper(), "2.54 mm header", NEW,
+         {"1": N("JB1"), "2": N("N45"), "3": N("JB3")}, "R45 top: SAW=R44, SQUARE=R43"),
+        (ref("JP3"), "1x3", "jumper, default %s" % shape_default.upper(), "2.54 mm header", NEW,
+         {"1": N("JC1"), "2": N("NP5"), "3": N("JC3")}, "IC5+: SAW=R58, SQUARE=R71"),
+    ]
+
+    # local supply filter: B2580C R66 2.2R (+15) / R67 10R (-15), 15uF on +15
+    rows += [
+        (ref("R66"), "2R2", "", "1206", ORIGINAL, {"1": "+12V_F", "2": N("VP_L")}, "B2580C 2.2R 0.5W"),
+        (ref("R67"), "10R", "", "1206", ORIGINAL, {"1": "-12V_F", "2": N("VN_L")}, ""),
+        (ref("C5"), "15u", "electrolytic 25V", "D5", ORIGINAL, {"1": N("VP_L"), "2": "AGND"},
+         "drawn as 'C4 15uF' on B2580C (duplicate designator)"),
+        (ref("C6"), "15u", "electrolytic 25V", "D5", NEW, {"1": "AGND", "2": N("VN_L")}, ""),
+        (ref("C7"), "100n", "X7R", "0805", NEW, {"1": N("VP_L"), "2": "AGND"}, "IC1 decoupling"),
+        (ref("C8"), "100n", "X7R", "0805", NEW, {"1": "AGND", "2": N("VN_L")}, "IC1 decoupling"),
+        (ref("C9"), "100n", "X7R", "0805", NEW, {"1": N("VP_L"), "2": "AGND"}, "IC4 decoupling"),
+        (ref("C10"), "100n", "X7R", "0805", NEW, {"1": "AGND", "2": N("VN_L")}, "IC4 decoupling"),
+        (ref("C11"), "1n", "C0G", "0805", NEW, {"1": N("B1"), "2": "AGND"},
+         "expo stability (MEMS: 1nF at R18 wiper, added in 258B)"),
+        (ref("C12"), "1n", "C0G", "0805", NEW, {"1": "+12V_F", "2": N("RC")}, "expo stability: across R21 (MEMS)"),
+    ]
+    # cell rails: everything in the cell runs from the local filtered rails
+    for i, row in enumerate(rows):
+        pins = {k: (N("VP_L") if v == "+12V" else N("VN_L") if v == "-12V" else v)
+                for k, v in row[5].items()}
+        if row[0] in (ref("R66"), ref("R67")):
+            pins = row[5]
+        rows[i] = row[:5] + (pins,) + row[6:]
+
+    # panel jacks (PJ398SM / WQP518MA): T tip, S sleeve, TN normalled-to contact
+    jack = lambda j, sig, nrm, note: (ref(j), "PJ398SM", "WQP518MA", "Thonkiconn", NEW,  # noqa: E731
+                                      dict({"T": sig, "S": "AGND"}, **({"TN": nrm} if nrm else {})), note)
+    rows += [
+        jack("J1", N("CV1"), "AGND", "CV1 in (black)"),
+        jack("J2", N("FMIN"), "AGND", "FM in (silver)"),
+        jack("J3", N("CV2"), "AGND", "CV2 in (black)"),
+        jack("J4", N("SHIN"), "AGND", "WAVE SHAPE in (black)"),
+        jack("J5", N("VOCT"), "AGND", "1 V/oct in (grey)"),
+        jack("J6", N("OUT"), "", "OUTPUT 1"),
+        jack("J7", N("OUT"), "", "OUTPUT 2"),
+        jack("J8", N("OUT"), "", "OUTPUT 3"),
+    ]
+    return rows
+
+
+def module_rows():
+    return [
+        ("J301", "2x5", "Eurorack power header, pin 1 = -12V (red stripe)", "2x5 2.54 mm shrouded", NEW,
+         {"1": "-12V_IN", "2": "-12V_IN", "3": "AGND", "4": "AGND", "5": "AGND", "6": "AGND",
+          "7": "AGND", "8": "AGND", "9": "+12V_IN", "10": "+12V_IN"}, ""),
+        ("D301", "B5819W", "Schottky", "SOD-123", NEW, {"2": "+12V_IN", "1": "+12V_D"}, "reverse protection"),
+        ("D302", "B5819W", "Schottky", "SOD-123", NEW, {"2": "-12V_D", "1": "-12V_IN"}, "reverse protection"),
+        ("R301", "10R", "", "1206", NEW, {"1": "+12V_D", "2": "+12V_F"}, ""),
+        ("R302", "10R", "", "1206", NEW, {"1": "-12V_D", "2": "-12V_F"}, ""),
+        ("C301", "10u", "electrolytic 25V", "D5", NEW, {"1": "+12V_F", "2": "AGND"}, ""),
+        ("C302", "10u", "electrolytic 25V", "D5", NEW, {"1": "AGND", "2": "-12V_F"}, ""),
+        ("U301", "LM4040AIM3-10.0", "shunt reference +10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": "+10VREF", "2": "AGND", "3": "AGND"}, "pin 1 cathode, 2 anode (verify)"),
+        ("R303", "270R", "", "0805", NEW, {"1": "+12V_F", "2": "+10VREF"},
+         "load 2x1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 0.3 mA for U301"),
+        ("C303", "1u", "X7R", "0805", NEW, {"1": "+10VREF", "2": "AGND"}, ""),
+        ("U302", "LM4040AIM3-10.0", "shunt reference -10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": "AGND", "2": "-10VREF", "3": "-10VREF"}, "pin 1 cathode, 2 anode (verify)"),
+        ("R304", "4k7", "", "0805", NEW, {"1": "-10VREF", "2": "-12V_F"}, "light load (FINE, offset)"),
+        ("C304", "1u", "X7R", "0805", NEW, {"1": "AGND", "2": "-10VREF"}, ""),
+        ("D303", "LED", "white 0805 + light pipe (as 206)", "0805", NEW, {"1": "AGND", "2": "N_LED"},
+         "pin 1 cathode"),
+        ("R305", "10k", "", "0805", NEW, {"1": "+12V_F", "2": "N_LED"}, ""),
+    ]
+
+
+def main():
+    rows = rows_for_cell(1) + rows_for_cell(2) + module_rows()
+    refs = [r[0] for r in rows]
+    dup = {r for r in refs if refs.count(r) > 1}
+    if dup:
+        raise SystemExit("duplicate designators: %s" % sorted(dup))
+    with open(OUT, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["ref", "value", "part", "package", "tag", "pins", "note"])
+        for r in sorted(rows, key=lambda x: (x[0].rstrip("0123456789AB"), x[0])):
+            pins = " ".join("%s=%s" % kv for kv in sorted(r[5].items(), key=lambda kv: (len(kv[0]), kv[0])))
+            w.writerow([r[0], r[1], r[2], r[3], r[4], pins, r[6]])
+    print("wrote %s: %d parts (%d original, %d new)" % (
+        os.path.relpath(OUT), len(rows), sum(r[4] == ORIGINAL for r in rows), sum(r[4] == NEW for r in rows)))
+
+
+if __name__ == "__main__":
+    main()
