@@ -202,6 +202,7 @@ for k,c in enumerate(CH):
         part(r,bx+G(16+5.5*i),y2)
     part(f"U{k+1}",bx+G(110),y2,0,None,2); part(f"U{k+1}",bx+G(128),y2,0,"x",3)
     part(f"J{3*k+3}",bx+G(144),y2,0,"y",name=f"OUT {c}")
+    part(R(28),bx+G(132),by+G(47)); part(f"J{15+k}",bx+G(144),by+G(47),0,"y",name=f"OUT {c} 2")   # second panel output, own 1k
     # row 3: mode switch and lamps
     y3=by+G(48); text("MODE: up LOPASS / centre COMBO / down GATE (lines drive DG412 switches below)",bx,y3-G(5),1.5)
     part(f"SW{k+1}",bx+G(8),y3)

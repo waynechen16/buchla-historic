@@ -6,9 +6,10 @@ modularsynthesis.com/roman (not on our scan); new = added here.
 Reference designators: B2920C draws one section with R1-R29, C1-C5, D1, VC1 and says it repeats three
 times. Channel A..D use the drawing number + 30*k (A 0, B 30, C 60, D 90) for R/RV/C/D; VC1-VC4.
 The drawing labels two capacitors "C3" (1 uF input, 220 pF at the LDR junction); the 220 pF is C6 here.
-Sum amp keeps the drawing's R124/R126/R128. New parts start at 130 (R), 130 (C), 130 (D).
+Sum amp keeps the drawing's R124/R126/R128. R28 (drawing: 100R to P12) feeds the panel's second output
+(two outputs per channel, as on the 292C panel), raised to 1k like R27. Its jacks are J15-J18 (J1-J14 unchanged). New parts start at 130 (R), 130 (C), 130 (D).
 Dropped from B2920C: R5/R6/C2 (P12 remote CV), R17-R24 + IC5/6 74LS05 (mode logic, LEDs),
-R19/R20/R122/R123 (remote lines), R28 (P12 output), LF13331 local-enable section (K1 6-7-8).
+R19/R20/R122/R123 (remote lines), LF13331 local-enable section (K1 6-7-8).
 """
 import csv, pathlib
 rows=[]
@@ -46,6 +47,7 @@ for k,c in enumerate(CH):
     add(f"R{26+o}","4M7","1977",p1=n("NB"),p2="AGND")
     add(f"R{25+o}","10k","1977",p1=n("OUT"),p2=n("FB8"))
     add(f"R{27+o}","1k","1977",p1=n("OUT"),p2=n("OJ"))
+    add(f"R{28+o}","1k (1977: 100)","1977",p1=n("OUT"),p2=n("OJ2"))                   # second panel output, own 1k
     add(f"R{29+o}","33k","1977",p1=n("OUT"),p2="SUMP")
     # later B2920C copy (Roman): 100 pF across IC9 and IC7
     add(new("C"),"100p","alt",p1=n("SUM"),p2=n("DRV"))
@@ -61,6 +63,7 @@ for k,c in enumerate(CH):
         add(r,"1k5","new",p1=n(m),p2=n(m+"L")); add(d,"LED","new",pA=n(m+"L"),pK="LGND")
     for j,(nm,t,tn) in enumerate((("IN",n("INJ"),"AGND"),("CV",n("CVJ"),"AGND"),("OUT",n("OJ"),"NC"))):
         add(f"J{3*k+j+1}","3.5mm jack","new",pT=t,pTN=tn,pS="AGND")
+    add(f"J{15+k}","3.5mm jack","new",pT=n("OJ2"),pTN="NC",pS="AGND")              # OUT 2
 # ---- op-amps: U1-U4 TL074H; section A = IC9 (LED driver), B = IC7 (input), C = IC8 (output) of channel A-D;
 #      U1-U3 D spare (follower to AGND), U4 D = IC13 (ALL sum) ----
 for k,c in enumerate(CH):
@@ -97,7 +100,7 @@ def spec(ref,val,org):
     if ref.startswith("RV") and "trim" in val: return "20k cermet trimmer, SMD 4 mm, top adjust","Bourns 3314J-1-203E"
     if ref.startswith("RV"): return "10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",""
     if val=="0R": return "0R 0805 net tie",""
-    if ref in("R27","R57","R87","R117","R126") or val=="10R": return "1% 1206 >=0.25W (output short / inrush)",""
+    if ref in("R27","R57","R87","R117","R28","R58","R88","R118","R126") or val=="10R": return "1% 1206 >=0.25W (output short / inrush)",""
     if ref[0]=="R": return "1% 0805",""
     if val in("220p","4n7","910p"): return "C0G/NP0 50V 1206, 2% (sets the tone)",""
     if val in("100p","22p","2n0"): return "C0G/NP0 50V 0805",""

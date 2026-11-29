@@ -21,7 +21,7 @@ for ref,_,_,pins in parts:
 ok(len(byref)==len(parts),"unique references")
 single=[n for n,v in nets.items() if n!="NC" and len(v)<2]; ok(not single,f"no single-pin nets {single}")
 # ---------- drawing parts per channel, and channel symmetry ----------
-DRAW_R=[2,3,4,7,9,10,11,12,13,14,15,16,25,26,27,29]; DRAW_C=[1,3,4,5,6]
+DRAW_R=[2,3,4,7,9,10,11,12,13,14,15,16,25,26,27,28,29]; DRAW_C=[1,3,4,5,6]
 for k,c in enumerate(CH):
     o=30*k
     have=all(f"R{i+o}" in byref for i in DRAW_R) and all(f"C{i+o}" in byref for i in DRAW_C) and \
@@ -114,6 +114,7 @@ for c in CH:
     s=solve(1000,c,1e3,"combo"); oth=[dB(s[f"OJ_{d}"]) for d in CH if d!=c]
     ok(abs(dB(s["ALLJ"])-dB(s[f"OJ_{c}"]))<0.05 and (s["ALLJ"]/s[f"OJ_{c}"]).real>0 and max(oth)<-200,
        f"ch {c}: ALL = own output ({dB(s['ALLJ']):+.2f} dB, same polarity), no leak into other outputs")
+    ok(abs(s[f"OJ2_{c}"]-s[f"OJ_{c}"])<1e-9*abs(s[f"OJ_{c}"]),f"ch {c}: OUT 2 (R28 1k) = OUT 1 (R27 1k), open-circuit")
 # input impedance at 1 kHz: Z = 1 V / I(source) via the R13 || (C3 + R12) network (IC7 input ideal)
 w=2j*math.pi*1000; Zin=1/(1/V("R13")+1/(V("R12")+1/(w*V("C3")))); print(f"\nZin 1 kHz: {abs(Zin)/1e3:.1f} k; input HPF: {1/(2*math.pi*V('C3')*V('R12')):.1f} Hz")
 # ---------- CV driver (DC): ideal op-amp, LED Vf, ideal zener, op-amp swing ----------

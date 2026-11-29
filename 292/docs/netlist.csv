@@ -23,6 +23,7 @@ C5,910p,1977,1=NB_A;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
 R26,4M7,1977,1=NB_A;2=AGND,1% 0805,
 R25,10k,1977,1=OUT_A;2=FB8_A,1% 0805,
 R27,1k,1977,1=OUT_A;2=OJ_A,1% 1206 >=0.25W (output short / inrush),
+R28,1k (1977: 100),1977,1=OUT_A;2=OJ2_A,1% 1206 >=0.25W (output short / inrush),
 R29,33k,1977,1=OUT_A;2=SUMP,1% 0805,
 C130,100p,alt,1=SUM_A;2=DRV_A,C0G/NP0 50V 0805,
 C131,100p,alt,1=BUF_A;2=FB7_A,C0G/NP0 50V 0805,
@@ -38,6 +39,7 @@ D132,LED,new,A=GATEL_A;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 
 J1,3.5mm jack,new,T=INJ_A;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J2,3.5mm jack,new,T=CVJ_A;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J3,3.5mm jack,new,T=OJ_A;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
+J15,3.5mm jack,new,T=OJ2_A;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 RV31,10k lin,1977,1=V+;2=W_B;3=AGND;MP=AGND,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",
 R32,120k (1977: 150k),1977,1=W_B;2=SUM_B,1% 0805,
 R33,470k,1977,1=CVJ_B;2=CVC_B,1% 0805,
@@ -62,6 +64,7 @@ C35,910p,1977,1=NB_B;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
 R56,4M7,1977,1=NB_B;2=AGND,1% 0805,
 R55,10k,1977,1=OUT_B;2=FB8_B,1% 0805,
 R57,1k,1977,1=OUT_B;2=OJ_B,1% 1206 >=0.25W (output short / inrush),
+R58,1k (1977: 100),1977,1=OUT_B;2=OJ2_B,1% 1206 >=0.25W (output short / inrush),
 R59,33k,1977,1=OUT_B;2=SUMP,1% 0805,
 C133,100p,alt,1=SUM_B;2=DRV_B,C0G/NP0 50V 0805,
 C134,100p,alt,1=BUF_B;2=FB7_B,C0G/NP0 50V 0805,
@@ -77,6 +80,7 @@ D135,LED,new,A=GATEL_B;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 
 J4,3.5mm jack,new,T=INJ_B;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J5,3.5mm jack,new,T=CVJ_B;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J6,3.5mm jack,new,T=OJ_B;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
+J16,3.5mm jack,new,T=OJ2_B;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 RV61,10k lin,1977,1=V+;2=W_C;3=AGND;MP=AGND,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",
 R62,120k (1977: 150k),1977,1=W_C;2=SUM_C,1% 0805,
 R63,470k,1977,1=CVJ_C;2=CVC_C,1% 0805,
@@ -101,6 +105,7 @@ C65,910p,1977,1=NB_C;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
 R86,4M7,1977,1=NB_C;2=AGND,1% 0805,
 R85,10k,1977,1=OUT_C;2=FB8_C,1% 0805,
 R87,1k,1977,1=OUT_C;2=OJ_C,1% 1206 >=0.25W (output short / inrush),
+R88,1k (1977: 100),1977,1=OUT_C;2=OJ2_C,1% 1206 >=0.25W (output short / inrush),
 R89,33k,1977,1=OUT_C;2=SUMP,1% 0805,
 C136,100p,alt,1=SUM_C;2=DRV_C,C0G/NP0 50V 0805,
 C137,100p,alt,1=BUF_C;2=FB7_C,C0G/NP0 50V 0805,
@@ -116,6 +121,7 @@ D138,LED,new,A=GATEL_C;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 
 J7,3.5mm jack,new,T=INJ_C;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J8,3.5mm jack,new,T=CVJ_C;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J9,3.5mm jack,new,T=OJ_C;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
+J17,3.5mm jack,new,T=OJ2_C;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 RV91,10k lin,1977,1=V+;2=W_D;3=AGND;MP=AGND,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",
 R92,120k (1977: 150k),1977,1=W_D;2=SUM_D,1% 0805,
 R93,470k,1977,1=CVJ_D;2=CVC_D,1% 0805,
@@ -140,6 +146,7 @@ C95,910p,1977,1=NB_D;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
 R116,4M7,1977,1=NB_D;2=AGND,1% 0805,
 R115,10k,1977,1=OUT_D;2=FB8_D,1% 0805,
 R117,1k,1977,1=OUT_D;2=OJ_D,1% 1206 >=0.25W (output short / inrush),
+R118,1k (1977: 100),1977,1=OUT_D;2=OJ2_D,1% 1206 >=0.25W (output short / inrush),
 R119,33k,1977,1=OUT_D;2=SUMP,1% 0805,
 C139,100p,alt,1=SUM_D;2=DRV_D,C0G/NP0 50V 0805,
 C140,100p,alt,1=BUF_D;2=FB7_D,C0G/NP0 50V 0805,
@@ -155,6 +162,7 @@ D141,LED,new,A=GATEL_D;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 
 J10,3.5mm jack,new,T=INJ_D;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J11,3.5mm jack,new,T=CVJ_D;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J12,3.5mm jack,new,T=OJ_D;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
+J18,3.5mm jack,new,T=OJ2_D;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 U1,TL074H,new,4=V+;11=V-;1=DRV_A;2=SUM_A;3=NI9_A;5=INB_A;6=FB7_A;7=BUF_A;8=OUT_A;9=FB8_A;10=NB_A;12=AGND;13=SPARE1;14=SPARE1,SOIC-14; JFET input required (4.7M at IC8 input),TL074HIDR
 U2,TL074H,new,4=V+;11=V-;1=DRV_B;2=SUM_B;3=NI9_B;5=INB_B;6=FB7_B;7=BUF_B;8=OUT_B;9=FB8_B;10=NB_B;12=AGND;13=SPARE2;14=SPARE2,SOIC-14; JFET input required (4.7M at IC8 input),TL074HIDR
 U3,TL074H,new,4=V+;11=V-;1=DRV_C;2=SUM_C;3=NI9_C;5=INB_C;6=FB7_C;7=BUF_C;8=OUT_C;9=FB8_C;10=NB_C;12=AGND;13=SPARE3;14=SPARE3,SOIC-14; JFET input required (4.7M at IC8 input),TL074HIDR

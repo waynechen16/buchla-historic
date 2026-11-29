@@ -1,6 +1,6 @@
 # 292 四聲道 Lopass Gate 規格（實作提案，待審）
 
-狀態：**rev 0.3，§8 建議全部採用（使用者 2026-11-29 核准）；網表與 KiCad 電路圖 rev 0.1 已完成**（§9）。`tools/gen_netlist.py` → `docs/netlist.csv`（203 個：含 10 個測試點），`tools/check_292.py` ALL PASS；`kicad/292.kicad_sch` ERC 0、與網表逐腳相符。尚未 layout、尚未做實體驗證。
+狀態：**rev 0.3，§8 建議全部採用（使用者 2026-11-29 核准）；網表與 KiCad 電路圖 rev 0.1 已完成**（§9）。`tools/gen_netlist.py` → `docs/netlist.csv`（211 個：含 10 個測試點），`tools/check_292.py` ALL PASS；`kicad/292.kicad_sch` ERC 0、與網表逐腳相符。尚未 layout、尚未做實體驗證。
 
 ```
 python3 -I 292/tools/gen_netlist.py && python3 -I 292/tools/check_292.py
@@ -17,7 +17,7 @@ python3 -I 292/tools/gen_kicad.py && python3 -I 292/tools/check_kicad.py
 | 模式切換 | 每聲道 1 個 ON-OFF-ON 撥桿（LOPASS / COMBO / GATE）+ 類比開關 IC 取代 LF13331；保留原機兩顆模式燈 |
 | Vactrol | 每聲道 1 顆雙 LDR vactrol（VTL5C3/2 級），4 顆配對；料號見 §7.1 |
 | 電源 | ±12V；R11 470 → 330 Ω、R2 150k → 120k 以補回 ±15V → ±12V 損失（§5） |
-| 面板 | 16 HP（同 Tiptop 292t），4 聲道 × {IN、OUT、CV、OFFSET 旋鈕、MODE 撥桿、2 燈} + ALL 輸出 |
+| 面板 | 16 HP，照 292C Classic Reissue 排法；4 聲道 × {IN、2 × OUT、CV、OFFSET 旋鈕、MODE 撥桿、2 燈} + ALL 輸出（第 2 個 OUT 經 R28 1 k，見 §6） |
 | 已知原圖問題 | 輸出 op-amp 振盪（加 22 pF）、模式段 TTL 下拉值錯誤（整段移除，問題不存在） |
 
 ## 1. 原始資料
@@ -58,7 +58,7 @@ python3 -I 292/tools/gen_kicad.py && python3 -I 292/tools/check_kicad.py
 | 4 | 圖中兩種地：`o`/`a`（安靜地）與 `N`（LED 電流回流，Roman 稱 Noisy ground） | 保留：`AGND` 與 `LGND` 兩個網，只在電源座匯合（§5） |
 | 5 | C2「.002」掃描讀成「.802」 | 判讀為 **2 nF**（Thomas White 版 C5 = 2.0 n，同位置） |
 | 6 | R10（D1 旁）4.7 k；Thomas White 版同位置 R17 = 100 k | **依 292C 原圖 4.7 k**。TW 的 100 k 讓膝點前 LED 電流降為約 1/7，是他自己的改動 |
-| 7 | 輸出兩路：R28 100 Ω（P12 sig out）、R27 1 k（2-2 sig out） | 面板 OUT 用 **R27 1 k**（隔離線材電容，也有助 #2 的穩定）；R28 不裝 |
+| 7 | 輸出兩路：R28 100 Ω（P12 sig out）、R27 1 k（2-2 sig out） | 面板 OUT 用 **R27 1 k**（隔離線材電容，也有助 #2 的穩定）；R28 改 **1 k** 接面板第 2 個輸出（照 292C 面板每通道 2 個輸出，§6） |
 | 8 | MEMS 量 292B 與 292C：15 V 包絡會讓 292C 過驅 | 本案以 R8 微調把「全開膝點」對到 8 V 或 10 V（§4.1） |
 
 ## 3. 電路說明（單聲道，位號照 B2920C 的 C 段）
@@ -95,7 +95,7 @@ IC8 輸出 ─ R29 33k ─► ALL 加法器（IC13 非反相，R124 10k / R128 3
 - 原圖有兩顆都標「C3」：1 µF 輸入電容保留 C3，220 pF 改稱 **C6**。
 - 面板旋鈕 R1 → RV1，微調 R8 → RV8（各通道 +30）。ALL 加法器沿用圖上的 R124 / R126 / R128。新增零件從 R130、C130、D130 起編。
 - IC：U1–U4 TL074H（每顆 = 一個通道的 IC9 / IC7 / IC8，A/B/C 段；U4 D 段 = IC13，U1–U3 D 段為空接隨耦器）；U5–U7 DG412；U8 78L05。
-- 插孔：J1–J12 每通道 IN / CV / OUT，J13 ALL，J14 電源。模式撥桿 SW1–SW4。
+- 插孔：J1–J12 每通道 IN / CV / OUT，J13 ALL，J14 電源，J15–J18 每通道第 2 個 OUT（經 R28 1 k）。模式撥桿 SW1–SW4。
 - 測試點：TP1–TP10 = V+、V−、VL、AGND、LGND、PGND、X_A–X_D（節點 X 電壓 = 膝點前 LED 電流的指標，校正用）。
 
 ## 4. 計算結果（`tools/check_292.py`，理想 op-amp，讀 `netlist.csv` 做節點分析；DG412 導通 30 Ω）
@@ -151,7 +151,7 @@ OFFSET 旋鈕：原機 +15 V 經 150 k，等效 CV 最大 10 V（= 膝點附近�
 | Op-amp | TL082/084（IC7、IC8、IC9 ×4 + IC13） | TL074H ×4（13 段，剩 3 段） | 與 206 相同；IC8 輸入有 4.7 M，**必須是 JFET 輸入** |
 | 穩定性 | — | R25 ‖ 22 pF；IC9、IC7 回授各 100 pF | §2 #2、#3 |
 | 輸入插孔 | — | SIG IN 未插時接地；CV IN 未插時接地 | 避免雜訊 |
-| 輸出 | R27 1 k / R28 100 Ω | 每聲道 R27 1 k；ALL R126 1 k | §2 #7 |
+| 輸出 | R27 1 k / R28 100 Ω | 每聲道 R27 1 k + R28 1 k（兩個面板輸出）；ALL R126 1 k | §2 #7 |
 | 負 CV 保護 | 無（Buchla CV 只有正電壓） | 每通道 1N4148W（D130 起），IC9 輸出 → 加法點 | Eurorack 有雙極性 CV；負 CV 會讓 IC9 衝到 +10 V，反偏 vactrol LED（約 10 V）。鉗住後輸出只到 +0.6 V，不耗電流 |
 | 邏輯電源 | +5 V（機箱） | U8 78L05 由 V+ 產生 VL，供 DG412 VL 與模式線 | DG412 的 VL 不可高於 V+，邏輯門檻以 VL = 5 V 為準 |
 
@@ -167,16 +167,25 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 
 原機用 LF13331（四路 JFET 類比開關）由邏輯線控制。本案提案：
 
-- 每聲道一個 **ON-OFF-ON SPDT** 撥桿（同 206 的 Dailywell 系列）：上 = LOPASS、中 = COMBO、下 = GATE。共點接 +12 V，兩個擲點即 `LP_n` 與 `GATE_n` 邏輯線，各有 100 k 下拉、各推一顆模式燈。
+- 每聲道一個 **ON-OFF-ON SPDT** 撥桿（同 206 的 Dailywell 系列）：上 = LOPASS、中 = COMBO、下 = GATE。兩個擲點即 `LP_n` 與 `GATE_n` 邏輯線（共點、下拉與燈見下）。COMBO 時兩燈皆不亮（同 Tiptop 292t 說明書）。
 - 3 路開關 / 聲道 × 4 = 12 路 → **3 顆 DG412**（四路 SPST，邏輯 1 導通；已核對 [Renesas FN3282 資料表](https://www.renesas.com/us/en/document/dst/dg411-dg412-dg413-datasheet)：腳位 1–16 = IN1 D1 S1 V− GND S4 D4 IN4 IN3 D3 S3 VL V+ S2 D2 IN2；±5～±20 V；VIH 2.4 V；r_on 25 Ω typ / 35 Ω max；VL ≤ V+ + 0.3 V）。導通電阻對 R15 15 k、R16 10 k、C4 4.7 n 的影響 < 0.3%。
   - 撥桿共點接 VL（+5 V，U8 78L05）。每條模式線 10 k 下拉到 LGND（燈和電阻不能當下拉：熄燈時線會浮在 LED 壓降附近，正是 Roman 遇到的問題），另以 1.5 k 推一顆模式燈（約 2 mA）。
   - 分配：U5 = 通道 A 三路 + D 的增益開關；U6 = B + D 的分流開關；U7 = C + D 的 LOPASS 開關。
 - 替代方案（不建議）：3PDT 撥桿直接切。缺點是節點 B（MΩ 阻抗）要拉線到面板，容易拾取雜訊；燈還要第 4 極。
 
-## 6. 面板與機構（初稿，待使用者提供原機照片）
+## 6. 面板與機構
 
-- **16 HP**（同 Tiptop 292t）。4 聲道直排，每排由上而下：OFFSET 旋鈕、MODE 撥桿 + 2 燈（LOPASS / GATE）、CV IN、SIG IN、SIG OUT；底部加一個 ALL OUT。
-- 依系列慣例：復刻原機比例與文字、不放 Buchla 商標。**需要使用者提供 292C 原機面板照片**（206 的面板是照使用者提供的照片做的）。
+**2026-11-29 面板模擬圖 rev 2（待審）**：`tools/gen_panel.py` → `panel/292_review.png`。比對過三個版本後，使用者選定**照 292C Classic Reissue**（[buchla.com/product/292](https://buchla.com/product/292/)，與 1977 原機同配置）縮到 16 HP。其他版本僅供參考：1970 原始 292（[fluxmonkey](https://fluxmonkey.com/historicBuchla/292-lopassgate.htm)）每通道 2 個上下疊的輸出、無 ALL、兩段 frequency / amplitude 撥桿、無燈、CV 與旋鈕同高；Tiptop 292t 是 1970 排法（CV 與旋鈕同高、min / max、無箭頭）加 292C 的三模式、燈與 ALL，每通道 1 個輸出。
+
+- 輸出兩排錯開（同復刻版）：上排 y 16.3 在通道線左 3.6 mm，下排 y 29.3 在右 3.6 mm，ALL 在下排最左（x 8.0）。PJ398 背面本體要錯開 ≥ 12.5 mm，所以兩排距 13 mm，比原機寬。通道線向上穿過分隔線，箭頭停在下排插孔下方。
+- 控制區因此壓縮到 y 36.5–94：旋鈕 45 / 59 / 73 / 87，CV 插孔 42.5 / 56 / 76 / 89.5（B、C 之間留給 CONTROL VOLTAGE INPUTS），字母 A–D 在水平線上方；zero / max 放在旋鈕 D 兩側。
+- 不做：CONTROL SOURCE（遙控已移除，右上留白）、面板固定螺絲；CV 用 3.5 mm 插孔（原機香蕉插孔）。
+- 背面本體最小間距 0.50 mm（OUT A1–A2），正面最小 1.00 mm（SW D–旋鈕 D），皆在板高 10.0–118.8 內。
+- **第 2 個輸出（使用者 2026-11-29 選定獨立 1 k）**：每通道用原圖 R28 那一路（R28/58/88/118，100 Ω → 1 k，1206）接 J15–J18（OUT A–D 2）。兩個插孔各自串 1 k，一路短路或接長線不影響另一路。網表與電路圖已更新（§9）。
+
+
+- **16 HP**（同 Tiptop 292t）。
+- 依系列慣例：復刻原機比例與文字、不放 Buchla 商標。
 - 插孔、撥桿、旋鈕沿用 206 用過的零件系列（WQP518MA、Dailywell 2MS1…）。
 
 ## 7. Vactrol 與待查證
@@ -202,8 +211,8 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 ### 7.2 其他待查證
 
 1. ~~類比開關料號與邏輯電位~~：DG412，已核對資料表（§5.2）。
-2. 原機 R28 100 Ω 那一路接到面板還是 P12。
-3. 原機面板照片（§6）。
+2. ~~原機 R28 100 Ω 那一路接到面板還是 P12~~：本案改 1 k 接面板第 2 個輸出（§6）。
+3. ~~原機面板照片~~：已比對 1970 原始、292C 復刻、Tiptop 292t 三版（§6）。
 
 ## 8. 決定紀錄（2026-11-29，使用者核准建議方案）
 
@@ -222,7 +231,7 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 
 ## 9. KiCad 電路圖 rev 0.1（2026-11-29）
 
-- `tools/gen_kicad.py` 由 `docs/netlist.csv` 產生 `kicad/292.kicad_sch`（A1 一頁），**會覆蓋**；手改電路圖後不可再跑。`tools/check_kicad.py` 用 kicad-cli 匯出網表並跑 ERC：ERC 0 訊息（全部嚴重度）、203 個位號、531 個接腳逐腳相符、5 個空接腳、每個網名與網表相同、數值 / 封裝 / Spec / MPN / Origin 欄位相同，全部通過。PDF：`kicad/292_schematic.pdf`。
+- `tools/gen_kicad.py` 由 `docs/netlist.csv` 產生 `kicad/292.kicad_sch`（A1 一頁），**會覆蓋**；手改電路圖後不可再跑。`tools/check_kicad.py` 用 kicad-cli 匯出網表並跑 ERC：ERC 0 訊息（全部嚴重度）、211 個位號、547 個接腳逐腳相符、9 個空接腳、每個網名與網表相同、數值 / 封裝 / Spec / MPN / Origin 欄位相同，全部通過。PDF：`kicad/292_schematic.pdf`。
 - 畫法：每個接腳拉一小段線接**網路標籤**（名稱 = 網表網名），地與電源用電源符號。這樣電路圖不可能和網表不一致；代價是電路要看標籤追，不像 206 全部連線。版面：四個通道 2 × 2，每通道三列（CV / LED 驅動、音訊、模式），下方是 DG412、op-amp 電源與空段、ALL 加法器、電源。
 - 地：AGND = GNDA 符號、LGND = GNDD 符號（B2920C 的 N）、PGND = GND 符號；三者只經 0R（R148、R149）接在一起。V+、V−、VL 用標籤。
 - 符號：全部用 KiCad 10 內建庫。vactrol 用 `Isolator:VTL5Cx2`（1 = LED−、2 = LED+、3/5 = 兩顆 LDR 外端、4 = 中點，正好是 292C 的節點 A），網表已改為這個腳號；DG412 用 `Analog_Switch:DG412xY`；78L05 用 `L78L05_SOT89`（1 OUT、2 GND、3 IN）。
