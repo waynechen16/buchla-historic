@@ -5,7 +5,7 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 | Module | Function | Status |
 |---|---|---|
 | [206](206/README.md) | Dual three-channel mixer (16 HP) | Schematic, main PCB rev B and PCB faceplate rev A done; not yet fabricated |
-| [281](281/docs/SPEC.md) | Quad function generator (16 HP) | Netlist and SPICE checks done; spec under review |
+| [281](281/docs/SPEC.md) | Quad function generator (16 HP) | Netlist, SPICE checks and schematic done; under review |
 
 ## Series conventions
 

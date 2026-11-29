@@ -41,9 +41,9 @@ def pair(o):
     def chan(c,s,top):
         p=lambda x:f"{c}_{x}"
         # knob + CV summing (panel), VREF replaces +15
-        a(s["pA"],"10k lin",p1="AGND",p2=p("WA"),p3="VREF")
+        a(s["pA"],"10k lin",p1="AGND",p2=p("WA"),p3="VREF",pMP="AGND")     # MP = bushing tabs (shell to AGND)
         a(s["rA_w"],"49.9k",p1=p("WA"),p2=p("NA")); a(s["rA_b"],"47k",p1="VREF",p2=p("WA")); a(s["rA_cv"],"49.9k",p1=p("CVA"),p2=p("NA"))
-        a(s["pD"],"10k lin",p1="AGND",p2=p("WD"),p3="VREF")
+        a(s["pD"],"10k lin",p1="AGND",p2=p("WD"),p3="VREF",pMP="AGND")
         a(s["rD_w"],"49.9k",p1=p("WD"),p2=p("ND")); a(s["rD_b"],"47k",p1="VREF",p2=p("WD")); a(s["rD_cv"],"49.9k",p1=p("CVD"),p2=p("ND"))
         a(s["R9"],"1k",p1=p("NA"),p2="AGND"); a(s["R10"],"1k",p1=p("ND"),p2="AGND")
         a(s["R8"],"5.6k",p1=p("VB"),p2="AGND")
@@ -161,14 +161,15 @@ def spec(ref,val):
     if val.startswith("BZT52"): return "zener SOD-123",val
     if val=="B5819W": return "Schottky 40V 1A SOD-123","B5819W"
     if val=="LED": return "3 mm panel LED (colour TBD)",""
-    if val=="10k lin": return "9 mm vertical pot, 10k linear, 6 mm D shaft",""
-    if val=="10k trim": return "multi-turn trimmer, top adjust",""
+    if val=="10k lin": return "9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",""
+    if val=="5k trim": return "25-turn cermet trimmer, top adjust (3296W)","3296W-1-502LF"
     if val=="3.5mm jack": return "mono, switched, vertical THT (= PJ398SM)","WQP518MA"
     if val=="SPDT": return "sub-miniature on-on","Dailywell 2MS1T1B1M2QES"
     if val=="SP3T on-on-on": return "sub-miniature on-on-on (part TBD)",""
     if val=="2x5 Eurorack power": return "2x5 2.54 mm shrouded",""
     if ref.startswith("C"):
-        if val in("180n","220n","50n","10n"): return "C0G 50V 1206/1210, 5%",""
+        if val in("180n","220n"): return "C0G 50V 1210, 5%",""
+        if val in("50n","10n"): return "C0G 50V 1206, 5%",""
         if val=="10u": return "aluminium electrolytic 35V SMD",""
         return "X7R 50V 0805",""
     if ref.startswith("R"):
