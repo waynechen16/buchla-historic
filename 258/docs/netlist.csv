@@ -10,7 +10,7 @@ C108,100n,X7R,0805,new,1=AGND 2=O1_VN_L,IC1 decoupling
 C109,100n,X7R,0805,new,1=O1_VP_L 2=AGND,IC4 decoupling
 C110,100n,X7R,0805,new,1=AGND 2=O1_VN_L,IC4 decoupling
 C111,1n,C0G,0805,new,1=O1_B1 2=AGND,"expo stability (MEMS: 1nF at R18 wiper, added in 258B)"
-C112,1n,C0G,0805,new,1=+12V_F 2=O1_RC,expo stability: across R21 (MEMS)
+C112,1n,C0G,0805,new,1=O1_VP_L 2=O1_RC,expo stability: across R21 (MEMS)
 C201,15u,"15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)",D5,1973,1=O2_WFM 2=O2_N16,"polarised, + to R16"
 C202,50n,,0805,1973,1=O2_VP_L 2=O2_M,
 C203,4.7n,C0G 1% 50V,1206,1973,1=O2_T0 2=AGND,timing; poly-carb -> C0G
@@ -22,7 +22,7 @@ C208,100n,X7R,0805,new,1=AGND 2=O2_VN_L,IC1 decoupling
 C209,100n,X7R,0805,new,1=O2_VP_L 2=AGND,IC4 decoupling
 C210,100n,X7R,0805,new,1=AGND 2=O2_VN_L,IC4 decoupling
 C211,1n,C0G,0805,new,1=O2_B1 2=AGND,"expo stability (MEMS: 1nF at R18 wiper, added in 258B)"
-C212,1n,C0G,0805,new,1=+12V_F 2=O2_RC,expo stability: across R21 (MEMS)
+C212,1n,C0G,0805,new,1=O2_VP_L 2=O2_RC,expo stability: across R21 (MEMS)
 C301,10u,electrolytic 25V,D5,new,1=+12V_F 2=AGND,
 C302,10u,electrolytic 25V,D5,new,1=AGND 2=-12V_F,
 C303,1u,X7R,0805,new,1=+10VREF 2=AGND,
@@ -93,7 +93,7 @@ R103,66k5,,0805,new,1=O1_WF 2=O1_SNG,1%; FREQ to summing node
 R104,442k,,0805,new,1=O1_SNG 2=O1_NFI,panel FINE series R
 R105,549k,,0805,new,1=O1_WSK 2=O1_WS,"panel, SHAPE knob to WS; x12/15"
 R109,10k,,0805,1973,1=O1_P1 2=AGND,IC1+ to 0 (bias comp)
-R110,100k,,Bourns 3362P,1973,1=O1_SNG 2=O1_N10 3=O1_N10,"trim, offset"
+R110,100k,,Bourns 3296W,1973,1=O1_SNG 2=O1_N10 3=O1_N10,"trim, offset"
 R111,220k,,0805,new,1=O1_N10 2=-10VREF,
 R112,100k,,0805,1973,1=O1_N1 2=O1_SNI,
 R113,100k,,0805,1973,1=O1_N1 2=O1_SNG,1%
@@ -102,7 +102,7 @@ R115,60k4,,0805,1973,1=O1_N2 2=O1_SNG,1%
 R116,33k,,0805,1973,1=O1_N16 2=O1_RC,
 R117,30k9,,0805,new,1=O1_N2 2=O1_B1,1%; divider ratio = original 4.99k||68k / 150R
 R118,1k,"PTC 3300 ppm/K (Panasonic ERA-V33J102V, verify)",0603,new,1=O1_B1 2=AGND,1k 3300 ppm PTC on THAT340
-R119,1M,,Bourns 3362P,1973,1=O1_N68 2=O1_M 3=O1_M,"trim, HF"
+R119,1M,,Bourns 3296W,1973,1=O1_N68 2=O1_M 3=O1_M,"trim, HF"
 R120,6k8,,0805,1973,1=O1_EE 2=O1_VN_L,
 R120B,33k,,0805,1973,1=O1_NQ1 2=O1_VN_L,33k Q1 collector to -15
 R121,330k,,0805,1973,1=O1_VP_L 2=O1_RC,Iref = (Vz - Veb)/R21
@@ -127,7 +127,7 @@ R141,68k,,0805,1973,1=O1_O4 2=O1_SN4,
 R142,10k,,0805,1973,1=O1_P4 2=AGND,IC4+ to 0
 R143,820k,,0805,1973,1=AGND 2=O1_JB3,"* SQUARE, B2580C 680k-1M"
 R144,820k,,0805,1973,1=O1_O4 2=O1_JB1,* SAW
-R145,1M,,Bourns 3362P,1973,1=O1_N45 2=O1_G11 3=O1_WS,"trim, shape zero"
+R145,1M,,Bourns 3296W,1973,1=O1_N45 2=O1_G11 3=O1_WS,"trim, shape zero"
 R146,374k,,0805,new,1=O1_WS 2=O1_VN_L,"B2580C: 230k, 470k if necessary; sim needs 470k; x12/15"
 R147,680k,,0805,1973,1=O1_WS 2=O1_N47,
 R148,150k,,0805,1973,1=O1_N47 2=AGND,tap = test point G
@@ -142,7 +142,7 @@ R157,680R,,0805,1973,1=O1_S10 2=AGND,
 R158,470R,,0805,1973,1=O1_S10 2=O1_JC1,* SAW
 R159,6k5,,0805,1973,1=O1_TRI 2=O1_N59,
 R160,6k8,,0805,1973,1=O1_N59 2=AGND,value missing on B2580C; 6.8k per 258M
-R161,20k,,Bourns 3362P,1973,1=O1_N59 2=O1_SN5 3=O1_SN5,"trim, sine shape"
+R161,20k,,Bourns 3296W,1973,1=O1_N59 2=O1_SN5 3=O1_SN5,"trim, sine shape"
 R162,3k3,,0805,1973,1=O1_SN5 2=AGND,
 R163,15k,,0805,1973,1=O1_OUT5 2=O1_SN5,
 R165,649R,,1206,new,1=O1_OUT5 2=O1_OUT,
@@ -150,7 +150,7 @@ R166,2R2,,1206,1973,1=+12V_F 2=O1_VP_L,B2580C 2.2R 0.5W
 R167,10R,,1206,1973,1=-12V_F 2=O1_VN_L,
 R168,2M7,,0805,new,1=O1_B1 2=O1_N68,scaled with the divider impedance; R19 optimum near mid-travel (sim)
 R169,97k6,,0805,new,1=O1_VOCT 2=O1_N69,"1 V/oct input, 0.1% 25 ppm"
-R170,20k,,Bourns 3362P,new,1=O1_N69 2=O1_SNG 3=O1_SNG,"trim, 1 V/oct scale"
+R170,20k,,Bourns 3296W,new,1=O1_N69 2=O1_SNG 3=O1_SNG,"trim, 1 V/oct scale"
 R171,2k2,,0805,new,1=O1_S10 2=O1_JC3,* SQUARE value of R58
 R201,180k,,0805,1973,1=O2_CV1 2=O2_W1,"panel, CV1 input"
 R202,180k,,0805,1973,1=O2_CV2 2=O2_W2,"panel, CV2 input"
@@ -158,7 +158,7 @@ R203,66k5,,0805,new,1=O2_WF 2=O2_SNG,1%; FREQ to summing node
 R204,442k,,0805,new,1=O2_SNG 2=O2_NFI,panel FINE series R
 R205,549k,,0805,new,1=O2_WSK 2=O2_WS,"panel, SHAPE knob to WS; x12/15"
 R209,10k,,0805,1973,1=O2_P1 2=AGND,IC1+ to 0 (bias comp)
-R210,100k,,Bourns 3362P,1973,1=O2_SNG 2=O2_N10 3=O2_N10,"trim, offset"
+R210,100k,,Bourns 3296W,1973,1=O2_SNG 2=O2_N10 3=O2_N10,"trim, offset"
 R211,220k,,0805,new,1=O2_N10 2=-10VREF,
 R212,100k,,0805,1973,1=O2_N1 2=O2_SNI,
 R213,100k,,0805,1973,1=O2_N1 2=O2_SNG,1%
@@ -167,7 +167,7 @@ R215,60k4,,0805,1973,1=O2_N2 2=O2_SNG,1%
 R216,33k,,0805,1973,1=O2_N16 2=O2_RC,
 R217,30k9,,0805,new,1=O2_N2 2=O2_B1,1%; divider ratio = original 4.99k||68k / 150R
 R218,1k,"PTC 3300 ppm/K (Panasonic ERA-V33J102V, verify)",0603,new,1=O2_B1 2=AGND,1k 3300 ppm PTC on THAT340
-R219,1M,,Bourns 3362P,1973,1=O2_N68 2=O2_M 3=O2_M,"trim, HF"
+R219,1M,,Bourns 3296W,1973,1=O2_N68 2=O2_M 3=O2_M,"trim, HF"
 R220,6k8,,0805,1973,1=O2_EE 2=O2_VN_L,
 R220B,33k,,0805,1973,1=O2_NQ1 2=O2_VN_L,33k Q1 collector to -15
 R221,330k,,0805,1973,1=O2_VP_L 2=O2_RC,Iref = (Vz - Veb)/R21
@@ -192,7 +192,7 @@ R241,68k,,0805,1973,1=O2_O4 2=O2_SN4,
 R242,10k,,0805,1973,1=O2_P4 2=AGND,IC4+ to 0
 R243,820k,,0805,1973,1=AGND 2=O2_JB3,"* SQUARE, B2580C 680k-1M"
 R244,820k,,0805,1973,1=O2_O4 2=O2_JB1,* SAW
-R245,1M,,Bourns 3362P,1973,1=O2_N45 2=O2_G11 3=O2_WS,"trim, shape zero"
+R245,1M,,Bourns 3296W,1973,1=O2_N45 2=O2_G11 3=O2_WS,"trim, shape zero"
 R246,374k,,0805,new,1=O2_WS 2=O2_VN_L,"B2580C: 230k, 470k if necessary; sim needs 470k; x12/15"
 R247,680k,,0805,1973,1=O2_WS 2=O2_N47,
 R248,150k,,0805,1973,1=O2_N47 2=AGND,tap = test point G
@@ -207,7 +207,7 @@ R257,680R,,0805,1973,1=O2_S10 2=AGND,
 R258,470R,,0805,1973,1=O2_S10 2=O2_JC1,* SAW
 R259,6k5,,0805,1973,1=O2_TRI 2=O2_N59,
 R260,6k8,,0805,1973,1=O2_N59 2=AGND,value missing on B2580C; 6.8k per 258M
-R261,20k,,Bourns 3362P,1973,1=O2_N59 2=O2_SN5 3=O2_SN5,"trim, sine shape"
+R261,20k,,Bourns 3296W,1973,1=O2_N59 2=O2_SN5 3=O2_SN5,"trim, sine shape"
 R262,3k3,,0805,1973,1=O2_SN5 2=AGND,
 R263,15k,,0805,1973,1=O2_OUT5 2=O2_SN5,
 R265,649R,,1206,new,1=O2_OUT5 2=O2_OUT,
@@ -215,7 +215,7 @@ R266,2R2,,1206,1973,1=+12V_F 2=O2_VP_L,B2580C 2.2R 0.5W
 R267,10R,,1206,1973,1=-12V_F 2=O2_VN_L,
 R268,2M7,,0805,new,1=O2_B1 2=O2_N68,scaled with the divider impedance; R19 optimum near mid-travel (sim)
 R269,97k6,,0805,new,1=O2_VOCT 2=O2_N69,"1 V/oct input, 0.1% 25 ppm"
-R270,20k,,Bourns 3362P,new,1=O2_N69 2=O2_SNG 3=O2_SNG,"trim, 1 V/oct scale"
+R270,20k,,Bourns 3296W,new,1=O2_N69 2=O2_SNG 3=O2_SNG,"trim, 1 V/oct scale"
 R271,2k2,,0805,new,1=O2_S10 2=O2_JC3,* SQUARE value of R58
 R301,10R,,1206,new,1=+12V_D 2=+12V_F,
 R302,10R,,1206,new,1=-12V_D 2=-12V_F,

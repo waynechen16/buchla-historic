@@ -1,6 +1,6 @@
 # 258 雙振盪器 規格
 
-狀態：**網表 rev 0.1 已產生，SPICE 驗證 ALL PASS（2026-11-29）**。下一步是 SPEC 審查，通過後畫 KiCad 電路圖。架構決策見 [PROPOSAL.md](PROPOSAL.md)。
+狀態：**網表 rev 0.1 已產生，SPICE 驗證 ALL PASS；KiCad 電路圖 rev 0.1 已產生，與網表逐腳比對 ALL PASS（2026-11-29）**。下一步是 SPEC 與電路圖審查，通過後做 PCB。架構決策見 [PROPOSAL.md](PROPOSAL.md)。
 
 規格：Eurorack 3U、3.5 mm、只用 ±12V（系列慣例）。
 
@@ -70,6 +70,20 @@ B2580C 掃描約 1600 × 2338 px，部分線條與數值難讀。判讀方法：
 - J301 電源排針；D301／D302 B5819W；R301／R302 10Ω；C301／C302 10 µF
 - **U301／U302 LM4040-10.0**：±10.000 V 基準。R303 270Ω、R304 4.7k
 - 電源燈 D303 + R305
+
+### 3.1 KiCad 電路圖
+
+`tools/gen_kicad.py` 從 `docs/netlist.csv` 產生 `kicad/`（KiCad 10，A3，PDF：`kicad/258_schematic.pdf`）：
+
+- `258.kicad_sch`（根頁）：電源排針、±10 V 基準、電源燈，以及兩個子頁 OSC1／OSC2。
+- `osc1.kicad_sch`、`osc2.kicad_sch`：每個振盪器一頁，依 B2580C 分成 CV 加總、指數轉換、基準電流與 FM、三角波核心、比較器、正弦整形、波形混合、輸出、電源等區塊。
+- 以標籤連線：每支腳接短線 + 頁內標籤（名稱即 B2580C 節點名，如 TRI、SQ、H），共用電源用電源符號（AGND、+12V_F、−12V_F、+10VREF、−10VREF）。
+- `258.kicad_sym`：專案符號。SOT-23 電晶體（1 = B、2 = E、3 = C）、THAT340（4 顆電晶體 + 基板，依資料表腳位）、LM4040（3 腳接陽極）。
+- 每個零件帶 Part、Package、Origin（1973／new）、Note 欄位。
+- `tools/check_kicad.py`：ERC 0 項，235 個位號、588 支腳、140 個網路名稱、值、封裝、欄位都與網表相同。
+- 產生器記錄檔案雜湊（`kicad/.gen_kicad.sha256`）。在 KiCad 手改後就拒絕覆蓋，之後改圖以手動為準，`check_kicad.py` 仍須 ALL PASS。
+
+網表在本輪的兩處修正：C12 改接本卡 VP_L（R21 兩端，原本誤接 +12V_F）；微調電阻改用 Bourns 3296W 多圈（KiCad 沒有 3362P 封裝，1 V/oct 與 HF 調整也較細）。
 
 ## 4. 計算結果（ngspice，`check_258.py`）
 
@@ -145,6 +159,7 @@ R303 270Ω 的依據：+12V 軌在下限 11.4 V 時，LM4040 仍有約 0.3 mA。
 | 穩定性 | — | C11（B1 對地）、C12（R21 兩端）1 nF | MEMS：258A 指數轉換器會振盪 |
 | 鋸齒／方波 | 每張卡焊固定電阻 | 兩組電阻都裝 + 3 組跳線 | 2026-11-29 決定 |
 | 電源燈 | 無 | D303 + R305（照 206） | 暫定 |
+| 微調電阻 | 單圈 | Bourns 3296W 多圈 | 1 V/oct、HF 校正較細 |
 
 ## 6. 面板與機構
 

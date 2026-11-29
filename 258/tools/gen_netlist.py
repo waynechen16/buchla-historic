@@ -103,12 +103,12 @@ def rows_for_cell(n):
                          {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "VAR":  # trimmer or panel pot wired as rheostat: pin 2 (wiper) tied to pin 3
             panel = r in PANEL
-            pkg = "Alpha 9mm vertical" if panel else "Bourns 3362P"
+            pkg = "Alpha 9mm vertical" if panel else "Bourns 3296W"
             rows.append((ref(r), fmt(val), "", pkg, tag,
                          {"1": net(nodes[0]), "2": net(nodes[1]), "3": net(nodes[1])}, note))
         elif kind == "POT":
             panel = r in PANEL
-            pkg = "Alpha 9mm vertical" if panel else "Bourns 3362P"
+            pkg = "Alpha 9mm vertical" if panel else "Bourns 3296W"
             rows.append((ref(r), fmt(val) + ("B" if panel else ""), "", pkg, tag,
                          {"1": net(nodes[0]), "2": net(nodes[2]), "3": net(nodes[1])}, note))
         elif kind in ("NPN_X", "PNP_X"):
@@ -168,7 +168,7 @@ def rows_for_cell(n):
         (ref("C10"), "100n", "X7R", "0805", NEW, {"1": "AGND", "2": N("VN_L")}, "IC4 decoupling"),
         (ref("C11"), "1n", "C0G", "0805", NEW, {"1": N("B1"), "2": "AGND"},
          "expo stability (MEMS: 1nF at R18 wiper, added in 258B)"),
-        (ref("C12"), "1n", "C0G", "0805", NEW, {"1": "+12V_F", "2": N("RC")}, "expo stability: across R21 (MEMS)"),
+        (ref("C12"), "1n", "C0G", "0805", NEW, {"1": N("VP_L"), "2": N("RC")}, "expo stability: across R21 (MEMS)"),
     ]
     # cell rails: everything in the cell runs from the local filtered rails
     for i, row in enumerate(rows):
