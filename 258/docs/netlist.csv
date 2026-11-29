@@ -89,7 +89,7 @@ Q211,MMBF5485,MMBF5485,SOT-23,1973,1=O2_O4 2=O2_S11 3=O2_G11,
 Q212,BC847C,BC847C,SOT-23,1973,1=O2_NQ1 2=O2_EE 3=O2_VP_L,
 R101,180k,,0805,1973,1=O1_CV1 2=O1_W1,"panel, CV1 input"
 R102,180k,,0805,1973,1=O1_CV2 2=O1_W2,"panel, CV2 input"
-R103,66k5,,0805,new,1=O1_WF 2=O1_SNG,1%; FREQ to summing node
+R103,86k6,,0805,new,1=O1_WF 2=O1_SNG,1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)
 R104,442k,,0805,new,1=O1_SNG 2=O1_NFI,panel FINE series R
 R105,549k,,0805,new,1=O1_WSK 2=O1_WS,"panel, SHAPE knob to WS; x12/15"
 R109,10k,,0805,1973,1=O1_P1 2=AGND,IC1+ to 0 (bias comp)
@@ -131,7 +131,7 @@ R145,1M,,Bourns 3296W,1973,1=O1_N45 2=O1_G11 3=O1_WS,"trim, shape zero"
 R146,374k,,0805,new,1=O1_WS 2=O1_VN_L,"B2580C: 230k, 470k if necessary; sim needs 470k; x12/15"
 R147,680k,,0805,1973,1=O1_WS 2=O1_N47,
 R148,150k,,0805,1973,1=O1_N47 2=AGND,tap = test point G
-R150,10kB,,Alpha 9mm vertical,1973,1=O1_VP_L 2=O1_WSK 3=AGND,panel WAVE SHAPE knob
+R150,10kB,,Alpha 9mm vertical,1973,1=AGND 2=O1_WSK 3=O1_VP_L,panel WAVE SHAPE knob
 R151,150k,,0805,1973,1=O1_SHIN 2=AGND,
 R152,680k,,0805,1973,1=O1_SHIN 2=O1_WS,shape CV input
 R153,680R,,0805,1973,1=O1_S11 2=O1_NP5,
@@ -154,7 +154,7 @@ R170,20k,,Bourns 3296W,new,1=O1_N69 2=O1_SNG 3=O1_SNG,"trim, 1 V/oct scale"
 R171,2k2,,0805,new,1=O1_S10 2=O1_JC3,* SQUARE value of R58
 R201,180k,,0805,1973,1=O2_CV1 2=O2_W1,"panel, CV1 input"
 R202,180k,,0805,1973,1=O2_CV2 2=O2_W2,"panel, CV2 input"
-R203,66k5,,0805,new,1=O2_WF 2=O2_SNG,1%; FREQ to summing node
+R203,86k6,,0805,new,1=O2_WF 2=O2_SNG,1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)
 R204,442k,,0805,new,1=O2_SNG 2=O2_NFI,panel FINE series R
 R205,549k,,0805,new,1=O2_WSK 2=O2_WS,"panel, SHAPE knob to WS; x12/15"
 R209,10k,,0805,1973,1=O2_P1 2=AGND,IC1+ to 0 (bias comp)
@@ -196,7 +196,7 @@ R245,1M,,Bourns 3296W,1973,1=O2_N45 2=O2_G11 3=O2_WS,"trim, shape zero"
 R246,374k,,0805,new,1=O2_WS 2=O2_VN_L,"B2580C: 230k, 470k if necessary; sim needs 470k; x12/15"
 R247,680k,,0805,1973,1=O2_WS 2=O2_N47,
 R248,150k,,0805,1973,1=O2_N47 2=AGND,tap = test point G
-R250,10kB,,Alpha 9mm vertical,1973,1=O2_VP_L 2=O2_WSK 3=AGND,panel WAVE SHAPE knob
+R250,10kB,,Alpha 9mm vertical,1973,1=AGND 2=O2_WSK 3=O2_VP_L,panel WAVE SHAPE knob
 R251,150k,,0805,1973,1=O2_SHIN 2=AGND,
 R252,680k,,0805,1973,1=O2_SHIN 2=O2_WS,shape CV input
 R253,680R,,0805,1973,1=O2_S11 2=O2_NP5,
@@ -224,13 +224,13 @@ R304,4k7,,0805,new,1=-10VREF 2=-12V_F,"light load (FINE, offset)"
 R305,10k,,0805,new,1=+12V_F 2=N_LED,
 RV101,100kB,,Alpha 9mm vertical,new,1=O1_SNI 2=O1_W1 3=O1_SNG,panel CV1 +/- ; value not on B2580C
 RV102,100kB,,Alpha 9mm vertical,new,1=O1_SNI 2=O1_W2 3=O1_SNG,panel CV2 +/- ; value not on B2580C
-RV103,10kB,,Alpha 9mm vertical,new,1=+10VREF 2=O1_WF 3=AGND,panel FREQ
+RV103,10kB,,Alpha 9mm vertical,new,1=AGND 2=O1_WF 3=+10VREF,panel FREQ
 RV104,50k,,Alpha 9mm vertical,new,1=O1_NFI 2=-10VREF 3=-10VREF,panel FINE rheostat (set 50%)
-RV106,100kB,,Alpha 9mm vertical,new,1=O1_FMIN 2=O1_WFM 3=AGND,panel FM depth
+RV106,100kB,,Alpha 9mm vertical,new,1=AGND 2=O1_WFM 3=O1_FMIN,panel FM depth
 RV201,100kB,,Alpha 9mm vertical,new,1=O2_SNI 2=O2_W1 3=O2_SNG,panel CV1 +/- ; value not on B2580C
 RV202,100kB,,Alpha 9mm vertical,new,1=O2_SNI 2=O2_W2 3=O2_SNG,panel CV2 +/- ; value not on B2580C
-RV203,10kB,,Alpha 9mm vertical,new,1=+10VREF 2=O2_WF 3=AGND,panel FREQ
+RV203,10kB,,Alpha 9mm vertical,new,1=AGND 2=O2_WF 3=+10VREF,panel FREQ
 RV204,50k,,Alpha 9mm vertical,new,1=O2_NFI 2=-10VREF 3=-10VREF,panel FINE rheostat (set 50%)
-RV206,100kB,,Alpha 9mm vertical,new,1=O2_FMIN 2=O2_WFM 3=AGND,panel FM depth
+RV206,100kB,,Alpha 9mm vertical,new,1=AGND 2=O2_WFM 3=O2_FMIN,panel FM depth
 U301,LM4040AIM3-10.0,"shunt reference +10.000 V, 0.1%",SOT-23,new,1=+10VREF 2=AGND 3=AGND,"pin 1 cathode, 2 anode (verify)"
 U302,LM4040AIM3-10.0,"shunt reference -10.000 V, 0.1%",SOT-23,new,1=AGND 2=-10VREF 3=-10VREF,"pin 1 cathode, 2 anode (verify)"

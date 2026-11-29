@@ -51,7 +51,7 @@ DROPPED = {"R22": "uA726 heater set (no heater on THAT340)",
            "IC2_726": "uA726C -> THAT340 NPN pair (IC3)"}
 # Intentional value changes (SPEC section 5): ref -> reason
 CHANGED = {
-    "R3": "FREQ pot from +10 V reference: 100k x 10/15",
+    "R3": "FREQ pot from +10 V reference; sized for 21.7 kHz at full CW",
     "R4": "FINE from -10 V reference",
     "R11": "offset from -10 V reference: 330k x 10/15",
     "R17": "divider scaled for 1k PTC in R18",
@@ -112,6 +112,13 @@ def netlist_checks():
         jp = [by["JP%d" % (100 * n + k)]["part"] for k in (1, 2, 3)]
         want = "SAW" if n == 1 else "SQUARE"
         check(all(want in p for p in jp), "cell %d: jumpers default to %s (as B2580C)" % (n, want))
+    # panel pots: pin 3 = clockwise end.  Panel marks: 5cps -> 20kc, FM up, SHAPE toward saw/square,
+    # CV attenuverters minus (CCW) -> plus (CW; SNG is the direct, frequency-raising summing node)
+    for n in (1, 2):
+        cw = {"RV%d03" % n: "+10VREF", "RV%d06" % n: "O%d_FMIN" % n, "R%d50" % n: "O%d_VP_L" % n,
+              "RV%d01" % n: "O%d_SNG" % n, "RV%d02" % n: "O%d_SNG" % n}
+        bad = [r for r, net in cw.items() if "3=%s" % net not in by[r]["pins"].split()]
+        check(not bad, "cell %d: panel pots turn the panel's way (clockwise = pin 3) %s" % (n, bad or ""))
     for ic in ("IC101", "IC104", "IC201", "IC204"):
         p = by[ic]["pins"]
         check("4=O%s_VN_L" % ic[2] in p and "8=O%s_VP_L" % ic[2] in p, "%s supplied from the local cell rails" % ic)
@@ -145,8 +152,10 @@ def spice_checks(fast):
     check(fe > 0 and fo > 0, "both versions oscillate (%.0f Hz euro / %.0f Hz original, FREQ mid)" % (fe, fo))
     # 2. FREQ knob range covers the panel's 5 cps .. 20 kc
     fmin = freq(e, (12, 12), dict(base, RV3=1.0))[0]
-    fmax = freq(e, (12, 12), dict(base, RV3=0.18))[0]
-    check(fmin <= 5.5 and fmax >= 20e3, "FREQ range %.1f Hz .. %.1f kHz (panel 5 cps .. 20 kc)" % (fmin, fmax / 1e3))
+    fmax = freq(e, (12, 12), dict(base, RV3=0.0))[0]
+    fnear = freq(e, (12, 12), dict(base, RV3=0.05))[0]
+    check(fmin <= 5.5 and 20e3 <= fmax <= 25e3, "FREQ full travel %.1f Hz .. %.1f kHz (panel 5 cps .. 20 kc)" % (fmin, fmax / 1e3))
+    check(fnear < 0.8 * fmax, "FREQ has no dead zone at the top (5 %% from CW: %.1f kHz)" % (fnear / 1e3))
     # 3. waveshapes: sine purity and SHAPE knob effect, both cards
     for shape in ("saw", "square"):
         c = cell("euro", shape)

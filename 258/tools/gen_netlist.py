@@ -54,6 +54,9 @@ STAR = {"R34", "R40", "R43", "R44", "R58"}
 PANEL = {"RV1", "RV2", "RV3", "RV4", "RV6", "R50"}
 
 
+# panel pots whose cell258 end order is (clockwise end, counter-clockwise end)
+CW_SWAP = {"RV3", "RV6", "R50"}
+
 def fmt(v):
     if isinstance(v, str):
         return v
@@ -109,8 +112,12 @@ def rows_for_cell(n):
         elif kind == "POT":
             panel = r in PANEL
             pkg = "Alpha 9mm vertical" if panel else "Bourns 3296W"
+            # pin 3 is the clockwise end.  cell258 lists the ends (x=0 end, x=1 end); for these
+            # panel pots that order puts the "off / low" end first, so swap: clockwise = more
+            # (FREQ toward 20 kc, FM depth up, WAVE SHAPE toward saw/square, as the panel marks).
+            e1, e3 = (nodes[1], nodes[0]) if r in CW_SWAP else (nodes[0], nodes[1])
             rows.append((ref(r), fmt(val) + ("B" if panel else ""), "", pkg, tag,
-                         {"1": net(nodes[0]), "2": net(nodes[2]), "3": net(nodes[1])}, note))
+                         {"1": net(e1), "2": net(nodes[2]), "3": net(e3)}, note))
         elif kind in ("NPN_X", "PNP_X"):
             c, b, e = THAT340[r]
             d = ic_pins.setdefault(("IC3", "THAT340S14-U"), {})

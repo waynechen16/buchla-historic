@@ -45,8 +45,8 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     # FREQ pot: original +15 .. Q(0); euro: +10 V reference
     add("RV3", "POT", 10e3, ("REFP" if e else "VP", "0", "WF"),
         NEW if e else ORIGINAL, "panel FREQ")
-    add("R3", "R", 66.5e3 if e else 100e3, ("WF", "SNG"),
-        NEW if e else ORIGINAL, "1%; FREQ to summing node")
+    add("R3", "R", 86.6e3 if e else 100e3, ("WF", "SNG"),
+        NEW if e else ORIGINAL, "1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)")
     # FINE (panel): 650k + 100k var to -15  -> euro: -10 V ref, scaled 2/3
     add("R4", "R", 442e3 if e else 650e3, ("SNG", "NFI"),
         NEW if e else ORIGINAL, "panel FINE series R")
