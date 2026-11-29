@@ -5,13 +5,14 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 | Module | Function | Status |
 |---|---|---|
 | [206](206/README.md) | Dual three-channel mixer (16 HP) | Schematic, main PCB rev B and PCB faceplate rev A done; not yet fabricated |
+| 292 | Quad lopass gate, based on 292C (16 HP) | Spec approved, netlist and schematic rev 0.1 done; PCB not started |
 
 ## Series conventions
 
 - **Circuit:** topology and component values follow the original schematic. Parts are modern, mostly SMT. Every departure is recorded in the module's SPEC.
 - **Power:** ±12 V on a 2×5 Eurorack header (pins 1/2 = −12 V, red stripe side). Each rail has a series Schottky + 10 Ω + 10 µF.
 - **Interface:** 3.5 mm jacks. Reference designators start from the original schematic's; new parts are numbered after the original's highest number.
-- **Traceability:** every part in the netlist is tagged `1970` (original schematic) or `new` (added).
+- **Traceability:** every part in the netlist is tagged with the original drawing's year (`1970` for 206, `1977` for 292; 292 also uses `alt` for parts from a later copy of the drawing) or `new` (added).
 - **Panel:** the original's proportions and lettering are reproduced at 3U, without Buchla or MEMS trademarks.
 - **reference/:** original scans and other people's build documents. They are for local reference only, are not distributed with the project, and are never edited.
 

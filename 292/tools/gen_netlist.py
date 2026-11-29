@@ -1,0 +1,120 @@
+"""Single source for docs/netlist.csv (292, Eurorack 3U).
+
+origin: 1977 = on drawing B2920C (9/25/77); alt = on the later copy of B2920C described by
+modularsynthesis.com/roman (not on our scan); new = added here.
+
+Reference designators: B2920C draws one section with R1-R29, C1-C5, D1, VC1 and says it repeats three
+times. Channel A..D use the drawing number + 30*k (A 0, B 30, C 60, D 90) for R/RV/C/D; VC1-VC4.
+The drawing labels two capacitors "C3" (1 uF input, 220 pF at the LDR junction); the 220 pF is C6 here.
+Sum amp keeps the drawing's R124/R126/R128. New parts start at 130 (R), 130 (C), 130 (D).
+Dropped from B2920C: R5/R6/C2 (P12 remote CV), R17-R24 + IC5/6 74LS05 (mode logic, LEDs),
+R19/R20/R122/R123 (remote lines), R28 (P12 output), LF13331 local-enable section (K1 6-7-8).
+"""
+import csv, pathlib
+rows=[]
+def add(ref,val,origin,**p): rows.append([ref,val,origin,";".join(f"{k.lstrip('p')}={v}" for k,v in p.items())])
+nxt={"R":130,"C":130,"D":130}
+def new(kind):
+    n=nxt[kind]; nxt[kind]+=1; return f"{kind}{n}"
+CH="ABCD"
+# ---- per channel (drawing section) ----
+for k,c in enumerate(CH):
+    o=30*k; n=lambda s:f"{s}_{c}"
+    # control path: panel OFFSET + CV jack -> IC9 inverting summer with the LED inside the loop
+    add(f"RV{1+o}","10k lin","1977",p1="V+",p2=n("W"),p3="AGND",pMP="AGND")          # 1977: from +15 V
+    add(f"R{2+o}","120k (1977: 150k)","1977",p1=n("W"),p2=n("SUM"))                  # +12 V knob still reaches the knee
+    add(f"R{3+o}","470k","1977",p1=n("CVJ"),p2=n("CVC"))
+    add(f"C{1+o}","2n0","1977",p1=n("CVC"),p2=n("SUM"))                              # scan reads ".002" (TW redraw: 2.0n)
+    add(f"R{4+o}","100k","1977",p1=n("CVJ"),p2=n("SUM"))
+    add(f"R{7+o}","10k","1977",p1=n("NI9"),p2="AGND")
+    add(f"R{9+o}","33k","1977",p1=n("SUM"),p2=n("T"))
+    add(f"RV{8+o}","20k trim","1977",p1=n("T"),p2=n("X"),p3=n("X"))                  # rheostat: sets the full-open knee
+    add(f"R{10+o}","4k7","1977",p1=n("X"),p2="LGND")
+    add(f"D{1+o}","1N5228B","1977",pA=n("X"),pK="LGND")                               # 3.9 V zener: the knee
+    add(f"R{11+o}","330 (1977: 470)","1977",p1=n("DRV"),p2=n("LK"))                  # +-12 V: ~14 mA full open
+    add(f"VC{1+k}","VTL5C3/2","1977",p1=n("LK"),p2=n("X"),p3=n("BUF"),p4=n("NA"),p5=n("NB"))   # KiCad VTL5Cx2: 1 LED-, 2 LED+, 3/5 LDR ends, 4 common
+    # audio path
+    add(f"C{3+o}","1u","1977",p1=n("INJ"),p2=n("INB"))
+    add(f"R{13+o}","100k","1977",p1=n("INJ"),p2="AGND")
+    add(f"R{12+o}","100k","1977",p1=n("INB"),p2="AGND")
+    add(f"R{14+o}","15k","1977",p1=n("BUF"),p2=n("FB7"))
+    add(f"R{15+o}","15k","1977",p1=n("FB7"),p2=n("SG"))                               # GATE: to AGND -> IC7 gain 2
+    add(f"C{6+o}","220p","1977",p1=n("NA"),p2="AGND")                                 # drawn as a second "C3"
+    add(f"C{4+o}","4n7","1977",p1=n("NA"),p2=n("SC"))                                 # LOPASS: to OUT (Sallen-Key)
+    add(f"R{16+o}","10k","1977",p1=n("NB"),p2=n("SS"))                                # GATE: to AGND
+    add(f"C{5+o}","910p","1977",p1=n("NB"),p2="AGND")
+    add(f"R{26+o}","4M7","1977",p1=n("NB"),p2="AGND")
+    add(f"R{25+o}","10k","1977",p1=n("OUT"),p2=n("FB8"))
+    add(f"R{27+o}","1k","1977",p1=n("OUT"),p2=n("OJ"))
+    add(f"R{29+o}","33k","1977",p1=n("OUT"),p2="SUMP")
+    # later B2920C copy (Roman): 100 pF across IC9 and IC7
+    add(new("C"),"100p","alt",p1=n("SUM"),p2=n("DRV"))
+    add(new("C"),"100p","alt",p1=n("BUF"),p2=n("FB7"))
+    # new
+    add(new("C"),"22p","new",p1=n("OUT"),p2=n("FB8"))                                 # Roman: IC8 oscillates at 1.22 MHz
+    add(new("D"),"1N4148W","new",pA=n("DRV"),pK=n("SUM"))                             # clamps IC9 at +0.6 V: no LED reverse bias from negative CV
+    add(f"SW{1+k}","SPDT on-off-on","new",p1=n("LP"),p2="VL",p3=n("GATE"))            # up LOPASS / mid COMBO / down GATE
+    add(new("R"),"10k","new",p1=n("LP"),p2="LGND")
+    add(new("R"),"10k","new",p1=n("GATE"),p2="LGND")
+    for m in("LP","GATE"):
+        r=new("R"); d=new("D")
+        add(r,"1k5","new",p1=n(m),p2=n(m+"L")); add(d,"LED","new",pA=n(m+"L"),pK="LGND")
+    for j,(nm,t,tn) in enumerate((("IN",n("INJ"),"AGND"),("CV",n("CVJ"),"AGND"),("OUT",n("OJ"),"NC"))):
+        add(f"J{3*k+j+1}","3.5mm jack","new",pT=t,pTN=tn,pS="AGND")
+# ---- op-amps: U1-U4 TL074H; section A = IC9 (LED driver), B = IC7 (input), C = IC8 (output) of channel A-D;
+#      U1-U3 D spare (follower to AGND), U4 D = IC13 (ALL sum) ----
+for k,c in enumerate(CH):
+    d=dict(p4="V+",p11="V-",p1=f"DRV_{c}",p2=f"SUM_{c}",p3=f"NI9_{c}",p5=f"INB_{c}",p6=f"FB7_{c}",p7=f"BUF_{c}",
+           p8=f"OUT_{c}",p9=f"FB8_{c}",p10=f"NB_{c}")
+    d.update(dict(p12="SUMP",p13="SUMN",p14="ALLO") if c=="D" else dict(p12="AGND",p13=f"SPARE{k+1}",p14=f"SPARE{k+1}"))
+    add(f"U{k+1}","TL074H","new",**d)
+add("R124","10k","1977",p1="SUMN",p2="AGND"); add("R128","30k","1977",p1="ALLO",p2="SUMN"); add("R126","1k","1977",p1="ALLO",p2="ALLJ")
+add("J13","3.5mm jack","new",pT="ALLJ",pTN="NC",pS="AGND")
+# ---- mode switches: U5-U7 DG412 (quad SPST, on = logic high). U5 = ch A, U6 = ch B, U7 = ch C, switch 4 of each = ch D ----
+#   per channel: gain (S=SG, D=AGND, IN=GATE), shunt (S=SS, D=AGND, IN=GATE), lopass (S=SC, D=OUT, IN=LP)
+sw=lambda c:[(f"SG_{c}","AGND",f"GATE_{c}"),(f"SS_{c}","AGND",f"GATE_{c}"),(f"SC_{c}",f"OUT_{c}",f"LP_{c}")]
+pinS={1:(3,2,1),2:(14,15,16),3:(11,10,9),4:(6,7,8)}   # switch n: (S, D, IN) pins, SOIC-16
+for u,c in zip((5,6,7),"ABC"):
+    s=sw(c)+[sw("D")[u-5]]; d=dict(p4="V-",p5="AGND",p12="VL",p13="V+")
+    for i,(S,D,IN) in enumerate(s,1):
+        a,b,g=pinS[i]; d[f"p{a}"]=S; d[f"p{b}"]=D; d[f"p{g}"]=IN
+    add(f"U{u}","DG412","new",**dict(sorted(d.items(),key=lambda t:int(t[0][1:]))))
+# ---- power: series convention (Schottky + 10R + 10u per rail); three grounds meet only at the connector ----
+add("J14","2x5 Eurorack power","new",**{f"p{i}":("-12V" if i<3 else "+12V" if i>8 else "PGND") for i in range(1,11)})
+add(new("D"),"B5819W","new",pA="+12V",pK="P12F"); add(new("D"),"B5819W","new",pA="N12F",pK="-12V")
+add(new("R"),"10R","new",p1="P12F",p2="V+"); add(new("R"),"10R","new",p1="N12F",p2="V-")
+add(new("C"),"10u","new",p1="V+",p2="PGND"); add(new("C"),"10u","new",p1="PGND",p2="V-")
+add(new("R"),"0R","new",p1="AGND",p2="PGND")      # star tie: audio ground
+add(new("R"),"0R","new",p1="LGND",p2="PGND")      # star tie: B2920C "N" (LED currents, mode logic)
+add("U8","78L05","new",p1="VL",p2="LGND",p3="V+")   # SOT-89: 1 OUT, 2 GND, 3 IN   # +5 V logic for DG412 VL and the mode lines
+add(new("C"),"1u","new",p1="V+",p2="LGND"); add(new("C"),"1u","new",p1="VL",p2="LGND")
+for u in range(1,8):
+    add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")
+for i,nn in enumerate(("V+","V-","VL","AGND","LGND","PGND","X_A","X_B","X_C","X_D"),1): add(f"TP{i}",nn,"new",p1=nn)
+# ---- purchasing spec (blank mpn = still to choose) ----
+def spec(ref,val,org):
+    if ref.startswith("VC"): return "dual-LDR vactrol, one LED; match 4 (SPEC 7.1)","Xvive VTL5C3/2"
+    if ref.startswith("RV") and "trim" in val: return "20k cermet trimmer, SMD 4 mm, top adjust","Bourns 3314J-1-203E"
+    if ref.startswith("RV"): return "10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",""
+    if val=="0R": return "0R 0805 net tie",""
+    if ref in("R27","R57","R87","R117","R126") or val=="10R": return "1% 1206 >=0.25W (output short / inrush)",""
+    if ref[0]=="R": return "1% 0805",""
+    if val in("220p","4n7","910p"): return "C0G/NP0 50V 1206, 2% (sets the tone)",""
+    if val in("100p","22p","2n0"): return "C0G/NP0 50V 0805",""
+    if val=="1u" and org=="1977": return "PET film 63V, 5 mm pitch, body 7.2x4.5 max","WIMA MKS2 1u (body to confirm)"
+    if val=="10u": return "aluminium electrolytic 35V SMD 5x5.4","UWT1V100MCL1GB"
+    if val in("1u","100n"): return "X7R 50V 0805",""
+    if val=="TL074H": return "SOIC-14; JFET input required (4.7M at IC8 input)","TL074HIDR"
+    if val=="DG412": return "SOIC-16, on = logic high, VL = +5 V","DG412DY (Renesas/Vishay/Maxim)"
+    if val=="78L05": return "SOT-89","78L05"
+    if val=="3.5mm jack": return "mono, switched, vertical THT (= PJ398SM)","WQP518MA"
+    if val.startswith("SPDT"): return "sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)",""
+    if val=="1N5228B": return "3.9 V 5% zener, SOD-123","MMSZ5228B"
+    if val=="1N4148W": return "SOD-123, low leakage","1N4148W"
+    if val=="B5819W": return "Schottky 40V 1A SOD-123","B5819W"
+    if val=="LED": return "3 mm THT LED through the panel (colour TBD, SPEC 6)",""
+    return "",""
+for r in rows: r+=list(spec(r[0],r[1],r[2]))
+p=pathlib.Path(__file__).resolve().parents[1]/"docs/netlist.csv"
+with p.open("w",newline="") as f: w=csv.writer(f); w.writerow(["ref","value","origin","pins","spec","mpn"]); w.writerows(rows)
+print(len(rows),"parts ->",p)

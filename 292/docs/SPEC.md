@@ -1,0 +1,240 @@
+# 292 四聲道 Lopass Gate 規格（實作提案，待審）
+
+狀態：**rev 0.3，§8 建議全部採用（使用者 2026-11-29 核准）；網表與 KiCad 電路圖 rev 0.1 已完成**（§9）。`tools/gen_netlist.py` → `docs/netlist.csv`（203 個：含 10 個測試點），`tools/check_292.py` ALL PASS；`kicad/292.kicad_sch` ERC 0、與網表逐腳相符。尚未 layout、尚未做實體驗證。
+
+```
+python3 -I 292/tools/gen_netlist.py && python3 -I 292/tools/check_292.py
+python3 -I 292/tools/gen_kicad.py && python3 -I 292/tools/check_kicad.py
+```
+
+## 0. 提案摘要
+
+| 項目 | 提案 |
+|---|---|
+| 依據版本 | **292C（圖號 B2920C，9/25/77）** 的單聲道電路 ×4 + ALL 加法器 |
+| 不採用 | 292B（B2920B，10/12/70）只作 CV 驅動器的交叉比對；1970-07-01 的 B2920 是二極體濾波器（無 vactrol、無衰減尾巴），不是 lopass gate |
+| 移除 | Buchla 300 遙控介面：LF13331 的 local/remote 段、P12 遙控線、local/remote 按鈕、74LS05、+5V |
+| 模式切換 | 每聲道 1 個 ON-OFF-ON 撥桿（LOPASS / COMBO / GATE）+ 類比開關 IC 取代 LF13331；保留原機兩顆模式燈 |
+| Vactrol | 每聲道 1 顆雙 LDR vactrol（VTL5C3/2 級），4 顆配對；料號見 §7.1 |
+| 電源 | ±12V；R11 470 → 330 Ω、R2 150k → 120k 以補回 ±15V → ±12V 損失（§5） |
+| 面板 | 16 HP（同 Tiptop 292t），4 聲道 × {IN、OUT、CV、OFFSET 旋鈕、MODE 撥桿、2 燈} + ALL 輸出 |
+| 已知原圖問題 | 輸出 op-amp 振盪（加 22 pF）、模式段 TTL 下拉值錯誤（整段移除，問題不存在） |
+
+## 1. 原始資料
+
+全部放在 `292/reference/`（不進 git、唯讀）。
+
+| 檔案 | 內容 | 來源 |
+|---|---|---|
+| `Buchla_2920C_200.jpg` | **B2920C**「Quad Lopass Gate Model 292C」，9/25/77，畫「Section C」，註明「This section repeats 3 times」。**本案的電路依據** | [Magnus Danielson](https://rubidium.se/~magnus/synths/companies/buchla/) |
+| `Buchla_2920B_200.jpg` | **B2920B**「Mod 292B Quad Lo Pass」，10/12/70；改版 5/71「LED drive mod / add sum amp」；手註 7-76 | 同上 |
+| `292B_schematic_cleaned_MEMS.pdf` | 同 B2920B，他人清理後較清楚 | [modularsynthesis.com 292M-B](https://modularsynthesis.com/mems/292qlpg/292qlpg.htm) |
+| `B2920_1970-07-01_lopass_filter.pdf` | B2920「Lopass Filter Model 292」7-1-70，二極體版 | [fluxmonkey](http://fluxmonkey.com/historicBuchla/292-lopassgate.htm) |
+| `ThomasWhite_LPG_rev3.0_2008.jpg` | Thomas White 單聲道「Resonant Lopass Gate」Rev 3.0（10/07/2008，註明經 Don Buchla 同意），292C 衍生、重繪清楚，用來核對 292C 拓樸 | [modularsynthesis.com nrm](https://www.modularsynthesis.com/nrm/lopass/lopass.htm) |
+| `292C_mode_section_Roman.jpg`、`292C_extra_parts_Roman.jpg` | 292C 模式段放大、另一版原圖多出的零件（紅筆） | [Roman 的 292C 頁](https://www.modularsynthesis.com/roman/buchla292c/292qlpg.htm) |
+| `Tiptop_292t_manual.pdf` | Tiptop Buchla 292t（Eurorack，參考 292C）面板說明：16 HP、45 mm 深、+12V 87 mA / −12V 36 mA | [Analogue Haven](https://analoguehaven.com/tiptop-audio/292t/manual.pdf) |
+
+論文：[Parker & D'Angelo, "A Digital Model of the Buchla Lowpass-Gate", DAFx-13](https://www.dafx.de/paper-archive/2013/papers/44.dafx2013_submission_56.pdf)。控制路徑用的值（R6 20 k 微調、R7 33 k、R8 4.7 k、R9 470 Ω、Cc 2 nF、R4 470 k、R5 100 k、偏移 150 k、3.9 V 稽納）與本案判讀 B2920C 的結果一致；音訊路徑 C1 1 nF / C2 220 pF / C3 4.7 nF，也與本案相同（原圖 910 pF）。vactrol 以約 12 ms 上升、250 ms 釋放的非對稱一階延遲建模。
+
+其他讀過的：[Buchla 292 Classic Reissue（rev C）](https://buchla.com/product/292/)、[electro-music 292 clone 討論](https://electro-music.org/forum/topic-69710.html)（只有一張未經證實的第三方圖，不採用）、[Nonlinearcircuits LPG](https://www.nonlinearcircuits.com/modules/p/low-pass-gate)（「大致依 Buchla 版」，用黑盒自製 LDR 與 DG202/DG212 類比開關切模式，與本案 §5.2 思路相同）、[Doepfer A-101-2](https://doepfer.de/a1012.htm)（受 292 啟發，加共振，非忠實復刻）、Make Noise Optomix（無公開電路圖）、[GitLab OpenModular Buchla292](https://gitlab.com/OpenModular/Buchla200/Buchla292-LowPassGate)（MIT，2018 年後沒有更新，未細看）、[wotwot/rlpg](https://github.com/wotwot/rlpg)（只有 Thomas White 版的面板）。ModWiggler 討論串被擋（403），只看到搜尋摘要。
+
+### 版本關係
+
+| 版本 | 圖號 / 日期 | 光耦 | 模式 | 備註 |
+|---|---|---|---|---|
+| 292（無字尾） | B2920，7-1-70 | 無，二極體 | gate / 6 dB/oct / 20 dB/oct | 沒有 LPG 的衰減尾巴 |
+| 292B | B2920B，10/12/70 | VTL2C3 ×2（LED 串聯） | FILT / GATE（DPDT） | 741 + N5556V、JFET 緩衝 Q1 ITE4399、±15V 與 −24V |
+| **292C** | **B2920C，9/25/77** | **雙 LDR vactrol ×1** | **lopass / both(combo) / gate** | TL082/084、LF13331、可由 Buchla 300 遙控 |
+
+選 292C 的理由：它是 Buchla 官方復刻、Tiptop 292t、Thomas White 版共同參考的版本；一顆雙 LDR vactrol 只需配對 4 顆（292B 要 8 顆）；三種模式；元件（TL08x）與 Eurorack 相容。
+
+## 2. 原圖之間的差異與結論
+
+| # | 問題 | 結論 |
+|---|---|---|
+| 1 | 模式段：Roman 實測 74LS05 輸入停在約 1.6 V，判為 high，燈永遠亮；1 M 下拉對 LSTTL 太大（上限約 2 k）。他推測原本是 CMOS（CD4069）後改 LSTTL 但圖沒改 | **整段（LF13331 控制、74LS05、遙控線）不照做**，改用 §5.3 的撥桿 + 類比開關。問題因此不存在 |
+| 2 | 輸出 op-amp（IC8）振盪：Roman 量到 4 個聲道都有，820 ns（1.22 MHz） | 在 R25（10k 回授）並 **22 pF**；輸出串 1 k（R27） |
+| 3 | 另一版原圖多出 2 × 100 pF（IC9、IC7 回授）與 220 pF + 30 k + 180 k；Roman 說這些在原廠 PCB 上有焊盤；220 p/180 k 在 combo 模式會讓高頻漏過 | 2 × 100 pF **採用**（穩定性）；220 p/30 k/180 k **不採用**（漏音，用途不明）。待審 |
+| 4 | 圖中兩種地：`o`/`a`（安靜地）與 `N`（LED 電流回流，Roman 稱 Noisy ground） | 保留：`AGND` 與 `LGND` 兩個網，只在電源座匯合（§5） |
+| 5 | C2「.002」掃描讀成「.802」 | 判讀為 **2 nF**（Thomas White 版 C5 = 2.0 n，同位置） |
+| 6 | R10（D1 旁）4.7 k；Thomas White 版同位置 R17 = 100 k | **依 292C 原圖 4.7 k**。TW 的 100 k 讓膝點前 LED 電流降為約 1/7，是他自己的改動 |
+| 7 | 輸出兩路：R28 100 Ω（P12 sig out）、R27 1 k（2-2 sig out） | 面板 OUT 用 **R27 1 k**（隔離線材電容，也有助 #2 的穩定）；R28 不裝 |
+| 8 | MEMS 量 292B 與 292C：15 V 包絡會讓 292C 過驅 | 本案以 R8 微調把「全開膝點」對到 8 V 或 10 V（§4.1） |
+
+## 3. 電路說明（單聲道，位號照 B2920C 的 C 段）
+
+```
+CV IN ─ R6 100k ─────────────┐
+       └ R5 470k ─ C2 2n ────┤
+OFFSET(R1 10k, +12~0) ─ R2 ─┤(C1 2n ‖ R3 470k 加速網路)
+                             ├─(−)IC9 ─ R11 ─► VC1 LED ─► 節點 X ─ R10 4.7k ‖ D1 3.9V ─ LGND
+                    R7 10k ─(+)          └──────── R9 33k + R8 20k 微調 ◄── 節點 X（電流回授）
+
+SIG IN ─ C3 1µ ─(+)IC7（R14 15k 回授；GATE 時 R15 15k 接地 → 增益 2）
+                    └ LDR1 ─ 節點 A ─ LDR2 ─ 節點 B ─(+)IC8 隨耦（R25 10k ‖ 22p）─ R27 1k ─ OUT
+                              │C3' 220p→地     │C5 910p ‖ R26 4.7M → 地
+                              │                └ GATE：R16 10k → 地
+                              └ LOPASS：C4 4.7n → IC8 輸出（Sallen-Key 正回授）
+IC8 輸出 ─ R29 33k ─► ALL 加法器（IC13 非反相，R124 10k / R128 30k，增益 4）─ R126 1k ─ ALL
+```
+
+- **CV 驅動器**：IC9 反相加法器，LED 在回授迴路內，LED 電流 ∝ CV。R8+R9 把節點 X 的電壓回授到加法點；當 X 到 3.9 V（D1 稽納）時回授被鉗住，op-amp 衝到軌，LED 電流跳到只受 R11 限制，vactrol 全開——這就是 MEMS 量到的「膝點」，也是打擊（ping）時的「啪」。
+- **CV 輸入的對應**：B2920C 有兩組相同的加速網路。R5 470k / C2 / R6 100k 接 P12 第 11 腳（遙控 CV），R3 470k / C1 / R4 100k 接面板 CV 插孔，與旋鈕（R2）在面板側相加後經 2-11、K1（local enable）進 IC9。本案保留面板那組（R1–R4、C1），不裝 R5、R6、C2，K1 視為常通。
+- **模式**（Roman 證實 combo 時三個開關全開、IC7 為隨耦器；與 Thomas White 的 S1–S6 一致）：
+
+| 模式 | IC7 增益 | R16 10k（節點 B→地） | C4 4.7n（節點 A→輸出） | 行為 |
+|---|---|---|---|---|
+| LOPASS | 1 | 開 | **接** | 2 階 Sallen-Key 低通，Q ≈ 1.1，截止隨 LDR 改變 |
+| COMBO | 1 | 開 | 開 | 經典 LPG：低通，暗時再被 4.7 M 分壓衰減 |
+| GATE | **2** | **接** | 開 | LDR 與 10 k 分壓，近似 VCA（仍有少量高頻損失） |
+
+### 3.1 網表與位號
+
+- 欄位同 206：`ref, value, origin, pins, spec, mpn`。origin：`1977` = B2920C 上有；`alt` = Roman 描述的另一版 B2920C（IC9、IC7 回授的 100 pF）；`new` = 本案新增。
+- B2920C 只畫一個 section（R1–R29、C1–C5、D1、VC1）並註明重複 3 次。本案通道 A–D 用「圖上編號 + 30 × k」（A 0、B 30、C 60、D 90），例如 R11 / R41 / R71 / R101；vactrol 為 VC1–VC4。圖上旁邊的小草圖出現 R30、R60、R90，與「每段 30 號」相符。
+- 原圖有兩顆都標「C3」：1 µF 輸入電容保留 C3，220 pF 改稱 **C6**。
+- 面板旋鈕 R1 → RV1，微調 R8 → RV8（各通道 +30）。ALL 加法器沿用圖上的 R124 / R126 / R128。新增零件從 R130、C130、D130 起編。
+- IC：U1–U4 TL074H（每顆 = 一個通道的 IC9 / IC7 / IC8，A/B/C 段；U4 D 段 = IC13，U1–U3 D 段為空接隨耦器）；U5–U7 DG412；U8 78L05。
+- 插孔：J1–J12 每通道 IN / CV / OUT，J13 ALL，J14 電源。模式撥桿 SW1–SW4。
+- 測試點：TP1–TP10 = V+、V−、VL、AGND、LGND、PGND、X_A–X_D（節點 X 電壓 = 膝點前 LED 電流的指標，校正用）。
+
+## 4. 計算結果（`tools/check_292.py`，理想 op-amp，讀 `netlist.csv` 做節點分析；DG412 導通 30 Ω）
+
+### 4.1 CV 驅動器
+
+| R8+R9 | 膝點 CV | 膝點 LED 電流 | 膝點前斜率 |
+|---|---|---|---|
+| 33 k（R8 = 0） | 11.8 V | 0.95 mA | 80 µA/V |
+| 43 k | 9.1 V | 0.92 mA | 101 µA/V |
+| 53 k（R8 = 20 k） | 7.4 V | 0.90 mA | 123 µA/V |
+
+R8 的範圍可涵蓋 Eurorack 8 V 包絡與 Buchla 10 V 包絡。
+
+膝點後全開電流（LED 壓降取 1.9 V）：
+
+| 電源 | R11 = 470 | 330 | 270 |
+|---|---|---|---|
+| ±15V（原機） | 16.4 mA | 23.3 | 28.5 |
+| ±12V | 10.0 mA | **14.2** | 17.4 |
+
+OFFSET 旋鈕：原機 +15 V 經 150 k，等效 CV 最大 10 V（= 膝點附近）。±12V 時只剩 8 V，**到不了 9 V 膝點**，因此 R2 改 120 k（最大等效 10 V）。
+
+### 4.2 音訊路徑（每顆 LDR 同為 R；增益自 IC7 輸入算起，不含 1.6 Hz 輸入高通）
+
+| R（每顆） | LOPASS 增益 / −3 dB / 峰值 | COMBO 增益 / −3 dB | GATE 增益 / −3 dB |
+|---|---|---|---|
+| 1 k | 0 dB / 96 kHz / +1.3 dB | 0 / 82 kHz | **+4.4** / 73 kHz |
+| 3 k | 0 / 33 kHz / +1.4 | 0 / 28 kHz | +1.9 / 39 kHz |
+| 6 k（VTL5C3/2 @0.5 mA） | 0 / 16 kHz / +1.4 | 0 / 14 kHz | −0.8 / 28 kHz |
+| 10 k | 0 / 10 kHz / +1.4 | 0 / 8.3 kHz | −3.5 / 23 kHz |
+| 100 k | −0.4 / 1.0 kHz / +1.3 | −0.4 / 860 Hz | −20 / 10 kHz |
+| 1 M | −3.1 / 104 Hz / +0.3 | −3.1 / 118 Hz | −40 / 1.5 kHz |
+| 10 M（暗阻下限） | −14 / 8 Hz | −14 / 40 Hz | −60 / 146 Hz |
+
+- 直流增益與 Parker & D'Angelo 的分壓公式 g·Rα/(Rα+2Rf) 完全一致（差 0.000 dB）。
+- 全暗（10 MΩ）時 1 kHz：LOPASS −85 dB、COMBO −58 dB、GATE −77 dB。COMBO 最差，因為只靠 R26 4.7 M 分壓與電容；實際 vactrol 熄燈一段時間後暗阻遠高於 10 MΩ。
+- ALL：每通道到 ALL 為 0.00 dB、同相，不漏到其他通道輸出。輸入阻抗 1 kHz 50 k。
+- GATE 全開時增益取決於 vactrol 的導通電阻：R_on ≈ 5 k 時約 0 dB；更低就 > 0 dB。
+- **餘裕**：GATE 模式 IC7 增益 2。TL074 在 ±12V 約可擺 ±10.5 V，輸入超過約 ±5.2 V 就會在 IC7 削波。原機 ±15V 時可到約 ±6.7 V。見 §8-4。
+
+## 5. Eurorack 改動（原設計 → 本案 → 理由）
+
+| 項目 | 292C | 本案 | 理由 |
+|---|---|---|---|
+| 電源 | ±15V、+5V、P12 | ±12V、2×5；Schottky + 10 Ω + 10 µF（系列慣例） | Eurorack |
+| R11（LED 限流） | 470 Ω | **330 Ω** | ±12V 下全開電流維持約 14 mA（原機約 16 mA；VTL5C3/2 LED 上限 40 mA） |
+| R1/R2（OFFSET） | 10 k 由 +15 V；150 k | 10 k 由 +12 V；**120 k** | 旋鈕仍可單獨全開 |
+| 模式切換 | LF13331（已停產）由 P12 / 面板邏輯控制 | 撥桿 → 類比開關（§5.3） | LF13331 停產；不把高阻抗的節點 A/B 拉到面板 |
+| 遙控 | Buchla 300 遙控、local/remote 按鈕 | 移除 | 3U 系統沒有 300 |
+| 模式燈 | 74LS05 → LED 到 +5 V | 由撥桿邏輯線直接驅動 LED（各串電阻） | 不需 +5V 與 TTL |
+| 地 | `o`/`a` 與 `N` | `AGND` / `LGND`，只在 J（電源座）匯合 | LED 電流（每聲道最多約 14 mA，打擊時是脈衝）不流過音訊地 |
+| Op-amp | TL082/084（IC7、IC8、IC9 ×4 + IC13） | TL074H ×4（13 段，剩 3 段） | 與 206 相同；IC8 輸入有 4.7 M，**必須是 JFET 輸入** |
+| 穩定性 | — | R25 ‖ 22 pF；IC9、IC7 回授各 100 pF | §2 #2、#3 |
+| 輸入插孔 | — | SIG IN 未插時接地；CV IN 未插時接地 | 避免雜訊 |
+| 輸出 | R27 1 k / R28 100 Ω | 每聲道 R27 1 k；ALL R126 1 k | §2 #7 |
+| 負 CV 保護 | 無（Buchla CV 只有正電壓） | 每通道 1N4148W（D130 起），IC9 輸出 → 加法點 | Eurorack 有雙極性 CV；負 CV 會讓 IC9 衝到 +10 V，反偏 vactrol LED（約 10 V）。鉗住後輸出只到 +0.6 V，不耗電流 |
+| 邏輯電源 | +5 V（機箱） | U8 78L05 由 V+ 產生 VL，供 DG412 VL 與模式線 | DG412 的 VL 不可高於 V+，邏輯門檻以 VL = 5 V 為準 |
+
+### 5.0 電源預算（估計，4 顆 vactrol 全開、每通道一顆模式燈）
+
++12 V 約 38 mA，−12 V 約 79 mA。LED 電流經 IC9 輸出流入 −12 V，所以負電源較大（Tiptop 292t 標 +87 / −36 mA，方向相反，電路不同）。
+
+### 5.1 不改的部分
+
+C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，這三顆決定音色，±2%）、R5/C2 加速網路、D1 1N5228B（3.9 V）、R26 4.7 M、R29 33 k 加法器全部照原圖。
+
+### 5.2 模式切換
+
+原機用 LF13331（四路 JFET 類比開關）由邏輯線控制。本案提案：
+
+- 每聲道一個 **ON-OFF-ON SPDT** 撥桿（同 206 的 Dailywell 系列）：上 = LOPASS、中 = COMBO、下 = GATE。共點接 +12 V，兩個擲點即 `LP_n` 與 `GATE_n` 邏輯線，各有 100 k 下拉、各推一顆模式燈。
+- 3 路開關 / 聲道 × 4 = 12 路 → **3 顆 DG412**（四路 SPST，邏輯 1 導通；已核對 [Renesas FN3282 資料表](https://www.renesas.com/us/en/document/dst/dg411-dg412-dg413-datasheet)：腳位 1–16 = IN1 D1 S1 V− GND S4 D4 IN4 IN3 D3 S3 VL V+ S2 D2 IN2；±5～±20 V；VIH 2.4 V；r_on 25 Ω typ / 35 Ω max；VL ≤ V+ + 0.3 V）。導通電阻對 R15 15 k、R16 10 k、C4 4.7 n 的影響 < 0.3%。
+  - 撥桿共點接 VL（+5 V，U8 78L05）。每條模式線 10 k 下拉到 LGND（燈和電阻不能當下拉：熄燈時線會浮在 LED 壓降附近，正是 Roman 遇到的問題），另以 1.5 k 推一顆模式燈（約 2 mA）。
+  - 分配：U5 = 通道 A 三路 + D 的增益開關；U6 = B + D 的分流開關；U7 = C + D 的 LOPASS 開關。
+- 替代方案（不建議）：3PDT 撥桿直接切。缺點是節點 B（MΩ 阻抗）要拉線到面板，容易拾取雜訊；燈還要第 4 極。
+
+## 6. 面板與機構（初稿，待使用者提供原機照片）
+
+- **16 HP**（同 Tiptop 292t）。4 聲道直排，每排由上而下：OFFSET 旋鈕、MODE 撥桿 + 2 燈（LOPASS / GATE）、CV IN、SIG IN、SIG OUT；底部加一個 ALL OUT。
+- 依系列慣例：復刻原機比例與文字、不放 Buchla 商標。**需要使用者提供 292C 原機面板照片**（206 的面板是照使用者提供的照片做的）。
+- 插孔、撥桿、旋鈕沿用 206 用過的零件系列（WQP518MA、Dailywell 2MS1…）。
+
+## 7. Vactrol 與待查證
+
+### 7.1 Vactrol
+
+每聲道 1 顆雙 LDR（一顆 LED 照兩顆光敏電阻），4 顆要配對。
+
+| 選項 | 現況（2026-11 查） | 評估 |
+|---|---|---|
+| Excelitas / PerkinElmer **VTL5C3/2** | 約 2015 年停產（[Holmes](https://richardsholmes.com/topics/synth/vactrol-information/)、[Farnell](https://no.farnell.com/en-NO/excelitas-tech/vtl5c2/optocoupler-single-channel/dp/1652518)）；只剩 NOS（如 [Reverb](https://reverb.com/item/60668553-8x-perkin-elmer-excelitas-vactrol-vtl5c3-2-nos-for-lpg-qmmg-buchla-music-easel-292-etc)） | 原廠規格，貴，真偽要自行判斷 |
+| **Xvive VTL5C3/2**（復刻） | 量產中，約 €10／顆（[Banzai](https://www.banzaimusic.com/xvive/?sort=price)），Thonk、SynthCube 有賣 | **建議**。資料表：0.5 mA 時約 6 kΩ、暗阻 ≥10 MΩ、上升 3 ms、降到 100 kΩ 50 ms。有人指出 Xvive 各型號共用同一張時間曲線，時間數據不可全信 |
+| 2 × VTL5C3（單 LDR） | Xvive / Coolaudio 有 | 可用（Thomas White 版即如此，兩顆 LED 串聯），配對工作加倍；LED 串聯多 1.9 V 壓降，±12V 下全開電流變小 |
+| VTL5C4 | 有 | **不可用**：暗阻只有 2 MΩ、衰減 1.5 s |
+| Advanced Photonix NSL-32SR3 | DigiKey 有現貨 | 不建議：衰減約 10 ms，太快，沒有 LPG 的尾巴 |
+| 自製 LED + GL5537 等 | 便宜 | 不建議：社群實測一致性差、衰減太快、GL55 料源不明 |
+| Tiptop／Buchla 自製 vactrol | 只裝在 292t 上，不零售 | 買不到 |
+
+- 光敏電阻含鎘：RoHS 對專業音訊光耦的豁免（Annex III 第 40 項）2013 年底到期，**含鎘 vactrol 不能在 EU 以 RoHS 合規產品販售**（Tiptop 因此另出無 vactrol 的 292t RHS）。本案是自用／開源硬體，不受影響，但 README 要註明。
+- **配對**：建議買 6–8 顆挑 4 顆。量法：LED 串電阻定電流，量兩顆 LDR 在 0.1 / 1 / 10 mA 的阻值（LED 會熱漂，取剛通電的值，Roman 的方法），再量關燈後降到 100 kΩ 的時間。同一顆的兩個 LDR 也要相近（決定 Sallen-Key 的 Q）。
+- 量測治具可以做成小板（`tools/` 另寫），等使用者決定是否需要。
+
+### 7.2 其他待查證
+
+1. ~~類比開關料號與邏輯電位~~：DG412，已核對資料表（§5.2）。
+2. 原機 R28 100 Ω 那一路接到面板還是 P12。
+3. 原機面板照片（§6）。
+
+## 8. 決定紀錄（2026-11-29，使用者核准建議方案）
+
+1. 依據版本：**292C**。
+2. 模式切換：**撥桿 + 類比開關**（DG412 × 3）。
+3. 另一版原圖的零件：2 × 100 pF **採用**；220 p / 30 k / 180 k **不採用**。
+4. GATE 模式餘裕：**維持 TL074H**（輸入上限約 ±5.25 V，照原拓樸）。
+5. 全開膝點：RV8 可調 7.4–11.8 V；校正預設 **8 V**（Eurorack 包絡），網表不受影響。
+6. Vactrol：**Xvive VTL5C3/2**。
+7. 面板 **16 HP**。
+
+### 8.1 仍待決定（不影響網表）
+
+- 模式燈型式與顏色、面板旋鈕料號（RV1 系列）、撥桿 ON-OFF-ON 的確切 Dailywell 型號。
+- 原機面板照片（§6）。
+
+## 9. KiCad 電路圖 rev 0.1（2026-11-29）
+
+- `tools/gen_kicad.py` 由 `docs/netlist.csv` 產生 `kicad/292.kicad_sch`（A1 一頁），**會覆蓋**；手改電路圖後不可再跑。`tools/check_kicad.py` 用 kicad-cli 匯出網表並跑 ERC：ERC 0 訊息（全部嚴重度）、203 個位號、531 個接腳逐腳相符、5 個空接腳、每個網名與網表相同、數值 / 封裝 / Spec / MPN / Origin 欄位相同，全部通過。PDF：`kicad/292_schematic.pdf`。
+- 畫法：每個接腳拉一小段線接**網路標籤**（名稱 = 網表網名），地與電源用電源符號。這樣電路圖不可能和網表不一致；代價是電路要看標籤追，不像 206 全部連線。版面：四個通道 2 × 2，每通道三列（CV / LED 驅動、音訊、模式），下方是 DG412、op-amp 電源與空段、ALL 加法器、電源。
+- 地：AGND = GNDA 符號、LGND = GNDD 符號（B2920C 的 N）、PGND = GND 符號；三者只經 0R（R148、R149）接在一起。V+、V−、VL 用標籤。
+- 符號：全部用 KiCad 10 內建庫。vactrol 用 `Isolator:VTL5Cx2`（1 = LED−、2 = LED+、3/5 = 兩顆 LDR 外端、4 = 中點，正好是 292C 的節點 A），網表已改為這個腳號；DG412 用 `Analog_Switch:DG412xY`；78L05 用 `L78L05_SOT89`（1 OUT、2 GND、3 IN）。
+- 封裝（**layout 前要對實物**）：
+
+| 零件 | 封裝 | 待確認 |
+|---|---|---|
+| VC1–VC4 | `OptoDevice:PerkinElmer_VTL5Cx2`（平躺軸向，LED 端與 LDR 端相距 15 mm，孔 0.55） | Xvive VTL5C3/2 的腳徑與腳距 |
+| RV1/31/61/91 | `292:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP`（KiCad Alpha 9 mm 直立，兩個固定腳改名 MP 接 AGND） | 旋鈕料號 |
+| RV8/38/68/98 | `Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical`（Bourns 3314J-1-203E） | — |
+| SW1–SW4 | `292:SW_Toggle_Dailywell_2MS1_SPDT`（沿用 206，同 2MS1 本體） | ON-OFF-ON 的確切型號 |
+| C3/33/63/93 | `C_Rect_L7.2mm_W4.5mm_P5.00mm`（WIMA MKS2 1 µF 63 V） | 本體寬度 |
+| 模式燈 | `LED_THT:LED_D3.0mm` | 型式、顏色（§6） |
+| C4/C5/C6 | 1206 C0G（決定音色，±2%） | — |
+| 其餘 | 0805 / SOIC-14 / SOIC-16 / SOT-89 / SOD-123，同 206 | — |
