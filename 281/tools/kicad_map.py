@@ -5,7 +5,7 @@ import re
 FP={"R":"Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
     "C":"Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder","C1206":"Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
     "C1210":"Capacitor_SMD:C_1210_3225Metric_Pad1.33x2.70mm_HandSolder","CP":"Capacitor_SMD:CP_Elec_5x5.4",
-    "SOD323":"Diode_SMD:D_SOD-323_HandSoldering","SOD123":"Diode_SMD:D_SOD-123","LED":"LED_THT:LED_D3.0mm",
+    "SOD323":"Diode_SMD:D_SOD-323_HandSoldering","SOD123":"Diode_SMD:D_SOD-123","LED":"LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder",
     "SO14":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","SO8":"Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","SO16":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
     "SOT23":"Package_TO_SOT_SMD:SOT-23","SOT363":"Package_TO_SOT_SMD:SOT-363_SC-70-6",
     "TRIM":"Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical","RV":"281:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",

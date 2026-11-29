@@ -44,7 +44,7 @@ R32,22k,1978,1=A_OUT;2=A_LB,1% 0805,
 R33,100k,1978,1=A_LB;2=AGND,1% 0805,
 Q3,MMBT3904,1978,B=A_LB;E=A_LE;C=A_LED,SOT-23 (replaces 2N1711),MMBT3904
 R34,2k2,1978,1=A_LE;2=AGND,1% 0805,
-D403,LED,1978,A=V+;K=A_LED,3 mm panel LED (colour TBD),
+D403,LED,1978,A=V+;K=A_LED,"red 0805 LED under 2 mm light pipe, channel output lamp",
 R1,47k,1978,1=A_N20;2=A_TP,1% 0805,
 R2,15k,1978,1=A_TP;2=AGND,1% 0805,
 R3,4.7k,1978,1=A_TN;2=AGND,1% 0805,
@@ -113,7 +113,7 @@ R65,22k,1978,1=B_OUT;2=B_LB,1% 0805,
 R66,100k,1978,1=B_LB;2=AGND,1% 0805,
 Q6,MMBT3904,1978,B=B_LB;E=B_LE;C=B_LED,SOT-23 (replaces 2N1711),MMBT3904
 R67,2k2,1978,1=B_LE;2=AGND,1% 0805,
-D408,LED,1978,A=V+;K=B_LED,3 mm panel LED (colour TBD),
+D408,LED,1978,A=V+;K=B_LED,"red 0805 LED under 2 mm light pipe, channel output lamp",
 R35,47k,1978,1=B_N20;2=B_TP,1% 0805,
 R36,15k,1978,1=B_TP;2=AGND,1% 0805,
 R37,4.7k,1978,1=B_TN;2=AGND,1% 0805,
@@ -148,8 +148,8 @@ IC2,CD4066B,new,1=A_ND;2=A_VB;3=A_VB;4=A_NA;5=A_L;6=B_L;7=AGND;8=B_NA;9=B_VB;10=
 IC4,LM13700,new,1=A_IABC;2=NC;3=A_OP;4=A_ON;5=A_INT;6=V-;7=V-;8=NC;9=NC;10=V-;11=V+;12=B_INT;13=B_ON;14=B_OP;15=NC;16=B_IABC,"SOIC-16, dual OTA (replaces 2x CA3080)",LM13700MX/NOPB
 SW3,SPDT,1978,1=AGND;2=QAB14;3=V+,sub-miniature on-on,Dailywell 2MS1T1B1M2QES
 R103,3k3,1978,1=QABLK;2=QAB14,1% 0805,
-D411,LED,1978,A=V+;K=QABLM,3 mm panel LED (colour TBD),
-D412,LED,1978,A=QABLM;K=QABLK,3 mm panel LED (colour TBD),
+D411,LED,1978,A=V+;K=QABLM,"amber 0805 LED under 2 mm light pipe, quadrature lamp (one per channel of the pair)",
+D412,LED,1978,A=QABLM;K=QABLK,"amber 0805 LED under 2 mm light pipe, quadrature lamp (one per channel of the pair)",
 R412,47k,new,1=QAB14;2=QAB,1% 0805,
 C403,100n,new,1=V+;2=AGND,X7R 50V 0805,
 C404,100n,new,1=AGND;2=V-,X7R 50V 0805,
@@ -205,7 +205,7 @@ R232,22k,1978,1=C_OUT;2=C_LB,1% 0805,
 R233,100k,1978,1=C_LB;2=AGND,1% 0805,
 Q203,MMBT3904,1978,B=C_LB;E=C_LE;C=C_LED,SOT-23 (replaces 2N1711),MMBT3904
 R234,2k2,1978,1=C_LE;2=AGND,1% 0805,
-D415,LED,1978,A=V+;K=C_LED,3 mm panel LED (colour TBD),
+D415,LED,1978,A=V+;K=C_LED,"red 0805 LED under 2 mm light pipe, channel output lamp",
 R201,47k,1978,1=C_N20;2=C_TP,1% 0805,
 R202,15k,1978,1=C_TP;2=AGND,1% 0805,
 R203,4.7k,1978,1=C_TN;2=AGND,1% 0805,
@@ -274,7 +274,7 @@ R265,22k,1978,1=D_OUT;2=D_LB,1% 0805,
 R266,100k,1978,1=D_LB;2=AGND,1% 0805,
 Q206,MMBT3904,1978,B=D_LB;E=D_LE;C=D_LED,SOT-23 (replaces 2N1711),MMBT3904
 R267,2k2,1978,1=D_LE;2=AGND,1% 0805,
-D420,LED,1978,A=V+;K=D_LED,3 mm panel LED (colour TBD),
+D420,LED,1978,A=V+;K=D_LED,"red 0805 LED under 2 mm light pipe, channel output lamp",
 R235,47k,1978,1=D_N20;2=D_TP,1% 0805,
 R236,15k,1978,1=D_TP;2=AGND,1% 0805,
 R237,4.7k,1978,1=D_TN;2=AGND,1% 0805,
@@ -309,8 +309,8 @@ IC202,CD4066B,new,1=C_ND;2=C_VB;3=C_VB;4=C_NA;5=C_L;6=D_L;7=AGND;8=D_NA;9=D_VB;1
 IC204,LM13700,new,1=C_IABC;2=NC;3=C_OP;4=C_ON;5=C_INT;6=V-;7=V-;8=NC;9=NC;10=V-;11=V+;12=D_INT;13=D_ON;14=D_OP;15=NC;16=D_IABC,"SOIC-16, dual OTA (replaces 2x CA3080)",LM13700MX/NOPB
 SW6,SPDT,1978,1=AGND;2=QCD14;3=V+,sub-miniature on-on,Dailywell 2MS1T1B1M2QES
 R303,3k3,1978,1=QCDLK;2=QCD14,1% 0805,
-D423,LED,1978,A=V+;K=QCDLM,3 mm panel LED (colour TBD),
-D424,LED,1978,A=QCDLM;K=QCDLK,3 mm panel LED (colour TBD),
+D423,LED,1978,A=V+;K=QCDLM,"amber 0805 LED under 2 mm light pipe, quadrature lamp (one per channel of the pair)",
+D424,LED,1978,A=QCDLM;K=QCDLK,"amber 0805 LED under 2 mm light pipe, quadrature lamp (one per channel of the pair)",
 R424,47k,new,1=QCD14;2=QCD,1% 0805,
 C414,100n,new,1=V+;2=AGND,X7R 50V 0805,
 C415,100n,new,1=AGND;2=V-,X7R 50V 0805,
@@ -342,3 +342,18 @@ C426,10u,new,1=V+;2=AGND,aluminium electrolytic 35V SMD,
 C427,10u,new,1=AGND;2=V-,aluminium electrolytic 35V SMD,
 C428,100n,new,1=V+;2=AGND,X7R 50V 0805,
 C429,100n,new,1=AGND;2=V-,X7R 50V 0805,
+RV401,10k lin,new,1=AGND;2=ORAB_W;3=B_OUT;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+D427,BAS416,new,A=ORAB_A;K=ORAB,low-leakage diode SOD-323 (replaces 1N457),BAS416
+D428,BAS416,new,A=ORAB_B;K=ORAB,low-leakage diode SOD-323 (replaces 1N457),BAS416
+R432,100k,new,1=ORAB;2=V-,1% 0805,
+R433,470,new,1=ORAB;2=ORAB_J,1% 0805,
+J22,3.5mm jack,new,T=ORAB_J;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
+RV402,10k lin,new,1=AGND;2=ORCD_W;3=D_OUT;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+D429,BAS416,new,A=ORCD_C;K=ORCD,low-leakage diode SOD-323 (replaces 1N457),BAS416
+D430,BAS416,new,A=ORCD_D;K=ORCD,low-leakage diode SOD-323 (replaces 1N457),BAS416
+R434,100k,new,1=ORCD;2=V-,1% 0805,
+R435,470,new,1=ORCD;2=ORCD_J,1% 0805,
+J23,3.5mm jack,new,T=ORCD_J;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
+IC11,TL074H,new,1=ORAB_A;2=ORAB;3=A_OUT;4=V+;5=ORAB_W;6=ORAB;7=ORAB_B;8=ORCD_C;9=ORCD;10=C_OUT;11=V-;12=ORCD_W;13=ORCD;14=ORCD_D,SOIC-14,TL074HIDR
+C430,100n,new,1=V+;2=AGND,X7R 50V 0805,
+C431,100n,new,1=AGND;2=V-,X7R 50V 0805,

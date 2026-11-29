@@ -11,5 +11,6 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 206 互動式 HTML BOM：`206/tools/gen_ibom.py`（KiCad 內附 python3）→ `206/docs/bom/206_ibom.html`；用 KiCad 7 已安裝的 InteractiveHtmlBom，在暫存資料夾修補後執行，不動到外掛本身
 - 281 網表的來源是 `281/tools/gen_netlist.py`；改完跑 `python3 -I 281/tools/gen_netlist.py && python3 -I 281/tools/check_281.py`，必須 ALL PASS（用 KiCad 內附的 libngspice 模擬，約 40 秒）
 - 281 電路圖由 `281/tools/gen_kicad.py` 產生（會覆蓋 `281/kicad/281.kicad_sch`；使用者手改後不可再跑）；符號/封裝/腳位對照在 `281/tools/kicad_map.py`；改完跑 `python3 -I 281/tools/check_kicad.py`，必須 ALL PASS
+- 281 面板模擬圖由 `281/tools/gen_panel.py` 產生 `281/panel/281_review.svg/.png`（含零件 courtyard 與面板正面的重疊檢查，必須印出 overlaps: none）
 - `reference/` 唯讀
 - KiCad CLI：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`

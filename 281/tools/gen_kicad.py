@@ -254,7 +254,13 @@ row([pinned("LM4040-5.0","K","VR"),F("V+","VR"),(ic9,1),F("VRO","VREF"),F("VREF"
 text("POWER: +/-12 V Eurorack, reverse-protected (B5819W) and filtered (10R / 10u) -> V+ / V-; one ground (AGND)",G(205),YS+G(1),2.2,True)
 part("J21",G(222),YS+G(14))
 row([F("+12V","P12F"),F("N12F","-12V"),F("P12F","V+"),F("N12F","V-")]+F("V+","AGND",val="10u",many=True)+F("AGND","V-",val="10u",many=True),G(240),YS+G(14))
-text("Decoupling: one 100n per supply pin, next to IC1/IC5/IC201/IC205 (V+, V-), IC4/IC204 (V+, V-), CD4001/CD4066 (VL), and at the connector",G(8),YS+G(26),1.5)
+# OR'S (original faceplate; not on B2810A): A|B = max(A, level x B), C|D = max(C, level x D); TL074 IC11 super diodes
+XO_=G(318); text("OR'S (original faceplate, circuit designed here): super diodes into one node = max(X, level x Y)",XO_,YS+G(1),2.2,True)
+ic11=pinned("TL074H","3","A_OUT")
+for i,(X,Y,u) in enumerate((("A","B",(1,2)),("C","D",(3,4)))):
+    o=f"OR{X}{Y}"; jo=F(f"{o}_J","NC","AGND",val="3.5mm jack"); NAMES[jo]=f"{X} OR {Y}"
+    row([F("AGND",f"{o}_W",f"{Y}_OUT"),(ic11,u[1]),F(f"{o}_{Y}",o),(ic11,u[0]),F(f"{o}_{X}",o),F(o,"V-"),F(o,f"{o}_J"),(jo,1,0,"y")]+([(ic11,5)] if i==0 else []),XO_+G(2),YS+G(14+32*i))
+text("Decoupling: one 100n per supply pin, next to IC1/IC5/IC201/IC205/IC11 (V+, V-), IC4/IC204 (V+, V-), CD4001/CD4066 (VL), and at the connector",G(8),YS+G(26),1.5)
 row(F("V+","AGND",val="100n",many=True)+F("AGND","V-",val="100n",many=True)+F("VL","AGND",val="100n",many=True),G(10),YS+G(36),G(0.5))
 text("Power flags",G(300),YS+G(26),1.5)
 for i,n in enumerate(("+12V","-12V","AGND","V+","V-","VL")):

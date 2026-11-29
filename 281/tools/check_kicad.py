@@ -52,5 +52,5 @@ for sz in("1206","1210"):
     pw=[k for k,r in rows.items() if sz in r["spec"] and sz not in (comps[k].findtext("footprint") or "")]
     ok(not pw,f"parts specified {sz} use {sz} footprints {pw}")
 mp=[k for k,r in rows.items() if r["value"]=="10k lin" and got.get((k,"MP"))!="AGND"]
-ok(not mp,f"8 panel pot shells (MP) are on AGND {mp}")
+ok(not mp,f"{sum(r["value"]=="10k lin" for r in rows.values())} panel pot shells (MP) are on AGND {mp}")
 print("\nRESULT:","ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

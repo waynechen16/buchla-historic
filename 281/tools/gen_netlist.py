@@ -146,6 +146,19 @@ add(new("D"),"B5819W","new",pA="+12V",pK="P12F"); add(new("D"),"B5819W","new",pA
 add(new("R"),"10R","new",p1="P12F",p2="V+"); add(new("R"),"10R","new",p1="N12F",p2="V-")
 add(new("C"),"10u","new",p1="V+",p2="AGND"); add(new("C"),"10u","new",p1="AGND",p2="V-")
 add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")
+# OR'S (original faceplate, bottom right; not on drawing B2810A, designed here, SPEC 2 #6 and 5.5):
+# OR_XY = max(X, k*Y), k = level knob on Y. Two precision "super diodes" per pair share one output node,
+# feedback from that node, 100k pull-down to V- keeps the winning loop conducting, 470 ohm to the jack like the other outputs.
+cnt["RV"]=400; orp={}
+for (X,Y),(sx,sy) in zip((("A","B"),("C","D")),((("3","2","1"),("5","6","7")),(("10","9","8"),("12","13","14")))):
+    o=f"OR{X}{Y}"
+    add(new("RV"),"10k lin","new",p1="AGND",p2=f"{o}_W",p3=f"{Y}_OUT",pMP="AGND")      # level of Y (CW = full)
+    for (i_p,i_n,i_o),src,tag in((sx,f"{X}_OUT",X),(sy,f"{o}_W",Y)):
+        orp.update({i_p:src,i_n:o,i_o:f"{o}_{tag}"}); add(new("D"),"BAS416","new",pA=f"{o}_{tag}",pK=o)
+    add(new("R"),"100k","new",p1=o,p2="V-"); add(new("R"),"470","new",p1=o,p2=f"{o}_J")
+    add(new("J"),"3.5mm jack","new",pT=f"{o}_J",pTN="NC",pS="AGND")
+add("IC11","TL074H","new",**{f"p{k}":v for k,v in sorted({**orp,"4":"V+","11":"V-"}.items(),key=lambda kv:int(kv[0]))})
+add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")
 
 def spec(ref,val):
     if val=="TL074H": return "SOIC-14","TL074HIDR"
@@ -160,7 +173,6 @@ def spec(ref,val):
     if val=="BAS416": return "low-leakage diode SOD-323 (replaces 1N457)","BAS416"
     if val.startswith("BZT52"): return "zener SOD-123",val
     if val=="B5819W": return "Schottky 40V 1A SOD-123","B5819W"
-    if val=="LED": return "3 mm panel LED (colour TBD)",""
     if val=="10k lin": return "9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",""
     if val=="5k trim": return "25-turn cermet trimmer, top adjust (3296W)","3296W-1-502LF"
     if val=="3.5mm jack": return "mono, switched, vertical THT (= PJ398SM)","WQP518MA"
@@ -177,7 +189,11 @@ def spec(ref,val):
         if val in("4.7M","2M2"): return "1% 0805 (keep the area clean: high impedance)",""
         return "1% 0805",""
     return "",""
-for r in rows: r+=list(spec(r[0],r[1]))
+def ledspec(pins):   # original faceplate: amber quadrature lamp and red output lamp beside each channel letter
+    # 0805 on the panel board between the two OUTS jacks, under a 2 mm light pipe (no room for a 3 mm LED body, SPEC 6)
+    return ("amber 0805 LED under 2 mm light pipe, quadrature lamp (one per channel of the pair)" if "LM" in pins
+            else "red 0805 LED under 2 mm light pipe, channel output lamp"),""
+for r in rows: r+=list(ledspec(r[3]) if r[1]=="LED" else spec(r[0],r[1]))
 p=pathlib.Path(__file__).resolve().parents[1]/"docs/netlist.csv"
 with p.open("w",newline="") as f: w=csv.writer(f); w.writerow(["ref","value","origin","pins","spec","mpn"]); w.writerows(rows)
 print(len(rows),"parts ->",p)

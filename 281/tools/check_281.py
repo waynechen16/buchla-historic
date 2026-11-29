@@ -36,8 +36,8 @@ nC=sum(1 for r,v,o,_ in parts if o=="1978" and r[0]=="C")
 # panel R101-R121 minus R101,R104 (removed, Alt 3) and the 4 pots (now RV) = 15
 ok(nR==2*63+1+2*15,f"drawing resistors fitted: {nR} (2x63 board + R70 + 2x15 panel; trims R14/R47 are RV)")
 ok(nC==2*4+1+2*2,f"drawing capacitors fitted: {nC} (C1,C2,C4,C5 x2 + C3 + C101,C102 x2)")
-ok(sum(1 for r,v,o,_ in parts if r.startswith("RV") and "lin" in v)==8,"8 panel pots")
-jt=Counter(p["TN"] for r,v,_,p in parts if v=="3.5mm jack"); ok(jt=={"AGND":12,"NC":8},f"20 jacks: 12 inputs (normalled to AGND), 8 outputs {dict(jt)}")
+ok(sum(1 for r,v,o,_ in parts if r.startswith("RV") and "lin" in v)==10,"10 panel pots (8 attack/decay + 2 OR'S level)")
+jt=Counter(p["TN"] for r,v,_,p in parts if v=="3.5mm jack"); ok(jt=={"AGND":12,"NC":10},f"22 jacks: 12 inputs (normalled to AGND), 8 channel outputs + 2 OR'S {dict(jt)}")
 
 # ---------------- SPICE ----------------
 class Ng:
@@ -260,6 +260,16 @@ ev=[aT,bS,bT,aD,aE,bD]; print("     A top %.1f, B starts %.1f, B top %.1f, A dec
 ok(None not in ev and abs(bS-aT)<3e-3 and abs(aD-bT)<5e-3 and abs(bD-aE)<5e-3,"sequence: A top -> B rises; B top -> A decays; A ends -> B decays")
 t,d=tr(["v(b_out)"],"50u",.3,"200u",quad={"AB":False},knob={k:.45 for k in("RV106","RV110","RV114","RV118")},trim={"RV14":tt,"RV47":tt},drive={"A_JTRIG":pulse(5,"2m")})
 ok(max(d["v(b_out)"])<.5,"quadrature off: B stays idle")
+print("\n--- OR'S: out = max(A, level x B) ---")
+for a_,b_,k_ in((7,3,1),(2,8,1),(2,8,.5),(0,0,1),(10.2,0,1),(1,10.2,1)):
+    want=max(a_,k_*b_)*100e3/100.47e3          # 470 ohm into the 100k jack load
+    g=op(["v(orab_j)","v(orcd_j)"],knob={"RV401":k_,"RV402":k_},force={"A_OUT":a_,"B_OUT":b_,"C_OUT":b_,"D_OUT":a_})
+    ok(abs(g["v(orab_j)"]-want)<.03 and abs(g["v(orcd_j)"]-max(b_,k_*a_)*100e3/100.47e3)<.03,
+       f"A {a_}, B {b_}, level {k_}: A|B {g['v(orab_j)']:.3f} V (want {want:.3f}), C|D {g['v(orcd_j)']:.3f} V")
+t,d=tr(["v(a_out)","v(b_out)","v(orab_j)"],"50u",.6,"200u",quad={"AB":True},knob={**{k:.45 for k in("RV106","RV110","RV114","RV118")},"RV401":1},
+       trim={"RV14":tt,"RV47":tt},drive={"A_JTRIG":pulse(5,"2m")})
+e=max(abs(o-max(a,b)*100e3/100.47e3) for a,b,o in zip(d["v(a_out)"],d["v(b_out)"],d["v(orab_j)"]))
+ok(e<.05,f"quadrature A/B envelope: A|B follows max(A, B) within {e*1e3:.1f} mV")
 print("\n--- corners ---")
 for js,(vto,beta) in(("JFET Vp -0.5 V, Idss 5 mA",(-0.5,20e-3)),("JFET Vp -3 V, Idss 30 mA",(-3,3.3e-3))):
     lo=ia(knob={"RV106":1},trim={"RV14":0},jfet=(vto,beta))[0]; hi=ia(knob={"RV106":1},trim={"RV14":1},jfet=(vto,beta))[0]
