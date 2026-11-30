@@ -6,13 +6,17 @@
   fab/258_handfit.csv     parts JLCPCB does not stock or should not fit: they stay off the BOM and CPL
 
 BOM columns as JLCPCB asks: Comment, Designator, Footprint, JLCPCB Part #. CPL: Designator, Mid X, Mid Y, Layer,
-Rotation, from KiCad's position file (SMD parts only, board coordinates, the same origin as the Gerbers).
+Rotation (SMD parts only, board coordinates, the same origin as the Gerbers). Written as the KiCad JLCPCB plugin
+(Bouni/kicad-jlcpcb-tools) does: Mid = centre of the soldered pads, Y negated; bottom parts mirrored (180 - angle);
+then the per-footprint correction ROT below, measured on 2026-11-30 against the LCSC parts' own EasyEDA footprints
+(which JLCPCB's placement preview overlays): pin 1 / polarity mark of the KiCad footprint onto the LCSC one.
 LCSC numbers below were picked from the JLCPCB catalogue (in stock, Basic / Preferred first) on 2026-11-30; the
 netlist values are the parts bought (substitutions recorded in SPEC 5). Through-hole parts are not on these files.
-Rotations are KiCad's: JLCPCB's placement preview must be checked before paying (see SPEC 8).
-Run:  python3 -I 258/tools/gen_jlc_smt.py   (after gen_pcb.py; it reads the boards)
+Still look through JLCPCB's placement preview before paying.
+Run with KiCad's own python3:  .../python3 258/tools/gen_jlc_smt.py   (after gen_pcb.py; it reads the boards)
 """
-import csv, pathlib, re, subprocess, tempfile
+import csv, pathlib, re
+import pcbnew
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
@@ -60,6 +64,14 @@ LCSC = {
     ("20k", "Bourns 3224W"): ("C55071", "Bourns 3224W-1-203E", ""), ("100k", "Bourns 3224W"): ("C53229", "Bourns 3224W-1-104E", ""),
     ("1M", "Bourns 3224W"): ("C116319", "Bourns 3224W-1-105E", ""),
 }
+# rotation correction per KiCad footprint (degrees added after the bottom mirror), from the EasyEDA footprints
+ROT = {
+    "SOT-23": 180,               # LCSC SOT-23 has pin 1 where KiCad's (v6+) has pin 3 side: 180. (Old tables: -90, KiCad 5)
+    "SOIC-8_3.9x4.9mm_P1.27mm": 270,                       # LCSC SOIC: pin 1 bottom-left vs KiCad top-left
+    "Potentiometer_Bourns_3224W_Vertical": 180,            # LCSC 3224W: wiper pad on the other side
+    # 0: R / C 0603 0805 1206, CP_Elec_5x5.4 (pad 1 = + on both), SOD-123 / SOD-323 (pad 1 = cathode bar on both),
+    # LED_0805 (LCSC numbers its pads the other way round, but its cathode mark is on KiCad's pad 1 = K side)
+}
 # parts kept off the assembly files on purpose (bought and fitted by hand)
 HAND = {"THAT340S14-U": "THAT Corporation part, not stocked by JLCPCB; SOIC-14, fit by hand (or consign)",
         "1k PTC": "PTC 1k 3300 ppm/K 0603 (SPEC 7.3), not stocked by JLCPCB; fit by hand against IC103",
@@ -74,39 +86,48 @@ def main():
     net = netlist()
     hand = []
     for board in ("control", "vco"):
-        with tempfile.TemporaryDirectory() as d:
-            pos = pathlib.Path(d) / "p.csv"
-            subprocess.run([CLI, "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "--smd-only",
-                            "-o", str(pos), str(ROOT / f"kicad/258-{board}.kicad_pcb")], check=True, capture_output=True)
-            parts = list(csv.DictReader(open(pos)))
+        b = pcbnew.LoadBoard(str(ROOT / f"kicad/258-{board}.kicad_pcb"))
         groups, cpl = {}, []
-        for p in parts:
-            r = net[p["Ref"]]
-            why = HAND.get(r["value"]) or HAND.get(p["Ref"]) or (HAND["1k PTC"] if "PTC" in r["part"] else None)
+        for f in b.GetFootprints():
+            ref = f.GetReference()
+            pads = [q for q in f.Pads() if q.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+            if ref not in net or not pads or len(pads) != len([q for q in f.Pads() if q.GetNumber()]):
+                continue                               # through-hole parts are fitted by hand
+            r = net[ref]
+            why = HAND.get(r["value"]) or HAND.get(ref) or (HAND["1k PTC"] if "PTC" in r["part"] else None)
             key = (r["value"], r["package"])
             if not why and LCSC.get(key, (None,))[0] is None:
                 why = LCSC[key][2] if key in LCSC else "no JLCPCB part chosen"
             if why:
-                hand.append((board, p["Ref"], r["value"], r["package"], why))
+                hand.append((board, ref, r["value"], r["package"], why))
                 continue
             lcsc, buy, note = LCSC[key]
-            g = groups.setdefault(lcsc, [buy, [], p["Package"], lcsc, note])
-            g[1].append(p["Ref"])
-            cpl.append([p["Ref"], f"{float(p['PosX']):.4f}mm", f"{float(p['PosY']):.4f}mm",
-                        "Top" if p["Side"] == "top" else "Bottom", f"{float(p['Rot']) % 360:g}"])
+            name = f.GetFPID().GetLibItemName().wx_str()
+            g = groups.setdefault(lcsc, [buy, [], name, lcsc, note])
+            g[1].append(ref)
+            bb = pads[0].GetBoundingBox()
+            for q in pads:
+                bb.Merge(q.GetBoundingBox())
+            c = bb.GetCenter()
+            rot = f.GetOrientation().AsDegrees()
+            if f.IsFlipped():
+                rot = 180 - rot                        # bottom: mirrored about the Y axis
+            rot = (rot + ROT.get(name, 0)) % 360
+            cpl.append([ref, f"{pcbnew.ToMM(c.x):.4f}mm", f"{-pcbnew.ToMM(c.y):.4f}mm",
+                        "Bottom" if f.IsFlipped() else "Top", f"{rot:g}"])
         key = lambda s: (re.sub(r"\d.*", "", s), int(re.sub(r"\D", "", s) or 0), s)  # noqa: E731
-        with open(OUT / f"258-{board}_bom.csv", "w", newline="") as f:
-            w = csv.writer(f)
+        with open(OUT / f"258-{board}_bom.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
             w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #", "Quantity", "Note"])
             for buy, refs, fpn, lcsc, note in sorted(groups.values(), key=lambda g: key(sorted(g[1], key=key)[0])):
                 refs = sorted(refs, key=key)
                 w.writerow([buy, ",".join(refs), fpn, lcsc, len(refs), note])
-        with open(OUT / f"258-{board}_cpl.csv", "w", newline="") as f:
-            w = csv.writer(f)
+        with open(OUT / f"258-{board}_cpl.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
             w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
             for row in sorted(cpl, key=lambda r: key(r[0])):
                 w.writerow(row)
-        sides = {s: sum(r[3] == s for r in cpl) for s in ("Top", "Bottom")}
+        sides = {sd: sum(r[3] == sd for r in cpl) for sd in ("Top", "Bottom")}
         print(f"fab/258-{board}_bom.csv: {len(groups)} lines, {len(cpl)} placements (top {sides['Top']}, bottom {sides['Bottom']})")
     with open(OUT / "258_handfit.csv", "w", newline="") as f:
         w = csv.writer(f)
