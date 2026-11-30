@@ -44,7 +44,7 @@ for k,c in comps.items():
     pads=set(re.findall(r'\(pad "([^"]+)"',p.read_text())); need={q for r,q in got if r==k}
     if not need<=pads: fb.append((k,fp,need-pads))
 ok(not fb,f"every footprint exists and has every pin {fb[:10]}")
-ok(tbd and sorted(tbd)==sorted(k for k,r in rows.items() if r["value"]=="SP3T on-on-on"),f"only the ON-ON-ON mode switches have no footprint yet (SPEC 8.2): {sorted(tbd)}")
+ok(not tbd,f"every part has a footprint {sorted(tbd)}")
 fld=lambda c,n: next((f.text or "" for f in c.iter("field") if f.get("name")==n),"")
 sb=[k for k,r in rows.items() if k in comps and (fld(comps[k],"Spec"),fld(comps[k],"MPN"),fld(comps[k],"Origin"))!=(r["spec"],r["mpn"],r["origin"])]
 ok(not sb,f"Spec, MPN and Origin fields match {sb[:10]}")

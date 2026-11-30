@@ -34,7 +34,7 @@ q=lambda s:'"'+str(s).replace('"','\\"')+'"'
 _lib={}
 def libsym(lid):
     lib,n=lid.split(":")
-    if lib not in _lib: _lib[lib]={x[1].strip('"'):x for x in parse((LIBS/f"{lib}.kicad_sym").read_text()) if isinstance(x,list) and x[0]=="symbol"}
+    if lib not in _lib: _lib[lib]={x[1].strip('"'):x for x in parse(((K if lib=="281" else LIBS)/f"{lib}.kicad_sym").read_text()) if isinstance(x,list) and x[0]=="symbol"}
     s=_lib[lib][n]; e=next((x for x in s if isinstance(x,list) and x[0]=="extends"),None)
     if e:                                         # flatten a derived symbol
         pn=e[1].strip('"'); par=json.loads(json.dumps(libsym(f"{lib}:{pn}")))
@@ -49,6 +49,26 @@ def libsym(lid):
         out[last+1:last+1]=[v for k,v in own.items() if k not in names]   # properties only the child has
         s=out
     s=json.loads(json.dumps(s)); s[1]=q(lid); return s
+# project symbols: KiCad has no dual PNP with the PMP5201Y pinout (datasheet v.6, SOT363-3: 1 B1, 2 B2, 3 C2, 4 E2,
+# 5 E1, 6 C1), so the E1B1C2E2B2C1 symbol is copied with its pins renumbered by name into kicad/281.kicad_sym
+PROJSYM={"Q_Dual_PNP_PNP_B1B2C2E2E1C1":("Transistor_BJT:Q_Dual_PNP_PNP_E1B1C2E2B2C1",{"B1":"1","B2":"2","C2":"3","E2":"4","E1":"5","C1":"6"})}
+def projlib():
+    out=[]
+    for n,(base,num) in PROJSYM.items():
+        b=base.split(":")[1]; s=libsym(base); s[1]=q(n)
+        def walk(x):
+            if not isinstance(x,list): return
+            if x[0]=="symbol" and x[1].startswith(f'"{b}_'): x[1]=x[1].replace(f'"{b}_',f'"{n}_')
+            if x[0]=="property" and x[1] in('"Value"','"Description"'):
+                x[2]=q(n) if x[1]=='"Value"' else q("Dual PNP/PNP, pins 1 B1, 2 B2, 3 C2, 4 E2, 5 E1, 6 C1 (Nexperia PMP5201Y)")
+            if x[0]=="pin":
+                g={z[0]:z for z in x if isinstance(z,list)}; g["number"][1]=q(num[g["name"][1].strip('"')])
+            for y in x: walk(y)
+        walk(s); out.append(s)
+    (K/"281.kicad_sym").write_text("(kicad_symbol_lib\n\t(version 20241209)\n\t(generator \"gen_kicad\")\n\t(generator_version \"9.0\")\n"
+                                   +"\n".join("\t"+dump(x,1) for x in out)+"\n)\n")
+    (K/"sym-lib-table").write_text('(sym_lib_table\n  (version 7)\n  (lib (name "281")(type "KiCad")(uri "${KIPRJMOD}/281.kicad_sym")(options "")(descr "281 project symbols"))\n)\n')
+projlib()
 USED={}; PINS={}
 def use(lid):
     if lid in USED: return
@@ -268,7 +288,7 @@ for i,n in enumerate(("+12V","-12V","AGND","V+","V-","VL")):
     if n in PWR: pwr(n,x,y+G(2),(0,1))
     else: label(n,x,y+G(2),270)
 text("Circuit after drawing B2810A (Buchla & Associates, 281A rev 10/16/78) with Dave Brown's 2024 mods. Values and origin: docs/netlist.csv; deviations: docs/SPEC.md section 5.",G(8),YS+G(52),1.6)
-text("Refs: channels A/B = drawing numbers (top/bottom section), C/D = +200; new parts from 400. Remote (Buchla 300) not built. Mode switches SW1 SW2 SW4 SW5: ON-ON-ON part TBD, no footprint yet (SPEC 8.2); PMP5201Y pinout to confirm (SPEC 8.1).",G(8),YS+G(56),1.6)
+text("Refs: channels A/B = drawing numbers (top/bottom section), C/D = +200; new parts from 400. Remote (Buchla 300) not built. Mode switches SW1 SW2 SW4 SW5: Salecom T812, panel mounted and wired (SPEC 8.2).",G(8),YS+G(56),1.6)
 # every unit of every part placed exactly once
 need={(ref,u) for ref in NET for u in {v[0] for v in (use(sym(ref,NET[ref])[0]) or PINS[sym(ref,NET[ref])[0]]).values()}-{0}}
 assert need==DONE,("unplaced",sorted(need-DONE)[:20],"extra",sorted(DONE-need)[:20])
@@ -295,6 +315,22 @@ sw=fpd/"SW_Toggle_Dailywell_2MS1_SPDT.kicad_mod"
 if not sw.exists(): sw.write_text((ROOT.parent/"206/kicad/206.pretty/SW_Toggle_Dailywell_2MS1_SPDT.kicad_mod").read_text().replace("206.3dshapes","281.3dshapes"))
 st=ROOT.parent/"206/kicad/206.3dshapes/Dailywell_2MS1T1B1M2QES.step"
 if st.exists() and not (d3/st.name).exists(): shutil.copy(st,d3/st.name)
+# mode switch Salecom T812 (T80-T SP3T on-on-on): body 11.43 x 12.70 x 12.83 deep is too deep for the 10 mm panel-board
+# spacing, so it sits on the panel and passes through a board cutout; four wire pads to the right (SPEC 8.2).
+# Origin = bushing centre (panel hole). Pads: 3 = C (lug 2), 1 = cycle (lug 6), 2 = trans (lug 4), 4 = sust (lug 1).
+CW,CH_=11.63,12.90; PX=7.15
+t812=["(footprint \"SW_Salecom_T812_Wired\"","\t(version 20241229)","\t(generator \"gen_kicad\")","\t(layer \"F.Cu\")",
+      "\t(descr \"Salecom T812 (T80-T SP3T on-on-on), panel mounted, solder lugs wired to the 4 pads; board cutout for the body 11.43 x 12.70, 12.83 deep + 4 mm lugs. Jumper lugs 3-5. Panel hole 6.35\")",
+      "\t(attr through_hole)",
+      "\t(property \"Reference\" \"REF**\" (at 0 -7.6 0) (layer \"F.SilkS\") (effects (font (size 1 1) (thickness 0.15))))",
+      "\t(property \"Value\" \"SW_Salecom_T812_Wired\" (at 0 7.6 0) (layer \"F.Fab\") (effects (font (size 1 1) (thickness 0.15))))",
+      f"\t(fp_rect (start {-CW/2} {-CH_/2}) (end {CW/2} {CH_/2}) (stroke (width 0.05) (type solid)) (fill no) (layer \"Edge.Cuts\"))",
+      "\t(fp_rect (start -5.715 -6.35) (end 5.715 6.35) (stroke (width 0.1) (type solid)) (fill no) (layer \"F.Fab\"))",
+      f"\t(fp_rect (start {-CW/2-0.25} {-CH_/2-0.25}) (end {PX+1.05} {CH_/2+0.25}) (stroke (width 0.05) (type solid)) (fill no) (layer \"F.CrtYd\"))",
+      "\t(fp_text user \"C=lug2 1=lug6 2=lug4 4=lug1, jumper 3-5\" (at 0 0 90) (layer \"F.Fab\") (effects (font (size 0.8 0.8) (thickness 0.12))))"]
+t812+= [f"\t(pad \"{n}\" thru_hole {'rect' if n=='3' else 'circle'} (at {PX} {y}) (size 1.6 1.6) (drill 1.0) (layers \"*.Cu\" \"*.Mask\"))"
+        for n,y in(("3",-3.81),("1",-1.27),("2",1.27),("4",3.81))]
+(fpd/"SW_Salecom_T812_Wired.kicad_mod").write_text("\n".join(t812+[")"])+"\n")
 pot=fpd/"Potentiometer_Alpha_RD901F-40_Single_Vertical_MP.kicad_mod"
 if not pot.exists():
     t=(SS/"footprints/Potentiometer_THT.pretty/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.kicad_mod").read_text()

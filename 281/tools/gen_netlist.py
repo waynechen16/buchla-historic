@@ -167,7 +167,7 @@ def spec(ref,val):
     if val=="CD4001B": return "SOIC-14","CD4001BM96"
     if val=="CD4066B": return "SOIC-14 (replaces CD4016B, pin compatible)","CD4066BM96"
     if val=="LM4040-5.0": return "SOT-23, 0.1% (A grade)","LM4040AIM3-5.0"
-    if val=="PMP5201Y": return "PNP/PNP matched pair, isolated, SOT-363 (replaces AD821); check pinout","PMP5201Y"
+    if val=="PMP5201Y": return "PNP/PNP matched pair (VBE +-2 mV, hFE +-2%), SOT363-3, pins 1 B1 2 B2 3 C2 4 E2 5 E1 6 C1 (replaces AD821)","PMP5201Y"
     if val=="MMBF4393": return "N-JFET SOT-23, Idss >= 5 mA (replaces 2N4340)","MMBF4393"
     if val=="MMBT3904": return "SOT-23 (replaces 2N1711)","MMBT3904"
     if val=="BAS416": return "low-leakage diode SOD-323 (replaces 1N457)","BAS416"
@@ -177,7 +177,8 @@ def spec(ref,val):
     if val=="5k trim": return "25-turn cermet trimmer, top adjust (3296W)","3296W-1-502LF"
     if val=="3.5mm jack": return "mono, switched, vertical THT (= PJ398SM)","WQP518MA"
     if val=="SPDT": return "sub-miniature on-on","Dailywell 2MS1T1B1M2QES"
-    if val=="SP3T on-on-on": return "sub-miniature on-on-on (part TBD)",""
+    if val=="SP3T on-on-on": return ("Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board "
+                                     "through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3"),"T812-SEBQ-T1-3-H"
     if val=="2x5 Eurorack power": return "2x5 2.54 mm shrouded",""
     if ref.startswith("C"):
         if val in("180n","220n"): return "C0G 50V 1210, 5%",""

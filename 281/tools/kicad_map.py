@@ -11,7 +11,7 @@ FP={"R":"Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","R1206":"Resi
     "TRIM":"Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical","RV":"281:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",
     "J":"Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles","J21":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "SW":"281:SW_Toggle_Dailywell_2MS1_SPDT",
-    "SW3":""}                                     # ON-ON-ON mode switch: part not chosen yet (SPEC 8.2), no footprint on purpose
+    "SW3":"281:SW_Salecom_T812_Wired"}            # ON-ON-ON mode switch Salecom T812: panel mounted, wired through a board cutout (SPEC 8.2)
 DIODE={"K":"1","A":"2"}
 DS={"TL074H":"https://www.ti.com/lit/gpn/TL074H","TL072H":"https://www.ti.com/lit/gpn/TL072H","LM13700":"https://www.ti.com/lit/ds/symlink/lm13700.pdf",
     "CD4001B":"https://www.ti.com/lit/ds/symlink/cd4001b.pdf","CD4066B":"https://www.ti.com/lit/ds/symlink/cd4066b.pdf",
@@ -30,8 +30,8 @@ def sym(ref,row):
         if v=="B5819W": return "Device:D_Schottky",FP["SOD123"],DIODE,()
         return "Device:D",FP["SOD323"],DIODE,()
     if c=="Q":
-        if v=="PMP5201Y":                         # Nexperia SOT-363 double: 1 E1, 2 B1, 3 C2, 4 E2, 5 B2, 6 C1 (as BC857BS; to confirm, SPEC 8.1)
-            return "Transistor_BJT:Q_Dual_PNP_PNP_E1B1C2E2B2C1",FP["SOT363"],{"E1":"1","B1":"2","C2":"3","E2":"4","B2":"5","C1":"6"},()
+        if v=="PMP5201Y":                         # Nexperia datasheet v.6 (2026-07-22), SOT363-3: 1 B1, 2 B2, 3 C2, 4 E2, 5 E1, 6 C1
+            return "281:Q_Dual_PNP_PNP_B1B2C2E2E1C1",FP["SOT363"],{"B1":"1","B2":"2","C2":"3","E2":"4","E1":"5","C1":"6"},()
         if v=="MMBT3904": return "Transistor_BJT:MMBT3904",FP["SOT23"],{"B":"1","E":"2","C":"3"},()
         if v=="MMBF4393": return "Device:Q_NJFET_DSG",FP["SOT23"],{"D":"1","S":"2","G":"3"},()
     if c=="IC":

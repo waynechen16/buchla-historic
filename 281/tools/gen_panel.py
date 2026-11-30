@@ -9,10 +9,11 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 W,H=80.90,128.5; CX=W/2
 # ---- geometry (2026-11-30: KiCad jack courtyard, LEDs as 0805 under 2 mm light pipes) ----
-DJ=6.25; P=23.4; YC=[20.75+P*i for i in range(4)]       # channel rows; jacks at yc -/+ DJ, 2.5 mm free between them for the pipe
+DJ=6.25; P=23.2; YC=[21.5+P*i for i in range(4)]       # channel rows; jacks at yc -/+ DJ, 2.5 mm free between them for the pipe
 XI,XI2,XK=(8.9,22.4),22.4,(35.8,59.0); XO=72.0           # inputs (left, right), mode switch, attack/decay knobs, outs
+DSW=-5.35                                                # mode switch below the jack line: centred between the jack courtyards (SPEC 8.2)
 XL=(69.0,75.0)                                           # amber quadrature lamp, red channel lamp (0805 + 2 mm light pipe)
-RULES=[6.0]+[y+12.6 for y in YC]+[121.0]
+RULES=[6.0]+[y+12.5 for y in YC]+[121.0]
 YB=RULES[4]                                              # top of the bottom strip
 XQ=(5.5,16.5); YQ=114.0; XDIV=22.0                       # quadrature toggles, divider
 KB,KD=(27.5,113.5),(52.5,113.5)                          # OR'S level knobs (B into A, D into C)
@@ -33,7 +34,7 @@ JACKS+= [("A|B",*JAB,BLUE,-1),("C|D",*JCD,BLUE,-1)]
 TW,TH=2.54,4.07
 B=[(n,x-(7.9 if s<0 else 6.5),y-5,x+(7.9 if s>0 else 6.5),y+5) for n,x,y,_,s in JACKS]
 for c,y in zip("ABCD",YC):
-    B+= [(f"RV {c} att",XK[0]-4.9,y-5.5,XK[0]+4.9,y+5.5),(f"RV {c} dec",XK[1]-4.9,y-5.5,XK[1]+4.9,y+5.5),(f"SW {c}",XI2-TW,y-DJ-TH,XI2+TW,y-DJ+TH)]
+    B+= [(f"RV {c} att",XK[0]-4.9,y-5.5,XK[0]+4.9,y+5.5),(f"RV {c} dec",XK[1]-4.9,y-5.5,XK[1]+4.9,y+5.5),(f"SW {c} cutout",XI2-5.815,y+DSW-6.45,XI2+5.815,y+DSW+6.45),(f"SW {c} pads",XI2+7.15-0.8,y+DSW-4.61,XI2+7.15+0.8,y+DSW+4.61)]   # Salecom T812 body through a board cutout + 4 wire pads
     B+= [(f"PIPE {c}{i}",x-1,y-1,x+1,y+1) for i,x in enumerate(XL)]
 B+= [(f"SWQ{i}",x-TW,YQ-TH,x+TW,YQ+TH) for i,x in enumerate(XQ)]+[(f"RV OR{i}",x-4.9,y-5.5,x+4.9,y+5.5) for i,(x,y) in enumerate((KB,KD))]
 err=[]
@@ -42,7 +43,7 @@ for i,a in enumerate(B):
     for b in B[i+1:]:
         if a[1]<b[3] and b[1]<a[3] and a[2]<b[4] and b[2]<a[4]: err.append(f"{a[0]} x {b[0]}")
 # panel front: jack colour rings, knob scales, toggle nuts, pipes
-FR=[(x,y,RING) for _,x,y,_,_ in JACKS]+[(x,y,DOTR+.45) for x in XK for y in YC]+[(XI2,y-DJ,4.0) for y in YC]+[(x,y,1.25) for x in XL for y in YC]
+FR=[(x,y,RING) for _,x,y,_,_ in JACKS]+[(x,y,DOTR+.45) for x in XK for y in YC]+[(XI2,y+DSW,4.62) for y in YC]+[(x,y,1.25) for x in XL for y in YC]
 FR+= [(x,YQ,4.0) for x in XQ]+[(x,y,SMALL) for x,y in(KB,KD)]
 for i,(x1,y1,r1) in enumerate(FR):
     for x2,y2,r2 in FR[i+1:]:
@@ -81,9 +82,9 @@ def ink():
     o+= [text("INPUTS",(XI[0]+XI[1])/2,9.2,2.0,10.5),text("ATTACK",XK[0],9.2,2.0,10.5),text("DECAY",XK[1],9.2,2.0,9.5),text("OUTS",XO,9.2,2.0,7.0)]
     for c,y in zip("ABCD",YC):
         o+= [scale(x,y) for x in XK]
-        o+= [text("attack",XI[0],y+12.0,1.2,font=FUT,bold=.06,hs=1.0),text("decay",XI[1],y+12.0,1.2,font=FUT,bold=.06,hs=1.0)]
+        o+= [text("attack",XI[0],y+11.95,1.2,font=FUT,bold=.06,hs=1.0),text("decay",XI[1],y+11.95,1.2,font=FUT,bold=.06,hs=1.0)]
         o.append(text(c,(XL[0]+XL[1])/2,y+.9,1.8))
-        xs,ym=15.85,y-DJ                                  # mode symbols: cycle (up), transient, sustain (down)
+        xs,ym=15.85,y+DSW                                 # mode symbols: cycle (up), transient, sustain (down)
         o+= [P([(xs-1.6,ym-1.6),(xs-.8,ym-3.4),(xs,ym-1.6),(xs+.8,ym-3.4),(xs+1.6,ym-1.6)]),P([(xs-.8,ym+.9),(xs,ym-.9),(xs+.8,ym+.9)]),
              P([(xs-1.6,ym+3.5),(xs-.9,ym+1.9),(xs+.9,ym+1.9),(xs+1.6,ym+3.5)])]
     # bottom strip: QUADRATURE (A-B, C-D) and OR'S; the original CONTROL remote/local block is not built (SPEC 6)
@@ -100,7 +101,7 @@ def ink():
 def holes(f,s="none"):
     o=[R(x-RACK[0]/2,y-RACK[1]/2,*RACK,RACK[1]/2,f,s) for x,y in SCREW]
     o+= [C(x,y,3.6,f,s) for x in XK for y in YC]+[C(x,y,3.6,f,s) for x,y in(KB,KD)]          # 9 mm pot bushing M7
-    o+= [C(XI2,y-DJ,R_TOG,f,s) for y in YC]+[C(x,YQ,R_TOG,f,s) for x in XQ]
+    o+= [C(XI2,y+DSW,3.2,f,s) for y in YC]+[C(x,YQ,R_TOG,f,s) for x in XQ]
     o+= [C(x,y,R_PIPE,f,s) for x in XL for y in YC]+[C(x,y,R_JACK,f,s) for _,x,y,_,_ in JACKS]
     return "".join(o)
 def grad(i,st,v=0): return f'<linearGradient id="{i}" x1="0" y1="0" x2="{0 if v else 1}" y2="{1 if v else 0}">'+"".join(f'<stop offset="{a}" stop-color="{c}"/>' for a,c in st)+'</linearGradient>'
@@ -141,7 +142,7 @@ def parts():
     o=[R(x-RACK[0]/2,y-RACK[1]/2,*RACK,RACK[1]/2,"#1d1c1a","#8d897f",.5) for x,y in SCREW]
     for i,y in enumerate(YC):
         o+= [bknob(XK[0],y,(-150,-40,25,110)[i]),bknob(XK[1],y,(-10,95,-120,40)[i])]
-        o.append(toggle(XI2,y-DJ,"url(#tl)","#55524c",(-1,0,1,-1)[i],"#c8322a"))
+        o.append(toggle(XI2,y+DSW,"url(#tl)","#55524c",(-1,0,1,-1)[i],"#c8322a"))
         o+= [led(XL[0],y,(1,1,0,0)[i],True),led(XL[1],y,(1,0,1,0)[i])]
     for x,pos in zip(XQ,(1,1)): o.append(toggle(x,YQ,"url(#tl)","#55524c",pos,"#f2c01c"))
     o+= [bknob(*KB,-35,SMALL,3.6),bknob(*KD,20,SMALL,3.6)]
@@ -154,9 +155,9 @@ def drill():
     for x in(*XQ,KB[0],JAB[0],KD[0],JCD[0]): o+= [L(x,H+1,x,H+2.5,k,.2),T(x,H+4.5,f"{x:g}",1.8)]
     for y in(3,*YC,YQ,125.5): o+= [L(-1,y,-2.5,y,k,.2),T(-3.2,y+.6,f"{y:g}",1.8,k,"end")]
     o+= [T(0,H+9+3.2*i,s,2,"#333","start") for i,s in enumerate((f"{W:.2f} x {H} (16 HP) · after the original 281 faceplate",
-        "Jacks Ø6.2 · toggles Ø5.0 · pots Ø7.2 · light pipes Ø2.0 over 0805 LEDs",
+        "Jacks Ø6.2 · mode Ø6.35 · toggles Ø5.0 · pots Ø7.2 · light pipes Ø2.0 over 0805 LEDs",
         "Blue = KiCad courtyards: WQP-PJ398SM turned 90°, Alpha 9 mm,",
-        "toggles 2MS1 size (ON-ON-ON TBD), pipes · dashed = rails"))]
+        "mode: Salecom T812 cutout + wire pads, pipes · dashed = rails"))]
     return "".join(o)
 out=pathlib.Path(__file__).resolve().parents[1]/"panel"; out.mkdir(exist_ok=True)
 vb=(-8,-12,W*2+44,H+36)
