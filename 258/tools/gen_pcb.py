@@ -10,9 +10,14 @@
 The card is drawn where card 1 sits behind the panel; card 2 is the same board 57 mm lower. Its parts are the
 oscillator-1 parts of the schematic (refs 1xx). Coordinates are panel mm (origin panel top-left, seen from the
 FRONT), so they match gen_panel.py; panel (0,0) sits at KiCad (50, 30).
-Run with KiCad's own python3:  .../python3 258/tools/gen_pcb.py control|vco [--place-only]   (control first: it
-fixes the socket pins the card's headers must meet). Refuses to overwrite a board edited by hand (no --force on
-purpose: delete the board file to start again).
+Run with KiCad's own python3:  .../python3 258/tools/gen_pcb.py control|vco [--place-only | --update]   (control
+first: it fixes the socket pins the card's headers must meet).
+
+  (default)   the whole board from scratch: placement, routing, pours. For a new layout or a change that moves much.
+  --update    incremental: the board on disk keeps every track and via that does not touch a changed part; only the
+              nets of parts that moved, changed footprint or changed nets are ripped up and routed again (kept copper
+              is locked while Freerouting runs). Hand edits to unchanged parts survive. Commit before and after.
+A full run refuses to overwrite a board edited by hand (no --force on purpose: use --update, or delete the file).
 """
 import hashlib, json, math, pathlib, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
@@ -27,8 +32,11 @@ assert WHICH in ("control", "vco"), "usage: gen_pcb.py control|vco [--place-only
 PCB = ROOT / f"kicad/258-{WHICH}.kicad_pcb"
 STAMP = ROOT / f"kicad/.258-{WHICH}_pcb.sha256"
 LINKF = ROOT / "kicad/.258_link_pads.json"             # socket pad positions, written by `control`
-if PCB.exists() and (not STAMP.exists() or STAMP.read_text() != hashlib.sha256(PCB.read_bytes()).hexdigest()):
-    sys.exit(f"{PCB.name} was edited after generation; not overwriting")
+UPDATE = "--update" in sys.argv
+if UPDATE and not PCB.exists():
+    sys.exit(f"--update needs an existing {PCB.name}")
+if not UPDATE and PCB.exists() and (not STAMP.exists() or STAMP.read_text() != hashlib.sha256(PCB.read_bytes()).hexdigest()):
+    sys.exit(f"{PCB.name} was edited after generation; not overwriting (use --update to keep its copper)")
 
 OFF = (50.0, 30.0)
 mm = pcbnew.FromMM
@@ -191,7 +199,7 @@ else:
     put("expo", "R118", 42.0, 25.0); put("expo", "C111", 44.2, 25.0)
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 43.6, "C103 Q105 Q102 Q103")
-    put("expo", "C101", 34.0, 40.0, "B", 180)          # the card's electrolytics all turned 180: + toward the right header
+    put("expo", "C101", 34.0, 41.6, "B", 0)            # FM coupling: 4.7 uF film, 9 x 9.8 mm
     lay("expo", R[1], 43.6, "R121 C112 R116 R120B R120", "F")
     lay("expo", R[2], 43.6, "R125 R128 R126 C102 R168", "F")
     lay("expo", R[3], 43.6, "R123 R124 R129 R130", "F")
@@ -506,11 +514,11 @@ def placement_plot():
     print("courtyard overlaps:", ov or "none"); print("closer than 0.5 mm to the edge:", off or "none")
 
 
-def bridge():
+def bridge(only=None):
     """Freerouting does not always join two pins of one part that share a net (trimmer wiper + end, the doubled
     power pins of J301): join them here with a straight track first"""
     n_ = 0
-    for ref in sorted(FP):
+    for ref in sorted(r for r in FP if only is None or r in only):
         pads = [q for q in FP[ref].Pads() if q.GetNetname() not in ("", "AGND")]
         for i, a in enumerate(pads):
             for c in pads[i + 1:]:
@@ -567,7 +575,7 @@ def open_nets():
 SENSITIVE = ("T0", "IX", "K4", "B1", "RC", "G10", "G11", "SN4", "SN5", "NP5", "N45", "N68", "N10", "N69", "SNI")
 
 
-def direct():
+def direct(only=None):
     """oscillator 1: the sensitive nets (integrator, expo, JFET gates, op-amp inputs) get their short pad-to-pad links
     as straight B.Cu tracks before the autorouter runs, wherever a straight line is clear"""
     boxes = []
@@ -589,6 +597,8 @@ def direct():
     made = skipped = 0
     for name in SENSITIVE:
         net = "/OSC1/" + name
+        if only is not None and net not in only:
+            continue
         pl = [q for fp in FP.values() if fp.IsFlipped() for q in fp.Pads() if q.GetNetname() == net and q.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
         done, rest = pl[:1], pl[1:]
         while rest:
@@ -633,11 +643,63 @@ placement_plot()
 if "--place-only" in sys.argv:
     save()
     sys.exit()
-bridge()
-if WHICH == "vco":
-    direct()
+def carry_over():
+    """--update: copy the tracks and vias of the board on disk that do not touch a changed part; returns the changed
+    parts and the nets to route again"""
+    old = pcbnew.LoadBoard(str(PCB))
+    ofp = {f.GetReference(): f for f in old.GetFootprints()}
+    sig = lambda f: (f.GetFPID().GetLibItemName().wx_str(), f.IsFlipped(), round(f.GetOrientationDegrees() % 360, 3),  # noqa: E731
+                     round(pcbnew.ToMM(f.GetPosition().x), 3), round(pcbnew.ToMM(f.GetPosition().y), 3),
+                     tuple(sorted((q.GetNumber(), q.GetNetname()) for q in f.Pads())))
+    changed = {r for r, f in FP.items() if r not in ofp or sig(f) != sig(ofp[r])}
+    gone = set(ofp) - set(FP)
+    hot = {q.GetNetname() for r in changed for q in FP[r].Pads()} | \
+          {q.GetNetname() for r in (changed | gone) if r in ofp for q in ofp[r].Pads()}
+    hot.discard("")
+    pads = [q for r in changed for q in FP[r].Pads()] + [q for r in (changed | gone) if r in ofp for q in ofp[r].Pads()]
+
+    def touches(t):
+        pts = [t.GetPosition()] if t.Type() == pcbnew.PCB_VIA_T else [t.GetStart(), t.GetEnd()]
+        return any(q.HitTest(p_) for q in pads for p_ in pts)
+    kept = dropped = 0
+    for t in old.GetTracks():
+        n_ = t.GetNetname()
+        if n_ not in nets or (n_ in hot and n_ != "AGND") or (n_ == "AGND" and touches(t)):
+            dropped += 1
+            continue
+        c = t.Duplicate(); c.SetNet(nets[n_]); c.SetLocked(True); b.Add(c); kept += 1
+    # kept copper that now runs into a moved / new part: drop it too (its net is routed again)
+    for _ in range(4):
+        save()
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "d.json"
+            subprocess.run([CLI, "pcb", "drc", "--format", "json", "-o", str(f), str(PCB)], check=True, capture_output=True)
+            bad = {i["uuid"] for v in json.loads(f.read_text())["violations"]
+                   if v["type"] in ("clearance", "shorting_items", "tracks_crossing", "hole_clearance", "copper_edge_clearance",
+                                    "items_not_allowed") for i in v["items"]}
+        hit = [t for t in b.GetTracks() if t.m_Uuid.AsString() in bad]
+        if not hit:
+            break
+        for t in hit:
+            hot.add(t.GetNetname()); b.Remove(t); kept -= 1; dropped += 1
+    print(f"--update: changed parts {sorted(changed) or 'none'}, removed {sorted(gone) or 'none'}; "
+          f"kept {kept} tracks/vias, ripped up {dropped}; nets to route: {sorted(hot)}")
+    return changed, hot
+
+
+if UPDATE:
+    changed, hot = carry_over()
+    bridge(changed)
+    if WHICH == "vco":
+        direct(hot)
+else:
+    bridge()
+    if WHICH == "vco":
+        direct()
 edge_keepout()
-route_all(150, WHICH)
+route_all(150 if not UPDATE else 60, WHICH)
+for t in b.GetTracks():
+    t.SetLocked(False)                                 # locked only while Freerouting runs
 for z in [z for z in b.Zones() if z.GetZoneName() == "edge"]:
     b.Remove(z)                                        # only needed while routing; the pours follow the 0.5 mm rule themselves
 e = .55
