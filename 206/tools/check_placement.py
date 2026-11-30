@@ -3,7 +3,7 @@ import math, pathlib, re, sys
 ROOT=pathlib.Path(__file__).resolve().parents[1]; LIB=pathlib.Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints")
 src=(ROOT/"tools/gen_panel.py").read_text(); g={}
 for line in src.splitlines():
-    if re.match(r"(W,H=|CH=|Y_OUT|BOARD=|PLED=)",line): exec(line,g)
+    if re.match(r"(W,H=|CH=|Y_OUT|BOARD=|HDR=)",line): exec(line,g)
 CH,OX=g["CH"],g["OX"]; YO,YF,YP,YM,YI=(g[k] for k in("Y_OUT","Y_FAD","Y_PRG","Y_MON","Y_IN")); B0,B1=g["BOARD"]
 def pads(p):
     t=p.read_text(); out=[]
@@ -30,8 +30,8 @@ for i,x in enumerate(CH):
     parts.append(put(f"SWP{n}",T,0,0,x,YP,180,(-2.54,-4.065,2.54,4.065),{"3":"AGND"}))
     parts.append(put(f"SWM{n}",T,0,0,x,YM,180,(-2.54,-4.065,2.54,4.065),{}))
     parts.append(put(f"IN{n}",J,0,6.48,x,YI,180,jb,{"S":"AGND","TN":"AGND"}))
-LED=LIB/"LED_SMD.pretty/LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder.kicad_mod"
-parts.append(put("D3",LED,0,0,*g["PLED"],90,(-.95,-1.68,.95,1.68),{"1":"AGND"}))   # power LED under the light pipe; body = courtyard
+HD=LIB/"Connector_PinHeader_2.54mm.pretty/PinHeader_2x02_P2.54mm_Vertical.kicad_mod"
+parts.append(put("J15",HD,0,0,*g["HDR"],0,(-1.27,-1.27,3.81,3.81),{"1":"V-","3":"V+"}))   # panel-light header 2x2, pin 1 at HDR; body = the 5.08 x 5.08 socket above it
 def gap(a,b):
     dx=max(b[0]-a[2],a[0]-b[2]); dy=max(b[1]-a[3],a[1]-b[3])
     return math.hypot(max(dx,0),max(dy,0)) if dx>0 or dy>0 else max(dx,dy)
