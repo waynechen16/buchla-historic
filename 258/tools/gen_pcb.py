@@ -369,6 +369,58 @@ def freeroute(passes=40):
         assert pcbnew.ImportSpecctraSES(b, str(ses)), "SES import failed"
 
 
+REV = "rev 0.2"
+TITLE = {"control": "258 DUAL OSC - CONTROL", "vco": "258 DUAL OSC - VCO CARD"}[WHICH]
+BODY = f"{REV}  2026-12\nrecreation of the Buchla 258\n(B2580C, 1973-09-03)\n(c) 2026 Wayne Chen\nCERN-OHL-S-2.0"
+HOME = {"control": (40.0, 113.0), "vco": (62.0, 46.0)}[WHICH]   # where the title block would like to be (panel mm)
+# where it may go: the control board only where no card covers it (the ribbon slot, below card 2); the VCO card
+# anywhere on its back, else on its front
+AREA = {"control": [(Y0 + CARD_H, Y0 + DY), (Y0 + DY + CARD_H, Y1)], "vco": [(Y0, Y1)]}[WHICH]
+
+
+def is_title(t):
+    """a title-block text of this or an earlier wording"""
+    return isinstance(t, pcbnew.PCB_TEXT) and (t.GetText().startswith("258 DUAL OSC") or "CERN-OHL" in t.GetText())
+
+
+def title_block(bd, boxes):
+    """name, revision, what it recreates and the licence, on the back silk: the free spot nearest HOME that clears
+    every pad and every other text (boxes: {layer: [[x0, y0, x1, y1] in KiCad mm]})"""
+    for t in [t for t in bd.GetDrawings() if is_title(t)]:
+        bd.Remove(t)
+    for side in ((pcbnew.B_SilkS, pcbnew.F_SilkS) if WHICH == "vco" else (pcbnew.B_SilkS,)):
+        if place_title(bd, boxes, side):
+            return
+    sys.exit("no room for the title block")
+
+
+def place_title(bd, boxes, layer):
+    ts = []
+    for txt, size, th in ((TITLE, 1.0, .16), (BODY, .8, .12)):
+        t = pcbnew.PCB_TEXT(bd)
+        t.SetText(txt); t.SetLayer(layer); t.SetMirrored(layer == pcbnew.B_SilkS)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(th))
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER); t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
+        ts.append(t)
+    rb = lambda t: [pcbnew.ToMM(v) for v in (t.GetBoundingBox().GetLeft(), t.GetBoundingBox().GetTop(), t.GetBoundingBox().GetRight(), t.GetBoundingBox().GetBottom())]  # noqa: E731
+    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]  # noqa: E731
+    ex = [X0 + OFF[0] + .8, Y0 + OFF[1] + .8, X1 + OFF[0] - .8, Y1 + OFF[1] - .8]
+    cand = sorted(((math.hypot(x - HOME[0], y - HOME[1]), x, y) for x in [X0 + .5 * i for i in range(int((X1 - X0) * 2) + 1)]
+                   for y in [Y0 + .5 * j for j in range(int((Y1 - Y0) * 2) + 1)]))
+    ok_y = lambda u: any(lo + OFF[1] + .3 <= u[1] and u[3] <= hi + OFF[1] - .3 for lo, hi in AREA)  # noqa: E731
+    for _, x, y in cand:
+        ts[0].SetPosition(V(x, y)); ts[1].SetPosition(V(x, y + 1.5))
+        bbs = [rb(t) for t in ts]
+        u = [min(q[0] for q in bbs) - .3, min(q[1] for q in bbs) - .3, max(q[2] for q in bbs) + .3, max(q[3] for q in bbs) + .3]
+        if u[0] > ex[0] and u[1] > ex[1] and u[2] < ex[2] and u[3] < ex[3] and ok_y(u) and not any(hit(u, q) for q in boxes[layer]):
+            for t in ts:
+                bd.Add(t)
+            boxes[layer].append(u)
+            print(f"title block on the {'back' if layer == pcbnew.B_SilkS else 'front'} at ({x:.1f}, {y:.1f}), {u[2] - u[0]:.1f} x {u[3] - u[1]:.1f} mm")
+            return True
+    return False
+
+
 def silk():
     """reference text on the part's own side, first spot near its courtyard that clears every pad and other text"""
     def R(bb, m=0):
@@ -377,8 +429,9 @@ def silk():
     boxes = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
     for fp in b.GetFootprints():
         for p in fp.Pads():
-            for l in boxes:
-                boxes[l].append(R(p.GetBoundingBox(), .2))
+            for l, cu in ((pcbnew.F_SilkS, pcbnew.F_Cu), (pcbnew.B_SilkS, pcbnew.B_Cu)):
+                if p.IsOnLayer(cu):                    # an SMD pad on the other side does not stop silk here
+                    boxes[l].append(R(p.GetBoundingBox(), .2))
         for gi in fp.GraphicalItems():
             if gi.GetLayer() in boxes and isinstance(gi, pcbnew.PCB_SHAPE):
                 bb = R(gi.GetBoundingBox(), .1)
@@ -401,6 +454,7 @@ def silk():
         for r_ in ("JP101", "JP102", "JP103"):         # above each jumper's two resistors: which end is which
             for n_, s_ in (("1", "SAW"), ("3", "SQ")):
                 word(s_, back(FP[r_].FindPadByNumber(n_).GetPosition())[0], 39.7, .8)
+    title_block(b, boxes)
     ex = [X0 + OFF[0] + .6, Y0 + OFF[1] + .6, X1 + OFF[0] - .6, Y1 + OFF[1] - .6]
     miss = []
     for fp in sorted(FP.values(), key=lambda f: -f.GetPadCount()):
@@ -705,6 +759,27 @@ if "--plot-only" in sys.argv:                           # the placement plot and
     placement_plot()
     for d_, n, a, c in sorted(((math.hypot(a[0] - c[0], a[1] - c[1]), n, a, c) for n, a, c in ratsnest()), reverse=True)[:14]:
         print(f"  {d_:5.1f} mm  {n:14s} ({a[0]:.1f}, {a[1]:.1f}) - ({c[0]:.1f}, {c[1]:.1f})")
+    sys.exit()
+if "--title-only" in sys.argv:                          # the routed board on disk: (re)place only its title block
+    bd = pcbnew.LoadBoard(str(PCB))
+    bx = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
+    for f_ in bd.GetFootprints():
+        for q in f_.Pads():
+            for l, cu in ((pcbnew.F_SilkS, pcbnew.F_Cu), (pcbnew.B_SilkS, pcbnew.B_Cu)):
+                if not q.IsOnLayer(cu):
+                    continue                           # an SMD pad on the other side does not stop silk here
+                bb = q.GetBoundingBox(); bx[l].append([pcbnew.ToMM(bb.GetLeft()) - .3, pcbnew.ToMM(bb.GetTop()) - .3, pcbnew.ToMM(bb.GetRight()) + .3, pcbnew.ToMM(bb.GetBottom()) + .3])
+        for it in list(f_.GraphicalItems()) + [f_.Reference()]:
+            if it.GetLayer() in bx and (not isinstance(it, pcbnew.PCB_TEXT) or it.IsVisible()):
+                bb = it.GetBoundingBox(); bx[it.GetLayer()].append([pcbnew.ToMM(bb.GetLeft()) - .15, pcbnew.ToMM(bb.GetTop()) - .15, pcbnew.ToMM(bb.GetRight()) + .15, pcbnew.ToMM(bb.GetBottom()) + .15])
+    for it in bd.GetDrawings():
+        if it.GetLayer() in bx and not is_title(it):
+            bb = it.GetBoundingBox(); bx[it.GetLayer()].append([pcbnew.ToMM(bb.GetLeft()) - .15, pcbnew.ToMM(bb.GetTop()) - .15, pcbnew.ToMM(bb.GetRight()) + .15, pcbnew.ToMM(bb.GetBottom()) + .15])
+    title_block(bd, bx)
+    pro = PCB.with_suffix(".kicad_pro").read_bytes()
+    pcbnew.SaveBoard(str(PCB), bd)
+    PCB.with_suffix(".kicad_pro").write_bytes(pro)   # SaveBoard rewrites the project file: keep the generated rules
+    STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
     sys.exit()
 write_pro()
 if WHICH == "control":
