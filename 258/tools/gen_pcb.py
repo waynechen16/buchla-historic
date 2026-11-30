@@ -87,10 +87,12 @@ for n in T.iter("net"):
     for k in n.iter("node"):
         pin[(k.get("ref"), k.get("pin"))] = ni
 
-# vendor STEP models in kicad/258.3dshapes (KiCad's own library has none): file, offset, rotation. Bourns' 3224W file
+# vendor STEP models in kicad/258.3dshapes (KiCad's own library has none): file, offset, rotation. The jack is
+# 206's model and fit (same footprint). Bourns' 3224W file
 # is in inches with the body toward -Z: turned 180 about X; offset fitted so the wiper tab sits on pad 2 and the body
 # is centred on the pads
-M3D = {"Potentiometer_Bourns_3224W_Vertical": ("Bourns_3224W.stp", (.32, .26, 0), (180, 0, 0))}
+M3D = {"Potentiometer_Bourns_3224W_Vertical": ("Bourns_3224W.stp", (.32, .26, 0), (180, 0, 0)),
+       "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -7.35, 0), (-90, 0, 180))}   # as 206
 FP = {}
 for c in comps:
     ref = c.get("ref")

@@ -232,8 +232,8 @@ R303 270Ω 的依據：+12V 軌在下限 11.4 V 時，LM4040 仍有約 0.3 mA。
 - **佈線**：用 Freerouting 1.9（本機 KiCad 7 外掛內附，佈線時會開視窗）。佈線前由產生器先畫：同一零件上同網路兩腳之間的短線（Freerouting 不一定會接）、VCO 卡上敏感網路（積分節點 T0、指數轉換 IX／K4／B1／RC、JFET 閘極、運放輸入端）能走直線的短連線。佈線時板邊留 0.65 mm 禁走區（Freerouting 自己只留走線間距）。沒接完的網路會重跑。
 - **規則**照 206：間距 ≥0.2 mm、走線 0.25 mm、過孔 0.6/0.3 mm、銅到板邊 ≥0.5 mm。兩面 AGND 鋪銅。
 - **結果**（`check_pcb.py` ALL PASS）：兩片板都是 DRC 0（全部嚴重度）、未連線 0、每個焊盤的網路與 `docs/netlist.csv` 相同（板子沒有同名電路圖，所以由 `check_pcb.py` 自己比對）。控制板 41 個零件、走線 2.6 m、13 個過孔；VCO 卡 104 個零件（正面 42 個）、走線 2.2 m、72 個過孔。
-- **圖**：placement [控制板](pcb/258_control_placement.png)、[VCO 卡](pcb/258_vco_placement.png)；3D [控制板正面](pcb/258_control_top.png)、[背面](pcb/258_control_bottom.png)、[VCO 卡正面](pcb/258_vco_top.png)、[背面](pcb/258_vco_bottom.png)。
+- **圖**：placement [控制板](pcb/258_control_placement.png)、[VCO 卡](pcb/258_vco_placement.png)；3D [控制板正面](pcb/258_control_top.png)、[控制板斜角](pcb/258_control_angle.png)、[VCO 卡斜角](pcb/258_vco_angle.png)、[背面](pcb/258_control_bottom.png)、[VCO 卡正面](pcb/258_vco_top.png)、[背面](pcb/258_vco_bottom.png)。
 - **深度估計**：面板到控制板約 12 mm（同 206）+ 1.6 + 11 + 1.6 + 背面最高零件（電解電容 5.4 mm）≈ 32 mm，目標 ≤ 40 mm。電源排線頭會再高出卡背約 3–5 mm。
 - **試過但放棄的做法**（2026-11-30）：(1) 控制板 + 一片主板、4 層、3296W 微調；(2) 全部併成一片 4 層板，零件排在插孔與電位器針腳之間，Freerouting 每次都剩一兩條連不上。改用 3224W SMD 微調後才有現在的三片 2 層方案；使用者選它是因為便宜、兩張卡相同、接近原機。
-- **3D 模型**：3224W 用 Bourns 官方 STEP（`kicad/258.3dshapes/Bourns_3224W.stp`，KiCad 內建庫沒有），繞 X 轉 180°、偏移 (0.32, 0.26, 0) mm，對準到滑臂端子落在 pad 2、本體置中於焊盤。
+- **3D 模型**：3224W 用 Bourns 官方 STEP（`kicad/258.3dshapes/Bourns_3224W.stp`，KiCad 內建庫沒有），繞 X 轉 180°、偏移 (0.32, 0.26, 0) mm，對準到滑臂端子落在 pad 2、本體置中於焊盤。插孔沿用 206 的 `PJ398SM_WQP518MA.step` 與對位參數（同一個封裝）。9 mm 電位器（Alpha RD901F）還沒有 3D 模型。
 - **未做**：校正程序文件（§7 第 7 項）。
