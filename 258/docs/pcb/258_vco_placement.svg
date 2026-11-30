@@ -8,9 +8,9 @@
 <rect x="-22" y="34.0" width="3" height="2.4" fill="#d8b23c" fill-opacity="0.5" stroke="#d8b23c" stroke-width=".15"/><text x="-18" y="36.0" font-size="2">power</text>
 <text x="-22" y="42.0" font-size="1.7" fill="#555">grey lines: ratsnest</text><text x="-22" y="45.0" font-size="1.7" fill="#555">gold: through-hole pins</text>
 <rect x="0.45000000000000284" y="10.0" width="80.0" height="46.5" rx="1" fill="#f4f1e8" stroke="#333" stroke-width=".2"/><text x="40.45" y="7.5" font-size="2.4" text-anchor="middle">258 VCO card: back side (trimmers, jumpers), seen from the back</text>
-<rect x="27.26" y="11.45" width="9.69" height="10.39" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
-<rect x="35.05" y="15.85" width="1.60" height="1.60" fill="#c9a227"/>
-<rect x="27.55" y="15.85" width="1.60" height="1.60" fill="#c9a227"/>
+<rect x="28.21" y="10.51" width="7.79" height="11.59" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
+<rect x="33.80" y="15.50" width="1.60" height="1.60" fill="#c9a227"/>
+<rect x="28.80" y="15.50" width="1.60" height="1.60" fill="#c9a227"/>
 <rect x="37.30" y="31.67" width="2.39" height="5.05" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
 <rect x="37.59" y="31.98" width="1.80" height="1.32" fill="#b9b9b9"/>
 <rect x="37.59" y="35.10" width="1.80" height="1.33" fill="#b9b9b9"/>
@@ -289,8 +289,8 @@
 <circle cx="60.34" cy="40.14" r=".3" fill="#d00"/>
 <rect x="61.94" y="39.40" width="0.60" height="1.47" fill="#b9b9b9"/>
 <rect x="60.98" y="37.53" width="0.60" height="1.47" fill="#b9b9b9"/>
-<line x1="35.85" y1="16.65" x2="42.94" y2="20.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="28.35" y1="16.65" x2="5.87" y2="37.27" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="34.60" y1="16.30" x2="42.94" y2="20.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="29.60" y1="16.30" x2="5.87" y2="37.27" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="45.20" y1="23.16" x2="46.08" y2="20.85" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="45.20" y1="23.16" x2="42.88" y2="25.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="42.88" y1="25.20" x2="40.59" y2="28.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
@@ -457,7 +457,7 @@
 <line x1="19.06" y1="38.20" x2="21.34" y2="38.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="19.06" y1="38.20" x2="11.65" y2="14.65" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="64.55" y1="23.29" x2="68.65" y2="14.65" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<text x="32.10" y="17.17" font-size="1.50" text-anchor="middle" font-weight="bold">C101</text>
+<text x="32.10" y="16.82" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 32.10 16.30)">C101</text>
 <text x="38.50" y="34.72" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 38.50 34.20)">C103</text>
 <text x="14.50" y="19.72" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 14.50 19.20)">C104</text>
 <text x="18.40" y="45.52" font-size="1.50" text-anchor="middle" font-weight="bold">C105</text>
@@ -520,8 +520,8 @@
 <text x="70.72" y="39.72" font-size="1.50" text-anchor="middle" font-weight="bold">U101</text>
 <text x="61.29" y="39.72" font-size="1.50" text-anchor="middle" font-weight="bold">U102</text>
 <rect x="0.45" y="66.5" width="80.0" height="46.5" rx="1" fill="#f4f1e8" stroke="#333" stroke-width=".2"/><text x="40.45" y="64.0" font-size="2.4" text-anchor="middle">258 VCO card: front side (faces the control board), seen from the front</text>
-<rect x="44.25" y="72.35" width="1.60" height="1.60" fill="#c9a227"/>
-<rect x="51.75" y="72.35" width="1.60" height="1.60" fill="#c9a227"/>
+<rect x="45.50" y="72.00" width="1.60" height="1.60" fill="#c9a227"/>
+<rect x="50.50" y="72.00" width="1.60" height="1.60" fill="#c9a227"/>
 <rect x="34.68" y="78.78" width="2.05" height="3.85" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
 <rect x="34.98" y="79.08" width="1.45" height="1.17" fill="#b9b9b9"/>
 <rect x="34.98" y="81.15" width="1.45" height="1.18" fill="#b9b9b9"/>

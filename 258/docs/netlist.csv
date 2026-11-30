@@ -1,5 +1,5 @@
 ref,value,part,package,tag,pins,note
-C101,4.7u,"4.7uF 63V PET film, TDK B32560J0475J000 (7.5 mm pitch, 9 x 9.8 x 11 mm)",film 7.5 mm,1973,1=O1_N16 2=O1_WFM,"film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)"
+C101,4.7u,"4.7uF 63V PET film, WIMA MKS2C044701 (5 mm pitch, 7.2 x 11 x 18 mm tall)",film 5 mm,1973,1=O1_N16 2=O1_WFM,"film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)"
 C102,47n,,0805,1973,1=O1_VP_L 2=O1_M,B2580C 0.05 uF; 47 nF stock value
 C103,4.7n,C0G 5% 100V (Murata GRM3195C2A472JA01D; OFFSET trim absorbs the tolerance),1206,1973,1=O1_T0 2=AGND,timing; poly-carb -> C0G
 C104,220p,C0G,0805,1973,1=O1_OUT5 2=O1_SN5,
@@ -13,7 +13,7 @@ C111,1n,C0G,0805,new,1=O1_B1 2=AGND,"expo stability (MEMS: 1nF at R18 wiper, add
 C112,1n,C0G,0805,new,1=O1_VP_L 2=O1_RC,expo stability: across R21 (MEMS)
 C115,1u,X7R,0805,new,1=O1_REFP 2=AGND,
 C116,1u,X7R,0805,new,1=AGND 2=O1_REFN,
-C201,4.7u,"4.7uF 63V PET film, TDK B32560J0475J000 (7.5 mm pitch, 9 x 9.8 x 11 mm)",film 7.5 mm,1973,1=O2_N16 2=O2_WFM,"film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)"
+C201,4.7u,"4.7uF 63V PET film, WIMA MKS2C044701 (5 mm pitch, 7.2 x 11 x 18 mm tall)",film 5 mm,1973,1=O2_N16 2=O2_WFM,"film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)"
 C202,47n,,0805,1973,1=O2_VP_L 2=O2_M,B2580C 0.05 uF; 47 nF stock value
 C203,4.7n,C0G 5% 100V (Murata GRM3195C2A472JA01D; OFFSET trim absorbs the tolerance),1206,1973,1=O2_T0 2=AGND,timing; poly-carb -> C0G
 C204,220p,C0G,0805,1973,1=O2_OUT5 2=O2_SN5,

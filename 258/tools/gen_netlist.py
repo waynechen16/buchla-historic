@@ -96,7 +96,7 @@ def rows_for_cell(n):
             pkg = "0805"
             part = ""
             if r == "C1":
-                part, pkg = "4.7uF 63V PET film, TDK B32560J0475J000 (7.5 mm pitch, 9 x 9.8 x 11 mm)", "film 7.5 mm"
+                part, pkg = "4.7uF 63V PET film, WIMA MKS2C044701 (5 mm pitch, 7.2 x 11 x 18 mm tall)", "film 5 mm"
             elif r == "C3":
                 part, pkg = "C0G 5% 100V (Murata GRM3195C2A472JA01D; OFFSET trim absorbs the tolerance)", "1206"
             elif r == "C4":
