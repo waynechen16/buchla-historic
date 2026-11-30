@@ -92,7 +92,9 @@ for n in T.iter("net"):
 # is in inches with the body toward -Z: turned 180 about X; offset fitted so the wiper tab sits on pad 2 and the body
 # is centred on the pads
 M3D = {"Potentiometer_Bourns_3224W_Vertical": ("Bourns_3224W.stp", (.32, .26, 0), (180, 0, 0)),
-       "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -7.35, 0), (-90, 0, 180))}   # as 206
+       "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -7.35, 0), (-90, 0, 180)),   # as 206
+       # Alpha's model has the shaft at its origin and the pins toward -Y: turned 90, moved onto the footprint's shaft
+       "Potentiometer_Alpha_RD901F-40-00D_Single_Vertical": ("Alpha_RD901F-40-15R1.step", (7.5, -2.5, 0), (0, 0, 90))}
 FP = {}
 for c in comps:
     ref = c.get("ref")
