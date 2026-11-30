@@ -10,7 +10,7 @@
 The card is drawn where card 1 sits behind the panel; card 2 is the same board 57 mm lower. Its parts are the
 oscillator-1 parts of the schematic (refs 1xx). Coordinates are panel mm (origin panel top-left, seen from the
 FRONT), so they match gen_panel.py; panel (0,0) sits at KiCad (50, 30).
-Run with KiCad's own python3:  .../python3 258/tools/gen_pcb.py control|vco [--place-only | --update]   (control
+Run with KiCad's own python3:  .../python3 258/tools/gen_pcb.py control|vco [--plot-only | --place-only | --update]   (control
 first: it fixes the socket pins the card's headers must meet).
 
   (default)   the whole board from scratch: placement, routing, pours. For a new layout or a change that moves much.
@@ -28,7 +28,7 @@ CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 FPL = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 FR = "/Users/wayne/Documents/KiCad/7.0/3rdparty/plugins/app_freerouting_kicad-plugin/jar/freerouting-1.9.0.jar"
 WHICH = sys.argv[1] if len(sys.argv) > 1 else ""
-assert WHICH in ("control", "vco"), "usage: gen_pcb.py control|vco [--place-only]"
+assert WHICH in ("control", "vco"), "usage: gen_pcb.py control|vco [--plot-only | --place-only | --update]"
 PCB = ROOT / f"kicad/258-{WHICH}.kicad_pcb"
 STAMP = ROOT / f"kicad/.258-{WHICH}_pcb.sha256"
 LINKF = ROOT / "kicad/.258_link_pads.json"             # socket pad positions, written by `control`
@@ -57,9 +57,9 @@ for line in (ROOT / "tools/gen_panel.py").read_text().splitlines():
         exec(line, g)
 XJ, XO, DY = g["XJ"], g["XO"], g["DY"]
 X0, X1, (Y0, Y1) = 0.45, 80.45, g["BOARD"]
-CARD_H = 46.5                                          # two cards DY = 57 apart leave a 10.5 mm slot for the power ribbon
+CARD_H = 40.0                                          # two cards DY = 57 apart leave a 17 mm slot for the power ribbon
 if WHICH == "vco":
-    Y1 = Y0 + CARD_H                                   # card 1: y 10.0 - 56.5; card 2 is the same, DY lower
+    Y1 = Y0 + CARD_H                                   # card 1: y 10.0 - 50.0; card 2 is the same, DY lower
 
 
 def control_of(ref):
@@ -172,9 +172,9 @@ if WHICH == "control":
             P[f"J{n}{k}"] = ("B", x, y + d, 180)   # turned so that a plain header on the card meets it pin for pin
     P["D303"] = ("F", g["LED"][0], g["LED"][1], 90)
     put("power", "R305", 10.0, 29.0)
-    # power entry on the back, in the slot between the two cards (y 56.5 - 67.0): the header in the middle, its
+    # power entry on the back, in the slot between the two cards (y 50.0 - 67.0): the header in the middle, its
     # protection and filter in a row to the left (the row is listed right to left)
-    put("power", "J301", 47.5, 61.8, "B", 270)
+    put("power", "J301", 47.5, 59.2, "B", 270)
     lay("power", 63.9, 36.3, "D301 R301 C301 1.0 D302 R302 C302")
 else:
     # ---- the VCO card (panel mm, seen from the FRONT). Rows 5 mm apart; every small part stands upright, one
@@ -217,14 +217,16 @@ else:
     lay("shaper", R[5], 72.0, "Q111 Q110 D102 D103")
     lay("shaper", R[4], 72.0, "R152 R151 R105 R146 R147 R148", "F")
     lay("shaper", R[5], 72.0, "R156 R157 R154 R155 R159 R160", "F")
-    for jp, saw, sq, x in (("JP103", "R158", "R171", 47.5), ("JP101", "R134", "R140", 51.5), ("JP102", "R144", "R143", 55.5)):
-        put("shaper", jp, x, 46.0)                     # three jumpers side by side; pin 1 (SAW) is the lower pin,
-        put("shaper", saw, x, 52.7)                    # so the SAW resistor sits below, the SQUARE one above
-        put("shaper", sq, x, 39.3)
-    # supply: the card's own filter by the right header (the +-12 V comes in there), its +-10 V references by the
+    # waveform jumpers along the bottom edge, lying down, JP101 - JP103 left to right as seen from the back;
+    # pin 1 = SAW, pin 3 = SQUARE, and each one's two resistors stand right above those pins
+    for jp, saw, sq, x in (("JP103", "R158", "R171", 34.6), ("JP102", "R144", "R143", 43.6), ("JP101", "R134", "R140", 52.6)):
+        put("shaper", jp, x, 47.6, "B", 90)
+        put("shaper", saw, x + 2.54, 43.2)
+        put("shaper", sq, x - 2.54, 43.2)
+    # supply: the card's own filter under the right header (the +-12 V comes in there), its +-10 V references by the
     # summing amplifier that uses them
-    put("power", "C105", 62.5, 45.0, "B", 180); put("power", "C106", 62.5, 51.3, "B", 180)
-    put("power", "R166", 68.4, 45.0); put("power", "R167", 71.0, 45.0)
+    put("power", "C105", 61.6, 46.5, "B", 180); put("power", "C106", 69.8, 46.5, "B", 180)
+    put("power", "R166", 75.6, 47.0); put("power", "R167", 78.1, 47.0)
     lay("power", R[5], 26.0, "C116 R175 U102 1.0 C115 R174 U101")
 assert set(P) == set(FP), sorted(set(P) ^ set(FP))
 
@@ -312,6 +314,13 @@ nc = ds.m_NetSettings.GetDefaultNetclass()
 nc.SetClearance(mm(.2)); nc.SetTrackWidth(mm(.25)); nc.SetViaDiameter(mm(.6)); nc.SetViaDrill(mm(.3))
 
 
+def inside(t):
+    """a via or track at least 0.5 mm inside the outline"""
+    r_ = pcbnew.ToMM((t.GetWidth(pcbnew.F_Cu) if t.Type() == pcbnew.PCB_VIA_T else t.GetWidth()) / 2) + .5 - .005
+    return all(X0 + r_ <= x <= X1 - r_ and Y0 + r_ <= y <= Y1 - r_
+               for x, y in (back(p_) for p_ in ([t.GetPosition()] if t.Type() == pcbnew.PCB_VIA_T else [t.GetStart(), t.GetEnd()])))
+
+
 def save():
     pcbnew.SaveBoard(str(PCB), b)
     STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
@@ -360,6 +369,58 @@ def freeroute(passes=40):
         assert pcbnew.ImportSpecctraSES(b, str(ses)), "SES import failed"
 
 
+REV = "rev 0.2"
+TITLE = {"control": "258 DUAL OSC - CONTROL", "vco": "258 DUAL OSC - VCO CARD"}[WHICH]
+BODY = f"{REV}  2026-12\nrecreation of the Buchla 258\n(B2580C, 1973-09-03)\n(c) 2026 Wayne Chen\nCERN-OHL-S-2.0"
+HOME = {"control": (40.0, 113.0), "vco": (62.0, 46.0)}[WHICH]   # where the title block would like to be (panel mm)
+# where it may go: the control board only where no card covers it (the ribbon slot, below card 2); the VCO card
+# anywhere on its back, else on its front
+AREA = {"control": [(Y0 + CARD_H, Y0 + DY), (Y0 + DY + CARD_H, Y1)], "vco": [(Y0, Y1)]}[WHICH]
+
+
+def is_title(t):
+    """a title-block text of this or an earlier wording"""
+    return isinstance(t, pcbnew.PCB_TEXT) and (t.GetText().startswith("258 DUAL OSC") or "CERN-OHL" in t.GetText())
+
+
+def title_block(bd, boxes):
+    """name, revision, what it recreates and the licence, on the back silk: the free spot nearest HOME that clears
+    every pad and every other text (boxes: {layer: [[x0, y0, x1, y1] in KiCad mm]})"""
+    for t in [t for t in bd.GetDrawings() if is_title(t)]:
+        bd.Remove(t)
+    for side in ((pcbnew.B_SilkS, pcbnew.F_SilkS) if WHICH == "vco" else (pcbnew.B_SilkS,)):
+        if place_title(bd, boxes, side):
+            return
+    sys.exit("no room for the title block")
+
+
+def place_title(bd, boxes, layer):
+    ts = []
+    for txt, size, th in ((TITLE, 1.0, .16), (BODY, .8, .12)):
+        t = pcbnew.PCB_TEXT(bd)
+        t.SetText(txt); t.SetLayer(layer); t.SetMirrored(layer == pcbnew.B_SilkS)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(th))
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER); t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
+        ts.append(t)
+    rb = lambda t: [pcbnew.ToMM(v) for v in (t.GetBoundingBox().GetLeft(), t.GetBoundingBox().GetTop(), t.GetBoundingBox().GetRight(), t.GetBoundingBox().GetBottom())]  # noqa: E731
+    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]  # noqa: E731
+    ex = [X0 + OFF[0] + .8, Y0 + OFF[1] + .8, X1 + OFF[0] - .8, Y1 + OFF[1] - .8]
+    cand = sorted(((math.hypot(x - HOME[0], y - HOME[1]), x, y) for x in [X0 + .5 * i for i in range(int((X1 - X0) * 2) + 1)]
+                   for y in [Y0 + .5 * j for j in range(int((Y1 - Y0) * 2) + 1)]))
+    ok_y = lambda u: any(lo + OFF[1] + .3 <= u[1] and u[3] <= hi + OFF[1] - .3 for lo, hi in AREA)  # noqa: E731
+    for _, x, y in cand:
+        ts[0].SetPosition(V(x, y)); ts[1].SetPosition(V(x, y + 1.5))
+        bbs = [rb(t) for t in ts]
+        u = [min(q[0] for q in bbs) - .3, min(q[1] for q in bbs) - .3, max(q[2] for q in bbs) + .3, max(q[3] for q in bbs) + .3]
+        if u[0] > ex[0] and u[1] > ex[1] and u[2] < ex[2] and u[3] < ex[3] and ok_y(u) and not any(hit(u, q) for q in boxes[layer]):
+            for t in ts:
+                bd.Add(t)
+            boxes[layer].append(u)
+            print(f"title block on the {'back' if layer == pcbnew.B_SilkS else 'front'} at ({x:.1f}, {y:.1f}), {u[2] - u[0]:.1f} x {u[3] - u[1]:.1f} mm")
+            return True
+    return False
+
+
 def silk():
     """reference text on the part's own side, first spot near its courtyard that clears every pad and other text"""
     def R(bb, m=0):
@@ -368,8 +429,9 @@ def silk():
     boxes = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
     for fp in b.GetFootprints():
         for p in fp.Pads():
-            for l in boxes:
-                boxes[l].append(R(p.GetBoundingBox(), .2))
+            for l, cu in ((pcbnew.F_SilkS, pcbnew.F_Cu), (pcbnew.B_SilkS, pcbnew.B_Cu)):
+                if p.IsOnLayer(cu):                    # an SMD pad on the other side does not stop silk here
+                    boxes[l].append(R(p.GetBoundingBox(), .2))
         for gi in fp.GraphicalItems():
             if gi.GetLayer() in boxes and isinstance(gi, pcbnew.PCB_SHAPE):
                 bb = R(gi.GetBoundingBox(), .1)
@@ -389,10 +451,10 @@ def silk():
             b.Add(t); boxes[pcbnew.B_SilkS].append(R(t.GetBoundingBox(), .15))
         for ref, (x, s_) in TRIM.items():
             word(s_, x, P[ref][2] + 3.25, .8)
-        jp = [FP[r_] for r_ in ("JP101", "JP102", "JP103")]
-        xl = min(back(f.GetPosition())[0] for f in jp) - 4.3
-        word("SAW", xl, back(jp[0].FindPadByNumber("1").GetPosition())[1])
-        word("SQ", xl, back(jp[0].FindPadByNumber("3").GetPosition())[1])
+        for r_ in ("JP101", "JP102", "JP103"):         # above each jumper's two resistors: which end is which
+            for n_, s_ in (("1", "SAW"), ("3", "SQ")):
+                word(s_, back(FP[r_].FindPadByNumber(n_).GetPosition())[0], 39.7, .8)
+    title_block(b, boxes)
     ex = [X0 + OFF[0] + .6, Y0 + OFF[1] + .6, X1 + OFF[0] - .6, Y1 + OFF[1] - .6]
     miss = []
     for fp in sorted(FP.values(), key=lambda f: -f.GetPadCount()):
@@ -423,7 +485,7 @@ def thermals():
     for k in range(3):
         with tempfile.TemporaryDirectory() as d:
             f = pathlib.Path(d) / "d.json"
-            subprocess.run([CLI, "pcb", "drc", "--format", "json", "-o", str(f), str(PCB)], check=True, capture_output=True)
+            subprocess.run([CLI, "pcb", "drc", "--severity-all", "--format", "json", "-o", str(f), str(PCB)], check=True, capture_output=True)
             st = [i["uuid"] for v in json.loads(f.read_text())["violations"] if v["type"] == "starved_thermal" for i in v["items"] if "pad" in i["description"]]
         pads = {q.m_Uuid.AsString(): (r_, q) for r_, fp in FP.items() for q in fp.Pads()}
         st = [pads[u] for u in st if u in pads]
@@ -523,6 +585,13 @@ def placement_plot():
     print("courtyard overlaps:", ov or "none"); print("closer than 0.5 mm to the edge:", off or "none")
 
 
+KEEP = set()                                           # the pre-drawn bridges and straight links: a corridor rip-up keeps them
+
+
+def keyof(t):
+    return tuple(sorted((round(pcbnew.ToMM(v.x), 3), round(pcbnew.ToMM(v.y), 3)) for v in (t.GetStart(), t.GetEnd())))
+
+
 def bridge(only=None):
     """Freerouting does not always join two pins of one part that share a net (trimmer wiper + end, the doubled
     power pins of J301): join them here with a straight track first"""
@@ -533,7 +602,7 @@ def bridge(only=None):
             for c in pads[i + 1:]:
                 if a.GetNetname() == c.GetNetname() and (a.GetPosition() - c.GetPosition()).EuclideanNorm() < mm(3.2):
                     t_ = pcbnew.PCB_TRACK(b); t_.SetStart(a.GetPosition()); t_.SetEnd(c.GetPosition()); t_.SetWidth(mm(.3))
-                    t_.SetLayer(pcbnew.B_Cu if FP[ref].IsFlipped() else pcbnew.F_Cu); t_.SetNet(a.GetNet()); b.Add(t_); n_ += 1
+                    t_.SetLayer(pcbnew.B_Cu if FP[ref].IsFlipped() else pcbnew.F_Cu); t_.SetNet(a.GetNet()); b.Add(t_); n_ += 1; KEEP.add(keyof(t_))
     print("same-net pin bridges:", n_)
 
 
@@ -642,7 +711,7 @@ def direct(only=None):
             if all(pd(x, y, r) >= .36 for x, y in pts for r in boxes if r[0] != net and r[5]) and \
                all(sd(x, y, g_) >= .65 for x, y in pts for g_ in segs if g_[0] != net):
                 t_ = pcbnew.PCB_TRACK(b); t_.SetStart(a.GetPosition()); t_.SetEnd(c.GetPosition()); t_.SetWidth(mm(.25))
-                t_.SetLayer(pcbnew.B_Cu); t_.SetNet(a.GetNet()); b.Add(t_)
+                t_.SetLayer(pcbnew.B_Cu); t_.SetNet(a.GetNet()); b.Add(t_); KEEP.add(keyof(t_))
                 segs.append((net, x1, y1, x2, y2)); made += 1
             else:
                 skipped += 1
@@ -656,7 +725,7 @@ def route_all(first, tag):
         for q in f_.Pads():
             NETPADS.setdefault(q.GetNetname(), []).append(pcbnew.VECTOR2I(q.GetPosition().x, q.GetPosition().y))
     freeroute(first)
-    for k in range(6):                                 # Freerouting sometimes leaves a link or two: go again; from the
+    for k in range(8):                                 # Freerouting sometimes leaves a link or two: go again; from the
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())   # third try on, rip a small open net up first
         left = open_nets()
         print(f"{tag}: open nets after pass {k + 1}: {left or 'none'}")
@@ -666,7 +735,7 @@ def route_all(first, tag):
             for t in b.GetTracks():
                 t.SetLocked(False)
             print(f"{tag}: kept copper unlocked so Freerouting may move it for {left}")
-        if UPDATE and k >= 2:                          # --update, still open: rip up the copper in a corridor between
+        if k >= 2:                                     # still open: rip up the copper in a corridor between
             ripped = set()                             # the open pads (4 mm each side), route those nets again
             for n_ in [x for x in left if x != "AGND"]:   # AGND reaches everywhere: never rip a corridor for it
                 pp = NETPADS.get(n_, [])
@@ -677,18 +746,41 @@ def route_all(first, tag):
                 y0_, y1_ = min(p_.y for p_ in pp) - w, max(p_.y for p_ in pp) + w
                 for t in [t for t in b.Tracks()]:
                     bb = t.GetBoundingBox()
+                    if t.Type() != pcbnew.PCB_VIA_T and keyof(t) in KEEP:
+                        continue
                     if bb.GetRight() > x0_ and bb.GetLeft() < x1_ and bb.GetBottom() > y0_ and bb.GetTop() < y1_:
                         ripped.add(t.GetNetname()); b.Remove(t)
             print(f"{tag}: ripped up a corridor for {left}: {len(ripped)} nets to route again")
-        elif k >= 2:
-            for n_ in left:
-                if n_ != "AGND" and sum(q.GetNetname() == n_ for fp in FP.values() for q in fp.Pads()) <= 6:
-                    for t in [t for t in b.GetTracks() if t.GetNetname() == n_]:
-                        b.Remove(t)
         freeroute(60)
     sys.exit(f"{tag}: routing did not finish")
 
 
+if "--plot-only" in sys.argv:                           # the placement plot and its checks only; no file of the board is touched
+    placement_plot()
+    for d_, n, a, c in sorted(((math.hypot(a[0] - c[0], a[1] - c[1]), n, a, c) for n, a, c in ratsnest()), reverse=True)[:14]:
+        print(f"  {d_:5.1f} mm  {n:14s} ({a[0]:.1f}, {a[1]:.1f}) - ({c[0]:.1f}, {c[1]:.1f})")
+    sys.exit()
+if "--title-only" in sys.argv:                          # the routed board on disk: (re)place only its title block
+    bd = pcbnew.LoadBoard(str(PCB))
+    bx = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
+    for f_ in bd.GetFootprints():
+        for q in f_.Pads():
+            for l, cu in ((pcbnew.F_SilkS, pcbnew.F_Cu), (pcbnew.B_SilkS, pcbnew.B_Cu)):
+                if not q.IsOnLayer(cu):
+                    continue                           # an SMD pad on the other side does not stop silk here
+                bb = q.GetBoundingBox(); bx[l].append([pcbnew.ToMM(bb.GetLeft()) - .3, pcbnew.ToMM(bb.GetTop()) - .3, pcbnew.ToMM(bb.GetRight()) + .3, pcbnew.ToMM(bb.GetBottom()) + .3])
+        for it in list(f_.GraphicalItems()) + [f_.Reference()]:
+            if it.GetLayer() in bx and (not isinstance(it, pcbnew.PCB_TEXT) or it.IsVisible()):
+                bb = it.GetBoundingBox(); bx[it.GetLayer()].append([pcbnew.ToMM(bb.GetLeft()) - .15, pcbnew.ToMM(bb.GetTop()) - .15, pcbnew.ToMM(bb.GetRight()) + .15, pcbnew.ToMM(bb.GetBottom()) + .15])
+    for it in bd.GetDrawings():
+        if it.GetLayer() in bx and not is_title(it):
+            bb = it.GetBoundingBox(); bx[it.GetLayer()].append([pcbnew.ToMM(bb.GetLeft()) - .15, pcbnew.ToMM(bb.GetTop()) - .15, pcbnew.ToMM(bb.GetRight()) + .15, pcbnew.ToMM(bb.GetBottom()) + .15])
+    title_block(bd, bx)
+    pro = PCB.with_suffix(".kicad_pro").read_bytes()
+    pcbnew.SaveBoard(str(PCB), bd)
+    PCB.with_suffix(".kicad_pro").write_bytes(pro)   # SaveBoard rewrites the project file: keep the generated rules
+    STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
+    sys.exit()
 write_pro()
 if WHICH == "control":
     LINKF.write_text(json.dumps({r: {q.GetNumber(): back(q.GetPosition()) for q in FP[r].Pads()} for r in ("J109", "J112")}, indent=1))
@@ -717,7 +809,9 @@ def carry_over():
     kept = dropped = 0
     for t in old.GetTracks():
         n_ = t.GetNetname()
-        if n_ not in nets or (n_ in hot and n_ != "AGND") or (n_ == "AGND" and touches(t)):
+        if n_ not in nets or (n_ in hot and n_ != "AGND") or (n_ == "AGND" and touches(t)) or not inside(t):
+            if n_ in nets and not inside(t):
+                hot.add(n_)                            # the outline moved: that copper goes, its net is routed again
             dropped += 1
             continue
         c = t.Duplicate(); c.SetNet(nets[n_]); c.SetLocked(True); b.Add(c); kept += 1
@@ -769,6 +863,9 @@ if open_nets() == ["AGND"]:                            # pour patches that do no
     stitch()
     b.BuildConnectivity()
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+out = [f"{t.GetNetname()} {back(t.GetPosition())}" for t in b.GetTracks() if not inside(t)]
+if out:
+    sys.exit(f"copper outside the outline, not saved: {out[:6]}")
 save()
 thermals()
 print("saved", PCB.name)

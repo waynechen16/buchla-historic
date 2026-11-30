@@ -1,6 +1,6 @@
 """Check the 258 boards (SPEC 8). Run with KiCad's own python3:  .../python3 258/tools/check_pcb.py [control] [vco]
 
-both     DRC clean (all severities, nothing unconnected); 2 layers; project rules kept; every part and every pad net
+both     DRC clean (all severities, nothing unconnected); 2 layers; no via or track outside the outline; project rules kept; every part and every pad net
          equal to docs/netlist.csv (the boards have no schematic of their own name, so parity is checked here)
 control  every jack / pot on its panel hole (panel/258_panel_ink.json), front side; LED under the light pipe; the
          four sockets, the power header and its filter on the back; the header inside the slot between the cards
@@ -14,7 +14,7 @@ import pcbnew
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 OFF = (50.0, 30.0)
-DY, CARD_H = 57.0, 46.5
+DY, CARD_H = 57.0, 40.0
 bad = 0
 NET = {r["ref"]: r for r in csv.DictReader(open(ROOT / "docs/netlist.csv"))}
 CTRL = {r for r in NET if re.fullmatch(r"J[12]0[1-9]|J[12]12|RV\d+|R[12]50|[A-Z]+3\d\d", r)}
@@ -48,6 +48,15 @@ def common(name, refs):
     pro = json.loads(pcb.with_suffix(".kicad_pro").read_text())
     ok(pro["board"]["design_settings"]["rules"].get("min_clearance") == .2, f"{name}: project rules present (close KiCad before generating)")
     ok(b.GetCopperLayerCount() == 2, f"{name}: 2 layers")
+    e = box(b.GetBoardEdgesBoundingBox())             # every via and track at least 0.5 mm inside the outline
+    out = []
+    for t in b.GetTracks():
+        r_ = t.GetWidth() / 2 if t.Type() != pcbnew.PCB_VIA_T else t.GetWidth(pcbnew.F_Cu) / 2
+        for p_ in ([t.GetPosition()] if t.Type() == pcbnew.PCB_VIA_T else [t.GetStart(), t.GetEnd()]):
+            x, y = xy(p_); m = pcbnew.ToMM(r_) + .5 - .005
+            if not (e[0] + m <= x <= e[2] - m and e[1] + m <= y <= e[3] - m):
+                out.append(f"{'via' if t.Type() == pcbnew.PCB_VIA_T else 'track'} {t.GetNetname()} ({x:.2f}, {y:.2f})")
+    ok(not out, f"{name}: every via and track inside the outline, 0.5 mm from the edge {out[:6]}")
     ok(set(fp) == refs, f"{name}: the {len(refs)} parts of the netlist, no more, no fewer {sorted(set(fp) ^ refs)[:8]}")
     wrong = []
     for r in sorted(refs & set(fp)):
