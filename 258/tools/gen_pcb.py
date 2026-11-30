@@ -199,7 +199,7 @@ else:
     put("expo", "R118", 42.0, 25.0); put("expo", "C111", 44.2, 25.0)
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 43.6, "C103 Q105 Q102 Q103")
-    put("expo", "C101", 34.0, 41.6, "B", 0)            # FM coupling: 4.7 uF film, 9 x 9.8 mm
+    put("expo", "C101", 48.8, 16.65, "B", 0)           # FM coupling: 4.7 uF film, 9 x 9.8 mm, between the HF and SHAPE 0 trimmers
     lay("expo", R[1], 43.6, "R121 C112 R116 R120B R120", "F")
     lay("expo", R[2], 43.6, "R125 R128 R126 C102 R168", "F")
     lay("expo", R[3], 43.6, "R123 R124 R129 R130", "F")
@@ -268,8 +268,17 @@ def ratsnest():
     return out
 
 
+OLD_ANG = {}
+if UPDATE:                                             # --update: R / C keep the end-for-end turn they have on the board
+    for f in pcbnew.LoadBoard(str(PCB)).GetFootprints():
+        if f.GetReference() in FREE and f.GetFPID().GetLibItemName().wx_str() == FP[f.GetReference()].GetFPID().GetLibItemName().wx_str():
+            OLD_ANG[f.GetReference()] = f.GetOrientationDegrees()
+    for ref, a in OLD_ANG.items():
+        if min(abs((a - x + 180) % 360 - 180) for x in FREE[ref]) < .01:
+            P[ref] = P[ref][:3] + (a,)
+            place(ref)
 for _ in range(3):                                     # R / C: the end-for-end turn with the shorter ratsnest
-    for ref in sorted(FREE):
+    for ref in sorted(r for r in FREE if r not in OLD_ANG):
         best = None
         for a in FREE[ref]:
             P[ref] = P[ref][:3] + (a,)
@@ -620,6 +629,11 @@ def direct(only=None):
 
 
 def route_all(first, tag):
+    global NETPADS                                     # pad positions per net, read before Freerouting re-imports the board
+    NETPADS = {}
+    for f_ in b.GetFootprints():
+        for q in f_.Pads():
+            NETPADS.setdefault(q.GetNetname(), []).append(pcbnew.VECTOR2I(q.GetPosition().x, q.GetPosition().y))
     freeroute(first)
     for k in range(6):                                 # Freerouting sometimes leaves a link or two: go again; from the
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())   # third try on, rip a small open net up first
@@ -627,7 +641,25 @@ def route_all(first, tag):
         print(f"{tag}: open nets after pass {k + 1}: {left or 'none'}")
         if not left:
             return
-        if k >= 2:
+        if UPDATE and k == 1:                          # --update: the kept copper may be pushed aside after all
+            for t in b.GetTracks():
+                t.SetLocked(False)
+            print(f"{tag}: kept copper unlocked so Freerouting may move it for {left}")
+        if UPDATE and k >= 2:                          # --update, still open: rip up the copper in a corridor between
+            ripped = set()                             # the open pads (4 mm each side), route those nets again
+            for n_ in left:
+                pp = NETPADS.get(n_, [])
+                if len(pp) < 2:
+                    continue
+                w = mm(4 + 2 * (k - 2))
+                x0_, x1_ = min(p_.x for p_ in pp) - w, max(p_.x for p_ in pp) + w
+                y0_, y1_ = min(p_.y for p_ in pp) - w, max(p_.y for p_ in pp) + w
+                for t in list(b.GetTracks()):
+                    bb = t.GetBoundingBox()
+                    if bb.GetRight() > x0_ and bb.GetLeft() < x1_ and bb.GetBottom() > y0_ and bb.GetTop() < y1_:
+                        ripped.add(t.GetNetname()); b.Remove(t)
+            print(f"{tag}: ripped up a corridor for {left}: {len(ripped)} nets to route again")
+        elif k >= 2:
             for n_ in left:
                 if n_ != "AGND" and sum(q.GetNetname() == n_ for fp in FP.values() for q in fp.Pads()) <= 6:
                     for t in [t for t in b.GetTracks() if t.GetNetname() == n_]:
