@@ -227,19 +227,19 @@ def channel(c,bx,by,partner,top):
     y+=G(18); text("EXPO CONVERTER: matched PNP pair, JFET servo sets the reference current (RV = 10 s calibration); collector -> Iabc",bx,y-G(11),1.5)
     q1=F(p("VB"),p("E"),p("QC"),p("BR"),p("QG"))
     row([F(p("VB"),"AGND"),(q1,1),(q1,2),F(p("QG"),p("E"),p("ZS")),F("V-",p("ZS")),F(p("QG"),"V-"),F("V+",p("E")),
-         F("VREF",p("TRW"),"NC"),F(p("TRW"),p("BR")),F(p("BR"),"AGND"),F(p("QC"),p("IABC"))],bx+G(2),y)
+         F("VREF",p("TRW")),F(p("TRW"),p("BR")),F(p("BR"),"AGND"),F(p("QC"),p("IABC"))],bx+G(2),y)
     y+=G(18); text("OTA + INTEGRATOR: error amp = 48 L - 47 OUT drives the OTA; OTA current into C1 (TL074 B) = linear slope",bx,y-G(11),1.5)
     row([(ota,ou),F(p("OP"),"AGND"),F(p("ON"),"AGND"),F(p("A"),p("ON")),F(p("A"),p("AL")),F(p("L"),p("P3")),(ic1,1),
          F(p("A"),p("N2")),F(p("OUT"),p("N2")),F(p("P5"),"AGND"),F(p("INT"),p("N6")),F(p("INT"),p("OUT")),(ic1,2)],bx+G(2),y)
-    y+=G(18); text("END OF CYCLE: comparator (0.71 / 9.3 V, TL074 C); C2 makes the ~1 ms pulse, clamped at -9.7 V; pulse out 10 V",bx,y-G(11),1.5)
-    row([F(p("CMP"),p("P10")),F(p("P10"),"AGND"),F("VREF",p("P10")),F(p("C"),p("P10")),(ic1,3),F(p("C"),p("CMP")),F(p("C"),p("PD")),
+    y+=G(18); text("END OF CYCLE: comparator (0.71 V / about 9 V, TL074 C); C2 (via 470R) makes the ~1 ms pulse, clamped at -9.7 V; pulse out 10 V",bx,y-G(11),1.5)
+    e=row([F(p("CMP"),p("P10")),F(p("P10"),"AGND"),F("VREF",p("P10")),F(p("C"),p("P10")),(ic1,3),F(p("C"),p("CMP")),F(p("C"),p("CR")),F(p("CR"),p("PD")),
          F(p("PD"),"AGND"),F(p("PD"),"V-"),F("AGND",p("PDK")),F(p("PD"),p("PDK")),F(p("PD"),p("PULSE")),
-         F(p("PULSE"),"AGND"),F(p("PULSE"),p("PJ")),F("AGND",p("PJ")),jk("PJ","NC")],bx+G(2),y)
-    y+=G(18); text("TRIGGER + MODE: AC-coupled jack (Dave Brown Alt 3); switch picks cycle (own pulse) / trans (TR latch) / sust (gate); TL074 D",bx,y-G(11),1.5)
+         F(p("PULSE"),"AGND"),F(p("PULSE"),p("PJ")),F("AGND",p("PJ")),jk("PJ","NC")],bx+G(2),y); assert e<bx+WCH,("end of cycle row too wide",e,bx+WCH)
+    y+=G(18); text("TRIGGER + MODE: AC-coupled jack (Dave Brown Alt 3, clamp diode resets the cap); switch picks cycle (own pulse) / trans (TR latch) / sust (gate); TL074 D",bx,y-G(11),1.5)
     sw=F(p("N20"),p("SWC"),p("SWT"),p("JTRIG"))
-    row([jk("JTRIG"),F(p("JTRIG"),p("ACC"),val="1M"),F(p("JTRIG"),p("ACC"),val="10n"),F(p("ACC"),p("N20")),sw,
-         F(p("PULSE"),p("SWC")),F(p("TR"),p("SWT")),F(p("TR"),"V+",val="4.7M"),F(p("TR"),"V+",val="50n"),
-         F(p("N20"),p("TP")),F(p("TP"),"AGND"),F(p("TN"),"AGND"),F("VREF",p("TN")),F(p("TO"),p("T")),(ic1,4)],bx+G(2),y)
+    e=row([jk("JTRIG"),F(p("JTRIG"),p("ACC"),val="1M"),F(p("JTRIG"),p("ACC"),val="10n"),F("AGND",p("ACC")),F(p("ACC"),p("N20")),sw,
+         F(p("PULSE"),p("SWC")),F(p("TR"),p("SWT")),F(p("TR"),"V+",val="4.7M"),F(p("TR"),"V+",val="47n"),
+         F(p("N20"),p("TP")),F(p("TP"),"AGND"),F(p("TN"),"AGND"),F("VREF",p("TN")),F(p("TO"),p("T")),(ic1,4)],bx+G(2),y); assert e<bx+WCH,("trigger row too wide",e,bx+WCH)
     y+=G(18); text("OUTPUT + LAMP",bx,y-G(11),1.5)
     row([F(p("OUT"),p("OJ")),(jk("OJ","NC"),1,0,"y"),F(p("OUT"),p("LB")),F(p("LB"),"AGND"),F(p("LB"),p("LE"),p("LED")),F(p("LE"),"AGND"),F("V+",p("LED"))],bx+G(2),y)
 # ---------------- one pair: logic, quadrature ----------------
@@ -257,7 +257,7 @@ def pairblock(X,Y,bx,by):
     row([(sw,1),(sw,2),(sw,3),(sw,4),(sw,5)],bx+G(2),y,G(4))
     y+=G(18); text("POWER UNITS (TL074 x2, LM13700) and unused LM13700 buffers (input to V-, output open)",bx,y-G(11),1.5)
     row([(pinned("TL074H","1",x("A")),5),(pinned("TL074H","1",y_("A")),5),(ota,5),(ota,2),(ota,4)],bx+G(2),y,G(4))
-    y+=G(18); text(f"QUADRATURE: switch {Q} low = quadrature; {X} end of decay starts {Y} (47k Dave Brown) and {Y} gates {X} through D1 / G4; two lamps in series",bx,y-G(11),1.5)
+    y+=G(18); text(f"QUADRATURE: switch {Q} low = quadrature; {X} top (end of attack) starts {Y} (47k Dave Brown) and {Y} gates {X} through D1 / G4; two lamps in series",bx,y-G(11),1.5)
     row([F(x("TP"),x("QJ")),F(y_("CMP"),x("QJ")),F(x("QJ"),x("G4")),F(y_("G4"),y_("TP")),F(x("CMP"),y_("QX")),
          F("AGND",f"{Q}14","V+"),F(f"{Q}14",Q),F(f"{Q}LK",f"{Q}14"),F("V+",f"{Q}LM"),F(f"{Q}LM",f"{Q}LK")],bx+G(2),y)
 # ---------------- sheet ----------------
@@ -271,7 +271,7 @@ text("REFERENCES: LM4040 5.000 V -> VREF (buffer, knobs and thresholds); x2 -> V
 ic9=pinned("TL072H","1","VRO")
 row([pinned("LM4040-5.0","K","VR"),F("V+","VR"),(ic9,1),F("VRO","VREF"),F("VREF","VREFN"),F("VRO","VREFN"),F("VREF","AGND",val="1u"),
      (ic9,2),F("VLO","VL"),F("VL","VLN"),F("VLN","AGND"),F("VLO","VLN"),F("VL","AGND",val="1u"),(ic9,3)],G(10),YS+G(12))
-text("POWER: +/-12 V Eurorack, reverse-protected (B5819W) and filtered (10R / 10u) -> V+ / V-; one ground (AGND)",G(205),YS+G(1),2.2,True)
+text("POWER: +/-12 V Eurorack, reverse-protected (B5819W) and filtered (2R2 / 10u) -> V+ / V-; one ground (AGND)",G(205),YS+G(1),2.2,True)
 part("J21",G(222),YS+G(14))
 row([F("+12V","P12F"),F("N12F","-12V"),F("P12F","V+"),F("N12F","V-")]+F("V+","AGND",val="10u",many=True)+F("AGND","V-",val="10u",many=True),G(240),YS+G(14))
 # OR'S (original faceplate; not on B2810A): A|B = max(A, level x B), C|D = max(C, level x D); TL074 IC11 super diodes
@@ -280,7 +280,7 @@ ic11=pinned("TL074H","3","A_OUT")
 for i,(X,Y,u) in enumerate((("A","B",(1,2)),("C","D",(3,4)))):
     o=f"OR{X}{Y}"; jo=F(f"{o}_J","NC","AGND",val="3.5mm jack"); NAMES[jo]=f"{X} OR {Y}"
     row([F("AGND",f"{o}_W",f"{Y}_OUT"),(ic11,u[1]),F(f"{o}_{Y}",o),(ic11,u[0]),F(f"{o}_{X}",o),F(o,"V-"),F(o,f"{o}_J"),(jo,1,0,"y")]+([(ic11,5)] if i==0 else []),XO_+G(2),YS+G(14+32*i))
-text("Decoupling: one 100n per supply pin, next to IC1/IC5/IC201/IC205/IC11 (V+, V-), IC4/IC204 (V+, V-), CD4001/CD4066 (VL), and at the connector",G(8),YS+G(26),1.5)
+text("Decoupling: one 100n per supply pin, next to IC1/IC5/IC201/IC205/IC11/IC9 (V+, V-), IC4/IC204 (V+, V-), CD4001/CD4066 (VL), and at the connector",G(8),YS+G(26),1.5)
 row(F("V+","AGND",val="100n",many=True)+F("AGND","V-",val="100n",many=True)+F("VL","AGND",val="100n",many=True),G(10),YS+G(36),G(0.5))
 text("Power flags",G(300),YS+G(26),1.5)
 for i,n in enumerate(("+12V","-12V","AGND","V+","V-","VL")):
@@ -331,6 +331,19 @@ t812=["(footprint \"SW_Salecom_T812_Wired\"","\t(version 20241229)","\t(generato
 t812+= [f"\t(pad \"{n}\" thru_hole {'rect' if n=='3' else 'circle'} (at {PX} {y}) (size 1.6 1.6) (drill 1.0) (layers \"*.Cu\" \"*.Mask\"))"
         for n,y in(("3",-3.81),("1",-1.27),("2",1.27),("4",3.81))]
 (fpd/"SW_Salecom_T812_Wired.kicad_mod").write_text("\n".join(t812+[")"])+"\n")
+# PPS film chip capacitor Panasonic ECHU, size D (6041 / 2416): body 6.0 x 4.1, height 2.8 (0.18u) / 3.2 (0.22u).
+# Reflow land from the Panasonic ECHU datasheet (Mar. 2006): A 3.8 (gap) B 7.8 (outside) C 3.8 (pad width).
+pps=["(footprint \"C_PPS_Panasonic_ECHU_6041\"","\t(version 20241229)","\t(generator \"gen_kicad\")","\t(layer \"F.Cu\")",
+     "\t(descr \"Panasonic ECHU(X) stacked PPS film chip capacitor, size D 6.0 x 4.1 mm (6041/2416); land A 3.8 B 7.8 C 3.8 per datasheet\")",
+     "\t(attr smd)",
+     "\t(property \"Reference\" \"REF**\" (at 0 -3.2 0) (layer \"F.SilkS\") (effects (font (size 1 1) (thickness 0.15))))",
+     "\t(property \"Value\" \"C_PPS_Panasonic_ECHU_6041\" (at 0 3.2 0) (layer \"F.Fab\") (effects (font (size 1 1) (thickness 0.15))))",
+     "\t(fp_rect (start -3 -2.05) (end 3 2.05) (stroke (width 0.1) (type solid)) (fill no) (layer \"F.Fab\"))",
+     "\t(fp_rect (start -4.15 -2.3) (end 4.15 2.3) (stroke (width 0.05) (type solid)) (fill no) (layer \"F.CrtYd\"))",
+     "\t(fp_line (start -1.2 -2.16) (end 1.2 -2.16) (stroke (width 0.12) (type solid)) (layer \"F.SilkS\"))",
+     "\t(fp_line (start -1.2 2.16) (end 1.2 2.16) (stroke (width 0.12) (type solid)) (layer \"F.SilkS\"))"]
+pps+= [f"\t(pad \"{n}\" smd roundrect (at {x} 0) (size 2.0 3.8) (layers \"F.Cu\" \"F.Paste\" \"F.Mask\") (roundrect_rratio 0.125))" for n,x in(("1",-2.9),("2",2.9))]
+(fpd/"C_PPS_Panasonic_ECHU_6041.kicad_mod").write_text("\n".join(pps+[")"])+"\n")
 pot=fpd/"Potentiometer_Alpha_RD901F-40_Single_Vertical_MP.kicad_mod"
 if not pot.exists():
     t=(SS/"footprints/Potentiometer_THT.pretty/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.kicad_mod").read_text()

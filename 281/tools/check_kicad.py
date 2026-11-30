@@ -48,7 +48,7 @@ ok(not tbd,f"every part has a footprint {sorted(tbd)}")
 fld=lambda c,n: next((f.text or "" for f in c.iter("field") if f.get("name")==n),"")
 sb=[k for k,r in rows.items() if k in comps and (fld(comps[k],"Spec"),fld(comps[k],"MPN"),fld(comps[k],"Origin"))!=(r["spec"],r["mpn"],r["origin"])]
 ok(not sb,f"Spec, MPN and Origin fields match {sb[:10]}")
-for sz in("1206","1210"):
+for sz in("1206","1210","6041"):
     pw=[k for k,r in rows.items() if sz in r["spec"] and sz not in (comps[k].findtext("footprint") or "")]
     ok(not pw,f"parts specified {sz} use {sz} footprints {pw}")
 mp=[k for k,r in rows.items() if r["value"]=="10k lin" and got.get((k,"MP"))!="AGND"]

@@ -1,7 +1,8 @@
 """Check docs/netlist.csv for the 281: structure, part counts vs drawing B2810A, and behaviour.
 
 Behaviour is simulated with KiCad's bundled libngspice (ctypes). Transistors and diodes are
-SPICE device models; the ICs are behavioural (single-pole op-amp clamped 0.12 V from the rails,
+SPICE device models; the ICs are behavioural (single-pole op-amp clamped 0.12 V from the rails
+with 50 ohm output and real supply current (quiescent + load, so the 2R2/Schottky drop shows),
 OTA = Iabc*tanh(Vd/2VT), CMOS gates and switches with VL/2 thresholds and clamp diodes).
 Usage: python3 -I 281/tools/check_281.py [--quick]
 """
@@ -92,6 +93,26 @@ Vl ll lo 0.82
 Dh x hl DX
 Dl ll x DX
 E1 o 0 x 0 1
+Vs o o2 0
+Ro o2 out 50
+* supply current: TL07xH quiescent 0.94 mA per amplifier, output current taken from the rail it flows from
+Iq vp vn 0.94m
+Bp vp 0 I=max(i(Vs),0)
+Bn 0 vn I=max(-i(Vs),0)
+.ends
+* same amplifier without supply current: used when nets are forced (a forced op-amp output would fight
+* the force source and pull its rail, which the real circuit never does)
+.subckt OPAI inp inn out vp vn
+B1 0 x I=0.064*tanh(1.5625*(V(inp)-V(inn)))
+R1 x 0 1e6
+C1 x 0 3.2n
+Eh hi 0 vp 0 1
+Vh hi hl 0.82
+El lo 0 vn 0 1
+Vl ll lo 0.82
+Dh x hl DX
+Dl ll x DX
+E1 o 0 x 0 1
 Ro o out 50
 .ends
 .subckt OTA inp inn out iabc vn
@@ -117,9 +138,10 @@ Bs a b I=(V(a)-V(b))*(1e-10+0.008*0.5*(1+tanh((V(ctl)-V(vdd)/2)/0.2)))
 GATES={"CD4001B":[("1","2","3"),("5","6","4"),("8","9","10"),("12","13","11")]}
 AMPS={"TL074H":[("3","2","1"),("5","6","7"),("10","9","8"),("12","13","14")],"TL072H":[("3","2","1"),("5","6","7")]}
 SUP={"TL074H":("4","11"),"TL072H":("8","4")}
+IQ_OTA=0.6e-3     # LM13700 supply current per amplifier besides Iabc (datasheet ~1.3 mA per package at low Iabc)
 SWS=[("1","2","13"),("4","3","5"),("8","9","6"),("11","10","12")]
 def nn(n): return "0" if n=="AGND" else n.replace("+","P").replace("-","N").lower()
-def spice(knob=None,trim=None,mode=None,quad=None,drive=None,load=True,vsup=12.0,jfet=(-1.5,4e-3),tran=("50u",0,"200u"),force=None,ramp="1m"):
+def spice(knob=None,trim=None,mode=None,quad=None,drive=None,load=True,vsup=12.0,jfet=(-1.5,4e-3),tran=("50u",0,"200u"),force=None,ramp="1m",extra=()):
     """knob: {pot ref: 0..1 (1 = CW = slow)}; trim: {trim ref: 0..1 of its resistance in circuit};
     mode: {chan: 'cycle'|'trans'|'sust'}; quad: {'AB':bool,'CD':bool}; drive: {net: spice source spec}."""
     knob=knob or {}; trim=trim or {}; mode=mode or {}; quad=quad or {}; drive=drive or {}
@@ -144,9 +166,10 @@ def spice(knob=None,trim=None,mode=None,quad=None,drive=None,load=True,vsup=12.0
         elif v=="MMBF4393": L.append(f"J{ref} {P['D']} {P['G']} {P['S']} JF")
         elif v=="LM4040-5.0": L.append(f"D{ref} {P['A']} {P['K']} DREF")
         elif v in AMPS:
-            for i,(a,b,c) in enumerate(AMPS[v]): L.append(f"X{ref}_{i} {P[a]} {P[b]} {P[c]} {P[SUP[v][0]]} {P[SUP[v][1]]} OPA")
+            for i,(a,b,c) in enumerate(AMPS[v]): L.append(f"X{ref}_{i} {P[a]} {P[b]} {P[c]} {P[SUP[v][0]]} {P[SUP[v][1]]} {'OPAI' if force else 'OPA'}")
         elif v=="LM13700":
-            L+= [f"X{ref}a {P['3']} {P['4']} {P['5']} {P['1']} {P['6']} OTA",f"X{ref}b {P['14']} {P['13']} {P['12']} {P['16']} {P['6']} OTA"]
+            L+= [f"X{ref}a {P['3']} {P['4']} {P['5']} {P['1']} {P['6']} OTA",f"X{ref}b {P['14']} {P['13']} {P['12']} {P['16']} {P['6']} OTA",
+                 f"I{ref}q {P['11']} {P['6']} {2*IQ_OTA}"]
         elif v=="CD4001B":
             for i,(a,b,c) in enumerate(GATES[v]): L.append(f"X{ref}_{i} {P[a]} {P[b]} {P[c]} {P['14']} NOR")
         elif v=="CD4066B":
@@ -170,6 +193,7 @@ def spice(knob=None,trim=None,mode=None,quad=None,drive=None,load=True,vsup=12.0
     # simulation only: hold every latch reset (G2 high) for the first 5 ms of the power-up ramp so each run starts at rest
     L+= [".model SWRST SW(VT=0.5 VH=0.1 RON=10 ROFF=1e12)","Vrst rst 0 pwl(0 1 5m 1 5.1m 0)",
          f"Vqon qon 0 pwl(0 0 {T0-5e-3} 0 {T0-4.9e-3} 1)",f"Vqoff qoff 0 pwl(0 1 {T0-5e-3} 1 {T0-4.9e-3} 0)"]+[f"S{c}rst {c.lower()}_g2 vl rst 0 SWRST" for c in "ABCD" if f"{c}_G2" not in (force or {})]
+    L+= list(extra)
     L.append(f".tran {tran[0]} {tran[1]+T0} 0 {tran[2]} uic")   # power-up transient: supplies ramp, stimuli start at T0
     L.append(".end"); return L
 T0=0.04
@@ -261,15 +285,45 @@ ok(None not in ev and abs(bS-aT)<3e-3 and abs(aD-bT)<5e-3 and abs(bD-aE)<5e-3,"s
 t,d=tr(["v(b_out)"],"50u",.3,"200u",quad={"AB":False},knob={k:.45 for k in("RV106","RV110","RV114","RV118")},trim={"RV14":tt,"RV47":tt},drive={"A_JTRIG":pulse(5,"2m")})
 ok(max(d["v(b_out)"])<.5,"quadrature off: B stays idle")
 print("\n--- OR'S: out = max(A, level x B) ---")
+KO=100e3/(100e3+val(next(v for r,v,o,p in parts if r=="R433")))
 for a_,b_,k_ in((7,3,1),(2,8,1),(2,8,.5),(0,0,1),(10.2,0,1),(1,10.2,1)):
-    want=max(a_,k_*b_)*100e3/100.47e3          # 470 ohm into the 100k jack load
+    want=max(a_,k_*b_)*KO          # output resistor into the 100k jack load
     g=op(["v(orab_j)","v(orcd_j)"],knob={"RV401":k_,"RV402":k_},force={"A_OUT":a_,"B_OUT":b_,"C_OUT":b_,"D_OUT":a_})
-    ok(abs(g["v(orab_j)"]-want)<.03 and abs(g["v(orcd_j)"]-max(b_,k_*a_)*100e3/100.47e3)<.03,
+    ok(abs(g["v(orab_j)"]-want)<.03 and abs(g["v(orcd_j)"]-max(b_,k_*a_)*KO)<.03,
        f"A {a_}, B {b_}, level {k_}: A|B {g['v(orab_j)']:.3f} V (want {want:.3f}), C|D {g['v(orcd_j)']:.3f} V")
 t,d=tr(["v(a_out)","v(b_out)","v(orab_j)"],"50u",.6,"200u",quad={"AB":True},knob={**{k:.45 for k in("RV106","RV110","RV114","RV118")},"RV401":1},
        trim={"RV14":tt,"RV47":tt},drive={"A_JTRIG":pulse(5,"2m")})
-e=max(abs(o-max(a,b)*100e3/100.47e3) for a,b,o in zip(d["v(a_out)"],d["v(b_out)"],d["v(orab_j)"]))
+e=max(abs(o-max(a,b)*KO) for a,b,o in zip(d["v(a_out)"],d["v(b_out)"],d["v(orab_j)"]))
 ok(e<.05,f"quadrature A/B envelope: A|B follows max(A, B) within {e*1e3:.1f} mV")
+print("\n--- supply and references (review 2026-11-30, SPEC 5.8) ---")
+d=op(["v(vp)","v(vn)"]); print(f"     at rest: V+ {d['v(vp)']:.2f} V, V- {d['v(vn)']:.2f} V")
+g5={f"{c}_JTRIG":f"pwl(0 0 {T0} 0 {T0+1e-5} 5)" for c in "ABCD"}
+for vs in(11.4,12.0):
+    t,d=tr(["v(vp)","v(vl)","v(a_out)","v(d_out)","v(orab_j)","v(orcd_j)"],"1m",.08,"1m",mode={c:"sust" for c in "ABCD"},
+           knob={"RV106":.2,"RV114":.2,"RV306":.2,"RV314":.2},trim=TR,drive=g5,vsup=vs)
+    e={k:v[-1] for k,v in d.items()}
+    ok(abs(e["v(vl)"]-10)<.1 and e["v(a_out)"]>10 and e["v(d_out)"]>10 and e["v(orab_j)"]>10*KO and e["v(orcd_j)"]>10*KO,
+       f"rails {vs} V, all four channels held at the top: V+ {e['v(vp)']:.2f}, VL {e['v(vl)']:.3f}, A {e['v(a_out)']:.2f}, D {e['v(d_out)']:.2f}, "
+       f"A|B {e['v(orab_j)']:.2f}, C|D {e['v(orcd_j)']:.2f} V")
+for net,nom in(("vl",10),("vref",5)):
+    t,d=tr([f"v({net})"],"2u",.004,"5u",extra=[f"Istep {net} 0 pulse(0 3m {T0+1e-3} 1u 1u 1m 1)"])
+    y=d[f"v({net})"]; seg=[b for a,b in zip(t,y) if 1e-3<=a<=1.9e-3]; fin=seg[-1]; i=seg.index(min(seg))
+    dip=fin-seg[i]; over=max(seg[i:])-fin
+    ok(dip<.1 and over<.1*dip,f"{net.upper()} under a 3 mA load step: dip {dip*1e3:.1f} mV, overshoot on recovery {over*1e3:.1f} mV (no ringing)")
+print("\n--- quadrature with A in sust (gate gone, A_N20 at 0 V: least hold margin) ---")
+rv=lambda ref:val(next(v for r,v,o,p in parts if r==ref)); TN=5*rv("R3")/(rv("R3")+rv("R4"))
+for vs in(11.4,12.6):
+    t,d=tr(["v(a_out)","v(b_out)","v(a_tp)"],"50u",.25,"200u",mode={"A":"sust"},quad={"AB":True},knob={k:.3 for k in("RV106","RV110","RV114","RV118")},
+           trim={"RV14":tt,"RV47":tt},drive={"A_JTRIG":pulse(5,"2m")},vsup=vs)
+    A,B=d["v(a_out)"],d["v(b_out)"]; aT=cross(t,A,9.5); bT=cross(t,B,9.5); b8=cross(t,B,8); aD=cross(t,A,9.5,False,aT or 0)
+    hold=min(x for q,x in zip(t,d["v(a_tp)"]) if aT+2e-3<q<b8) if aT and b8 else 0
+    # aD vs bT: B's upper comparator threshold follows V+ (8.4 V at 11.4 V rails .. 9.4 V at 12.6 V, as on the drawing), SPEC 5.8
+    ok(aT and bT and aD and hold-TN>.15 and abs(aD-bT)<2e-3,f"rails {vs} V: A_TP holds {hold:.3f} V vs threshold {TN:.3f} V; A leaves the top {((aD or 0)-(bT or 0))*1e3:+.1f} ms from B top")
+print("\n--- retrigger (trigger coupling cap reset by its clamp diode) ---")
+for per in("4m","8m"):
+    t,d=tr(["v(a_out)"],"10u",.1,"20u",knob={"RV106":0,"RV110":0},trim=TR,drive={"A_JTRIG":f"pulse(0 5 {T0+1e-3} 1u 1u 2m {per})"})
+    y=d["v(a_out)"]; n=sum(1 for i in range(1,len(y)) if y[i-1]<5<=y[i]); want=int(.099/float(per[:-1])/1e-3)+1
+    ok(n==want,f"5 V, 2 ms pulses every {per}: {n} envelopes for {want} pulses")
 print("\n--- corners ---")
 for js,(vto,beta) in(("JFET Vp -0.5 V, Idss 5 mA",(-0.5,20e-3)),("JFET Vp -3 V, Idss 30 mA",(-3,3.3e-3))):
     lo=ia(knob={"RV106":1},trim={"RV14":0},jfet=(vto,beta))[0]; hi=ia(knob={"RV106":1},trim={"RV14":1},jfet=(vto,beta))[0]

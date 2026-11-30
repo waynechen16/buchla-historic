@@ -26,7 +26,9 @@ CHANGED={"R8":"100k","R40":"100k",            # 5.6k: CD4066 Ron no longer matte
  "R107":"16k5","R111":"16k5","R115":"16k5","R119":"16k5",   # 49.9k from a 15 V pot -> 5 V pot
  "R108":"15k8","R112":"15k8","R116":"15k8","R120":"15k8",   # 47k
  "R103":"3k3",                                  # 1.5k: two LEDs from +12 V
- "RV14":"5k trim","RV47":"5k trim"}             # 20k: about x0.3..x6 around the 10 s setting
+ "RV14":"5k trim","RV47":"5k trim",             # 20k: about x0.3..x6 around the 10 s setting
+ "R5":"68k",                                    # 100k: quadrature hold margin at +-12 V in sust mode (B_CMP ~10 V, not ~13.5 V)
+ "C101":"47n","C102":"47n"}                     # .05: nearest E-series value
 
 def pair(o):
     """o = 0 for channels A/B (drawing numbers), 200 for C/D."""
@@ -52,7 +54,7 @@ def pair(o):
         a(s["Q2"],"MMBF4393",pG=p("QG"),pD=p("E"),pS=p("ZS"))
         a(s["D4"],"1N5240",pA="V-",pK=p("ZS"))
         a(s["R11"],"4.7M",p1=p("QG"),p2="V-"); a(s["R12"],"4.7k",p1="V+",p2=p("E"))
-        a(s["R14"],"20k trim",p1="VREF",p2=p("TRW"),p3="NC")
+        a(s["R14"],"20k trim",p1="VREF",p2=p("TRW"),p3=p("TRW"))   # end tied to wiper: a lifting wiper cannot open the reference
         a(s["R13"],"47k",p1=p("TRW"),p2=p("BR")); a(s["R15"],"680",p1=p("BR"),p2="AGND")
         a(s["R17"],"4.7k",p1=p("QC"),p2=p("IABC"))
         # OTA input network, error amp, integrator
@@ -64,7 +66,7 @@ def pair(o):
         a(s["C1"],"180n",p1=p("INT"),p2=p("OUT"))
         # end-of-cycle comparator, pulse
         a(s["R27"],"22k",p1=p("PD"),p2="AGND"); a(s["R28"],"10k",p1=p("PD"),p2="V-")
-        a(s["C2"],"50n",p1=p("C"),p2=p("PD"))
+        a(s["C2"],"50n",p1=p("CR"),p2=p("PD"))      # series R to *_C added at the end of the file (review F5)
         a(s["D2"],"BAS416",pA=p("PD"),pK=p("PULSE")); a(s["D3"],"BAS416",pA=p("C"),pK=p("CMP"))
         # clamp the negative swing of C2 at about -9.7 V (rest -8.25 V): with the 1 ms pulse the coupling cap
         # would otherwise still be recovering from the end-of-attack edge when a fast decay ends (no pulse, no cycling)
@@ -89,7 +91,7 @@ def pair(o):
         add(new("D"),"BAS416","new",pA=p("ACC"),pK=p("N20"))
         add(new("R"),"1M","new",p1=p("JTRIG"),p2=p("ACC")); add(new("C"),"10n","new",p1=p("JTRIG"),p2=p("ACC"))
         # outputs
-        add(new("R"),"470","new",p1=p("OUT"),p2=p("OJ"))
+        add(new("R"),"1k","new",p1=p("OUT"),p2=p("OJ"))        # 1k: 0805 survives a shorted output (review F6)
         add(new("R"),"100k","new",p1=p("PULSE"),p2="AGND"); add(new("R"),"1k","new",p1=p("PULSE"),p2=p("PJ"))
         add(new("D"),"BZT52C10","new",pA="AGND",pK=p("PJ"))
         for nm,tn in(("JTRIG","AGND"),("CVA","AGND"),("CVD","AGND"),("OJ","NC"),("PJ","NC")):
@@ -135,30 +137,36 @@ pair(0); pair(200)
 add("IC10","LM4040-5.0","new",pK="VR",pA="AGND")
 add(new("R"),"1k5","new",p1="V+",p2="VR")
 add("IC9","TL072H","new",p1="VRO",p2="VREFN",p3="VR",p4="V-",p5="VR",p6="VLN",p7="VLO",p8="V+")
-r=new("R"); add(r,"100","new",p1="VRO",p2="VREF"); add(new("R"),"1k","new",p1="VREF",p2="VREFN"); add(new("C"),"10n","new",p1="VRO",p2="VREFN")
+# isolation R + in-loop feedback: R(fb)*C(fb) = 100 us > 2 x R(iso)*C(load) keeps both buffers well damped (review F3)
+r=new("R"); add(r,"33","new",p1="VRO",p2="VREF"); add(new("R"),"10k","new",p1="VREF",p2="VREFN"); add(new("C"),"10n","new",p1="VRO",p2="VREFN")
 add(new("C"),"1u","new",p1="VREF",p2="AGND")
-add(new("R"),"100","new",p1="VLO",p2="VL")
-add("R70","1k","1978",p1="VL",p2="VLN"); add(new("R"),"1k","new",p1="VLN",p2="AGND")   # gain 2 -> VL = 10.0 V
+add(new("R"),"22","new",p1="VLO",p2="VL")
+add("R70","10k","1978",p1="VL",p2="VLN"); add(new("R"),"10k","new",p1="VLN",p2="AGND")   # gain 2 -> VL = 10.0 V; 10k keeps the divider at 0.5 mA
 add(new("C"),"10n","new",p1="VLO",p2="VLN"); add("C3","1u","1978",p1="VL",p2="AGND")
-# power (same scheme as 206)
+# power (206 scheme, 2R2 instead of 10R: ~70 mA would drop 0.7 V and leave too little headroom for VL and the 10.2 V peak)
 add(new("J"),"2x5 Eurorack power","new",**{f"p{i}":("-12V" if i<3 else "+12V" if i>8 else "AGND") for i in range(1,11)})
 add(new("D"),"B5819W","new",pA="+12V",pK="P12F"); add(new("D"),"B5819W","new",pA="N12F",pK="-12V")
-add(new("R"),"10R","new",p1="P12F",p2="V+"); add(new("R"),"10R","new",p1="N12F",p2="V-")
+add(new("R"),"2R2","new",p1="P12F",p2="V+"); add(new("R"),"2R2","new",p1="N12F",p2="V-")
 add(new("C"),"10u","new",p1="V+",p2="AGND"); add(new("C"),"10u","new",p1="AGND",p2="V-")
 add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")
 # OR'S (original faceplate, bottom right; not on drawing B2810A, designed here, SPEC 2 #6 and 5.5):
 # OR_XY = max(X, k*Y), k = level knob on Y. Two precision "super diodes" per pair share one output node,
-# feedback from that node, 100k pull-down to V- keeps the winning loop conducting, 470 ohm to the jack like the other outputs.
+# feedback from that node, 100k pull-down to V- keeps the winning loop conducting, 1k to the jack like the other outputs.
 cnt["RV"]=400; orp={}
 for (X,Y),(sx,sy) in zip((("A","B"),("C","D")),((("3","2","1"),("5","6","7")),(("10","9","8"),("12","13","14")))):
     o=f"OR{X}{Y}"
     add(new("RV"),"10k lin","new",p1="AGND",p2=f"{o}_W",p3=f"{Y}_OUT",pMP="AGND")      # level of Y (CW = full)
     for (i_p,i_n,i_o),src,tag in((sx,f"{X}_OUT",X),(sy,f"{o}_W",Y)):
         orp.update({i_p:src,i_n:o,i_o:f"{o}_{tag}"}); add(new("D"),"BAS416","new",pA=f"{o}_{tag}",pK=o)
-    add(new("R"),"100k","new",p1=o,p2="V-"); add(new("R"),"470","new",p1=o,p2=f"{o}_J")
+    add(new("R"),"100k","new",p1=o,p2="V-"); add(new("R"),"1k","new",p1=o,p2=f"{o}_J")
     add(new("J"),"3.5mm jack","new",pT=f"{o}_J",pTN="NC",pS="AGND")
 add("IC11","TL074H","new",**{f"p{k}":v for k,v in sorted({**orp,"4":"V+","11":"V-"}.items(),key=lambda kv:int(kv[0]))})
 add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")
+# added after the 2026-11-30 design review (SPEC 5.8); appended here so earlier reference numbers do not move
+add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")     # IC9 local decoupling
+for c in "ABCD":
+    add(new("R"),"470","new",p1=f"{c}_C",p2=f"{c}_CR")          # keeps IC1c out of current limit when C2 hits the clamp
+    add(new("D"),"BAS416","new",pA="AGND",pK=f"{c}_ACC")        # resets the trigger coupling cap on each falling edge
 
 def spec(ref,val):
     if val=="TL074H": return "SOIC-14","TL074HIDR"
@@ -181,12 +189,14 @@ def spec(ref,val):
                                      "through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3"),"T812-SEBQ-T1-3-H"
     if val=="2x5 Eurorack power": return "2x5 2.54 mm shrouded",""
     if ref.startswith("C"):
-        if val in("180n","220n"): return "C0G 50V 1210, 5%",""
-        if val in("50n","10n"): return "C0G 50V 1206, 5%",""
+        # C1/C4 integrator, C2/C5 pulse: PPS film (50V C0G MLCC this large in 1210 is not stocked; C2 sits at ~20 V)
+        if val=="180n": return "PPS film 50V, Panasonic ECHU(X) 6041 (2416) SMD, 2%","ECHU1H184GX9"     # the 5% JX9 is not sold
+        if val=="220n": return "PPS film 50V, Panasonic ECHU(X) 6041 (2416) SMD, 5%","ECHU1H224JX9"
+        if val in("47n","10n"): return "C0G 50V 1206, 5%",""
         if val=="10u": return "aluminium electrolytic 35V SMD",""
         return "X7R 50V 0805",""
     if ref.startswith("R"):
-        if val in("10R",): return "1% 1206 >=0.25W",""
+        if val in("10R","2R2"): return "1% 1206 >=0.25W",""
         if val in("4.7M","2M2"): return "1% 0805 (keep the area clean: high impedance)",""
         return "1% 0805",""
     return "",""
