@@ -86,7 +86,7 @@ ok(not sb, f"Part, Origin and Package fields match {sb}")
 pk = {"0805": "0805", "1206": "1206", "0603": "0603", "SOT-23": "SOT-23", "SOIC-8": "SOIC-8", "SOIC-14": "SOIC-14",
       "SOD-123": "SOD-123", "SOD-323": "SOD-323", "D5": "CP_Elec_5x5", "Bourns 3224W": "3224W",
       "Alpha 9mm vertical": "RD901F", "Thonkiconn": "PJ398SM", "2.54 mm header": "1x03", "2x5 2.54 mm shrouded": "2x05",
-      "2x6 2.54 mm socket": "PinSocket_2x06", "2x6 2.54 mm header": "PinHeader_2x06"}
+      "2x6 2.54 mm socket": "PinSocket_2x06", "film 7.5 mm": "C_Rect_L9.0mm_W9.8mm_P7.50mm", "2x6 2.54 mm header": "PinHeader_2x06"}
 mb = [k for k, r in rows.items() if k in comps and pk[r["package"]] not in (comps[k].findtext("footprint") or "")]
 ok(not mb, f"footprint matches the netlist package {mb}")
 print("\nRESULT:", "ALL PASS" if not bad else f"{bad} FAILED")

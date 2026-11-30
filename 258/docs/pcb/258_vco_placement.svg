@@ -8,9 +8,9 @@
 <rect x="-22" y="34.0" width="3" height="2.4" fill="#d8b23c" fill-opacity="0.5" stroke="#d8b23c" stroke-width=".15"/><text x="-18" y="36.0" font-size="2">power</text>
 <text x="-22" y="42.0" font-size="1.7" fill="#555">grey lines: ratsnest</text><text x="-22" y="45.0" font-size="1.7" fill="#555">gold: through-hole pins</text>
 <rect x="0.45000000000000284" y="10.0" width="80.0" height="46.5" rx="1" fill="#f4f1e8" stroke="#333" stroke-width=".2"/><text x="40.45" y="7.5" font-size="2.4" text-anchor="middle">258 VCO card: back side (trimmers, jumpers), seen from the back</text>
-<rect x="42.91" y="37.06" width="7.99" height="5.89" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
-<rect x="43.20" y="39.20" width="3.00" height="1.60" fill="#b9b9b9"/>
-<rect x="47.60" y="39.20" width="3.00" height="1.60" fill="#b9b9b9"/>
+<rect x="27.26" y="11.45" width="9.69" height="10.39" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
+<rect x="35.05" y="15.85" width="1.60" height="1.60" fill="#c9a227"/>
+<rect x="27.55" y="15.85" width="1.60" height="1.60" fill="#c9a227"/>
 <rect x="37.30" y="31.67" width="2.39" height="5.05" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
 <rect x="37.59" y="31.98" width="1.80" height="1.32" fill="#b9b9b9"/>
 <rect x="37.59" y="35.10" width="1.80" height="1.33" fill="#b9b9b9"/>
@@ -289,8 +289,8 @@
 <circle cx="60.34" cy="40.14" r=".3" fill="#d00"/>
 <rect x="61.94" y="39.40" width="0.60" height="1.47" fill="#b9b9b9"/>
 <rect x="60.98" y="37.53" width="0.60" height="1.47" fill="#b9b9b9"/>
-<line x1="44.70" y1="40.00" x2="42.94" y2="20.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="49.10" y1="40.00" x2="5.87" y2="37.27" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="35.85" y1="16.65" x2="42.94" y2="20.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="28.35" y1="16.65" x2="5.87" y2="37.27" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="45.20" y1="23.16" x2="46.08" y2="20.85" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="45.20" y1="23.16" x2="42.88" y2="25.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="42.88" y1="25.20" x2="40.59" y2="28.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
@@ -398,13 +398,13 @@
 <line x1="18.38" y1="23.56" x2="12.25" y2="28.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="13.43" y1="22.30" x2="14.54" y2="28.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="14.54" y1="28.20" x2="33.40" y2="46.00" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="78.57" y1="11.65" x2="64.77" y2="25.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="78.57" y1="11.65" x2="64.55" y2="25.11" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="78.57" y1="16.73" x2="60.19" y2="23.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="76.03" y1="16.73" x2="57.90" y2="23.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="78.57" y1="21.81" x2="69.34" y2="25.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="76.03" y1="21.81" x2="69.34" y2="23.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="78.57" y1="24.35" x2="67.06" y2="23.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="76.03" y1="24.35" x2="67.06" y2="25.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="78.57" y1="21.81" x2="68.91" y2="25.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="76.03" y1="21.81" x2="68.91" y2="23.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="78.57" y1="24.35" x2="66.62" y2="23.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<line x1="76.03" y1="24.35" x2="66.62" y2="25.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="5.87" y1="29.65" x2="9.60" y2="25.75" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="5.87" y1="32.19" x2="9.90" y2="35.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="9.90" y1="35.20" x2="12.19" y2="35.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
@@ -456,8 +456,8 @@
 <line x1="19.06" y1="35.20" x2="21.34" y2="35.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="19.06" y1="38.20" x2="21.34" y2="38.20" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
 <line x1="19.06" y1="38.20" x2="11.65" y2="14.65" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<line x1="64.77" y1="23.20" x2="68.65" y2="14.65" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
-<text x="46.90" y="40.52" font-size="1.50" text-anchor="middle" font-weight="bold">C101</text>
+<line x1="64.55" y1="23.29" x2="68.65" y2="14.65" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>
+<text x="32.10" y="17.17" font-size="1.50" text-anchor="middle" font-weight="bold">C101</text>
 <text x="38.50" y="34.72" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 38.50 34.20)">C103</text>
 <text x="14.50" y="19.72" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 14.50 19.20)">C104</text>
 <text x="18.40" y="45.52" font-size="1.50" text-anchor="middle" font-weight="bold">C105</text>
@@ -520,6 +520,8 @@
 <text x="70.72" y="39.72" font-size="1.50" text-anchor="middle" font-weight="bold">U101</text>
 <text x="61.29" y="39.72" font-size="1.50" text-anchor="middle" font-weight="bold">U102</text>
 <rect x="0.45" y="66.5" width="80.0" height="46.5" rx="1" fill="#f4f1e8" stroke="#333" stroke-width=".2"/><text x="40.45" y="64.0" font-size="2.4" text-anchor="middle">258 VCO card: front side (faces the control board), seen from the front</text>
+<rect x="44.25" y="72.35" width="1.60" height="1.60" fill="#c9a227"/>
+<rect x="51.75" y="72.35" width="1.60" height="1.60" fill="#c9a227"/>
 <rect x="34.68" y="78.78" width="2.05" height="3.85" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
 <rect x="34.98" y="79.08" width="1.45" height="1.17" fill="#b9b9b9"/>
 <rect x="34.98" y="81.15" width="1.45" height="1.18" fill="#b9b9b9"/>
@@ -566,12 +568,12 @@
 <circle cx="47.50" cy="105.04" r=".3" fill="#d00"/>
 <rect x="46.65" y="101.65" width="1.70" height="1.70" fill="#c9a227"/>
 <rect x="46.65" y="99.11" width="1.70" height="1.70" fill="#c9a227"/>
-<rect x="10.56" y="78.81" width="1.99" height="3.79" fill="#4c9be8" fill-opacity="0.5" stroke="#4c9be8" stroke-width=".14"/>
-<rect x="10.85" y="81.10" width="1.40" height="1.20" fill="#b9b9b9"/>
-<rect x="10.85" y="79.10" width="1.40" height="1.20" fill="#b9b9b9"/>
-<rect x="12.85" y="78.81" width="1.99" height="3.79" fill="#4c9be8" fill-opacity="0.5" stroke="#4c9be8" stroke-width=".14"/>
-<rect x="13.15" y="79.10" width="1.40" height="1.20" fill="#b9b9b9"/>
-<rect x="13.15" y="81.10" width="1.40" height="1.20" fill="#b9b9b9"/>
+<rect x="11.00" y="78.81" width="1.99" height="3.79" fill="#4c9be8" fill-opacity="0.5" stroke="#4c9be8" stroke-width=".14"/>
+<rect x="11.30" y="81.10" width="1.40" height="1.20" fill="#b9b9b9"/>
+<rect x="11.30" y="79.10" width="1.40" height="1.20" fill="#b9b9b9"/>
+<rect x="13.29" y="78.81" width="1.99" height="3.79" fill="#4c9be8" fill-opacity="0.5" stroke="#4c9be8" stroke-width=".14"/>
+<rect x="13.59" y="79.10" width="1.40" height="1.20" fill="#b9b9b9"/>
+<rect x="13.59" y="81.10" width="1.40" height="1.20" fill="#b9b9b9"/>
 <rect x="19.72" y="78.81" width="1.99" height="3.79" fill="#4c9be8" fill-opacity="0.5" stroke="#4c9be8" stroke-width=".14"/>
 <rect x="20.02" y="79.10" width="1.40" height="1.20" fill="#b9b9b9"/>
 <rect x="20.02" y="81.10" width="1.40" height="1.20" fill="#b9b9b9"/>
@@ -677,15 +679,15 @@
 <rect x="32.39" y="78.81" width="1.99" height="3.79" fill="#e8794c" fill-opacity="0.5" stroke="#e8794c" stroke-width=".14"/>
 <rect x="32.68" y="81.10" width="1.40" height="1.20" fill="#b9b9b9"/>
 <rect x="32.68" y="79.10" width="1.40" height="1.20" fill="#b9b9b9"/>
-<rect x="15.14" y="78.81" width="1.99" height="3.79" fill="#4c9be8" fill-opacity="0.5" stroke="#4c9be8" stroke-width=".14"/>
-<rect x="15.44" y="81.10" width="1.40" height="1.20" fill="#b9b9b9"/>
-<rect x="15.44" y="79.10" width="1.40" height="1.20" fill="#b9b9b9"/>
+<rect x="15.58" y="79.00" width="1.55" height="3.39" fill="#4c9be8" fill-opacity="0.5" stroke="#4c9be8" stroke-width=".14"/>
+<rect x="15.88" y="81.12" width="0.95" height="0.98" fill="#b9b9b9"/>
+<rect x="15.88" y="79.30" width="0.95" height="0.98" fill="#b9b9b9"/>
 <text x="35.71" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 35.71 80.70)">C102</text>
 <text x="40.29" y="76.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 40.29 75.70)">C112</text>
 <text x="3.61" y="75.03" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 3.61 74.50)">J110</text>
 <text x="76.31" y="93.03" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 76.31 92.50)">J113</text>
-<text x="11.55" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 11.55 80.70)">R101</text>
-<text x="13.85" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 13.85 80.70)">R102</text>
+<text x="12.00" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 12.00 80.70)">R101</text>
+<text x="14.29" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 14.29 80.70)">R102</text>
 <text x="20.71" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 20.71 80.70)">R103</text>
 <text x="23.01" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 23.01 80.70)">R104</text>
 <text x="66.43" y="91.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 66.43 90.70)">R105</text>
@@ -721,5 +723,5 @@
 <text x="61.84" y="96.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 61.84 95.70)">R159</text>
 <text x="59.55" y="96.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 59.55 95.70)">R160</text>
 <text x="33.38" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 33.38 80.70)">R168</text>
-<text x="16.13" y="81.23" font-size="1.50" text-anchor="middle" font-weight="bold" transform="rotate(-90 16.13 80.70)">R169</text>
+<text x="16.35" y="81.18" font-size="1.37" text-anchor="middle" font-weight="bold" transform="rotate(-90 16.35 80.70)">R169</text>
 </svg>

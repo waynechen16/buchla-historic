@@ -1,10 +1,10 @@
 ref,value,part,package,tag,pins,note
-C101,15u,"15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)",D5,1973,1=O1_N16 2=O1_WFM,"polarised, + to R16 (about +5 V DC; the FM side sits at 0 V)"
-C102,50n,,0805,1973,1=O1_VP_L 2=O1_M,
-C103,4.7n,C0G 1% 50V,1206,1973,1=O1_T0 2=AGND,timing; poly-carb -> C0G
+C101,4.7u,"4.7uF 63V PET film, TDK B32560J0475J000 (7.5 mm pitch, 9 x 9.8 x 11 mm)",film 7.5 mm,1973,1=O1_N16 2=O1_WFM,"film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)"
+C102,47n,,0805,1973,1=O1_VP_L 2=O1_M,B2580C 0.05 uF; 47 nF stock value
+C103,4.7n,C0G 5% 100V (Murata GRM3195C2A472JA01D; OFFSET trim absorbs the tolerance),1206,1973,1=O1_T0 2=AGND,timing; poly-carb -> C0G
 C104,220p,C0G,0805,1973,1=O1_OUT5 2=O1_SN5,
-C105,15u,electrolytic 25V,D5,1973,1=O1_VP_L 2=AGND,drawn as 'C4 15uF' on B2580C (duplicate designator)
-C106,15u,electrolytic 25V,D5,new,1=AGND 2=O1_VN_L,
+C105,22u,electrolytic 25V,D5,1973,1=O1_VP_L 2=AGND,drawn as 'C4 15uF' on B2580C (duplicate designator); 15 uF not stocked in 5 x 5.4: 22 uF
+C106,22u,electrolytic 25V,D5,new,1=AGND 2=O1_VN_L,
 C107,100n,X7R,0805,new,1=O1_VP_L 2=AGND,IC1 decoupling
 C108,100n,X7R,0805,new,1=AGND 2=O1_VN_L,IC1 decoupling
 C109,100n,X7R,0805,new,1=O1_VP_L 2=AGND,IC4 decoupling
@@ -13,12 +13,12 @@ C111,1n,C0G,0805,new,1=O1_B1 2=AGND,"expo stability (MEMS: 1nF at R18 wiper, add
 C112,1n,C0G,0805,new,1=O1_VP_L 2=O1_RC,expo stability: across R21 (MEMS)
 C115,1u,X7R,0805,new,1=O1_REFP 2=AGND,
 C116,1u,X7R,0805,new,1=AGND 2=O1_REFN,
-C201,15u,"15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)",D5,1973,1=O2_N16 2=O2_WFM,"polarised, + to R16 (about +5 V DC; the FM side sits at 0 V)"
-C202,50n,,0805,1973,1=O2_VP_L 2=O2_M,
-C203,4.7n,C0G 1% 50V,1206,1973,1=O2_T0 2=AGND,timing; poly-carb -> C0G
+C201,4.7u,"4.7uF 63V PET film, TDK B32560J0475J000 (7.5 mm pitch, 9 x 9.8 x 11 mm)",film 7.5 mm,1973,1=O2_N16 2=O2_WFM,"film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)"
+C202,47n,,0805,1973,1=O2_VP_L 2=O2_M,B2580C 0.05 uF; 47 nF stock value
+C203,4.7n,C0G 5% 100V (Murata GRM3195C2A472JA01D; OFFSET trim absorbs the tolerance),1206,1973,1=O2_T0 2=AGND,timing; poly-carb -> C0G
 C204,220p,C0G,0805,1973,1=O2_OUT5 2=O2_SN5,
-C205,15u,electrolytic 25V,D5,1973,1=O2_VP_L 2=AGND,drawn as 'C4 15uF' on B2580C (duplicate designator)
-C206,15u,electrolytic 25V,D5,new,1=AGND 2=O2_VN_L,
+C205,22u,electrolytic 25V,D5,1973,1=O2_VP_L 2=AGND,drawn as 'C4 15uF' on B2580C (duplicate designator); 15 uF not stocked in 5 x 5.4: 22 uF
+C206,22u,electrolytic 25V,D5,new,1=AGND 2=O2_VN_L,
 C207,100n,X7R,0805,new,1=O2_VP_L 2=AGND,IC1 decoupling
 C208,100n,X7R,0805,new,1=AGND 2=O2_VN_L,IC1 decoupling
 C209,100n,X7R,0805,new,1=O2_VP_L 2=AGND,IC4 decoupling
@@ -40,10 +40,10 @@ D302,B5819W,Schottky,SOD-123,new,1=-12V_IN 2=-12V_D,reverse protection
 D303,LED,white 0805 + light pipe (as 206),0805,new,1=AGND 2=N_LED,pin 1 cathode
 IC101,OPA2172IDR,OPA2172IDR,SOIC-8,new,1=O1_N1 2=O1_SNI 3=O1_P1 4=O1_VN_L 5=O1_P2 6=O1_SNG 7=O1_N2 8=O1_VP_L,A/B = B2580C IC1/IC2
 IC103,THAT340S14-U,"THAT340: NPN Q1/Q2 expo (was uA726C), PNP Q3/Q4 mirror (was ITE3802)",SOIC-14,new,1=O1_RC 2=O1_B1 3=O1_EE 4=AGND 5=O1_E4A 6=O1_K4 7=O1_T0 8=O1_K4 9=O1_K4 10=O1_E4B 11=AGND 12=O1_EE 13=AGND 14=O1_IX,keep PTC R118 in thermal contact
-IC104,TL072HIDR,TL072HIDR,SOIC-8,new,1=O1_O4 2=O1_SN4 3=O1_P4 4=O1_VN_L 5=O1_NP5 6=O1_SN5 7=O1_OUT5 8=O1_VP_L,A/B = B2580C IC4/IC5
+IC104,TL072IDR,TL072IDR,SOIC-8,new,1=O1_O4 2=O1_SN4 3=O1_P4 4=O1_VN_L 5=O1_NP5 6=O1_SN5 7=O1_OUT5 8=O1_VP_L,A/B = B2580C IC4/IC5
 IC201,OPA2172IDR,OPA2172IDR,SOIC-8,new,1=O2_N1 2=O2_SNI 3=O2_P1 4=O2_VN_L 5=O2_P2 6=O2_SNG 7=O2_N2 8=O2_VP_L,A/B = B2580C IC1/IC2
 IC203,THAT340S14-U,"THAT340: NPN Q1/Q2 expo (was uA726C), PNP Q3/Q4 mirror (was ITE3802)",SOIC-14,new,1=O2_RC 2=O2_B1 3=O2_EE 4=AGND 5=O2_E4A 6=O2_K4 7=O2_T0 8=O2_K4 9=O2_K4 10=O2_E4B 11=AGND 12=O2_EE 13=AGND 14=O2_IX,keep PTC R218 in thermal contact
-IC204,TL072HIDR,TL072HIDR,SOIC-8,new,1=O2_O4 2=O2_SN4 3=O2_P4 4=O2_VN_L 5=O2_NP5 6=O2_SN5 7=O2_OUT5 8=O2_VP_L,A/B = B2580C IC4/IC5
+IC204,TL072IDR,TL072IDR,SOIC-8,new,1=O2_O4 2=O2_SN4 3=O2_P4 4=O2_VN_L 5=O2_NP5 6=O2_SN5 7=O2_OUT5 8=O2_VP_L,A/B = B2580C IC4/IC5
 J101,PJ398SM,WQP518MA,Thonkiconn,new,S=AGND T=O1_CV1 TN=AGND,CV1 in (black)
 J102,PJ398SM,WQP518MA,Thonkiconn,new,S=AGND T=O1_FMIN TN=AGND,FM in (silver)
 J103,PJ398SM,WQP518MA,Thonkiconn,new,S=AGND T=O1_CV2 TN=AGND,CV2 in (black)
@@ -150,7 +150,7 @@ R155,330k,,0805,1973,1=O1_G10 2=AGND,
 R156,680R,,0805,1973,1=O1_TRI 2=O1_D10,matched with R57
 R157,680R,,0805,1973,1=O1_S10 2=AGND,
 R158,470R,,0805,1973,1=O1_S10 2=O1_JC1,* SAW
-R159,6k5,,0805,1973,1=O1_TRI 2=O1_N59,
+R159,6k49,,0805,1973,1=O1_TRI 2=O1_N59,B2580C 6.5k; 6.49k E96
 R160,6k8,,0805,1973,1=O1_N59 2=AGND,value missing on B2580C; 6.8k per 258M
 R161,20k,,Bourns 3224W,1973,1=O1_N59 2=O1_SN5 3=O1_SN5,"trim, sine shape"
 R162,3k3,,0805,1973,1=O1_SN5 2=AGND,
@@ -159,7 +159,7 @@ R165,649R,,1206,new,1=O1_OUT5 2=O1_OUT,
 R166,2R2,,1206,1973,1=+12V_F 2=O1_VP_L,B2580C 2.2R 0.5W
 R167,10R,,1206,1973,1=-12V_F 2=O1_VN_L,
 R168,2M7,,0805,new,1=O1_B1 2=O1_N68,scaled with the divider impedance; R19 optimum near mid-travel (sim)
-R169,97k6,,0805,new,1=O1_VOCT 2=O1_N69,"1 V/oct input, 0.1% 25 ppm"
+R169,97k6,,0603,new,1=O1_VOCT 2=O1_N69,"1 V/oct input, 0.1% 25 ppm"
 R170,20k,,Bourns 3224W,new,1=O1_N69 2=O1_SNG 3=O1_SNG,"trim, 1 V/oct scale"
 R171,2k2,,0805,new,1=O1_S10 2=O1_JC3,* SQUARE value of R58
 R174,270R,,0805,new,1=+12V_F 2=O1_REFP,load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference
@@ -217,7 +217,7 @@ R255,330k,,0805,1973,1=O2_G10 2=AGND,
 R256,680R,,0805,1973,1=O2_TRI 2=O2_D10,matched with R57
 R257,680R,,0805,1973,1=O2_S10 2=AGND,
 R258,470R,,0805,1973,1=O2_S10 2=O2_JC1,* SAW
-R259,6k5,,0805,1973,1=O2_TRI 2=O2_N59,
+R259,6k49,,0805,1973,1=O2_TRI 2=O2_N59,B2580C 6.5k; 6.49k E96
 R260,6k8,,0805,1973,1=O2_N59 2=AGND,value missing on B2580C; 6.8k per 258M
 R261,20k,,Bourns 3224W,1973,1=O2_N59 2=O2_SN5 3=O2_SN5,"trim, sine shape"
 R262,3k3,,0805,1973,1=O2_SN5 2=AGND,
@@ -226,7 +226,7 @@ R265,649R,,1206,new,1=O2_OUT5 2=O2_OUT,
 R266,2R2,,1206,1973,1=+12V_F 2=O2_VP_L,B2580C 2.2R 0.5W
 R267,10R,,1206,1973,1=-12V_F 2=O2_VN_L,
 R268,2M7,,0805,new,1=O2_B1 2=O2_N68,scaled with the divider impedance; R19 optimum near mid-travel (sim)
-R269,97k6,,0805,new,1=O2_VOCT 2=O2_N69,"1 V/oct input, 0.1% 25 ppm"
+R269,97k6,,0603,new,1=O2_VOCT 2=O2_N69,"1 V/oct input, 0.1% 25 ppm"
 R270,20k,,Bourns 3224W,new,1=O2_N69 2=O2_SNG 3=O2_SNG,"trim, 1 V/oct scale"
 R271,2k2,,0805,new,1=O2_S10 2=O2_JC3,* SQUARE value of R58
 R274,270R,,0805,new,1=+12V_F 2=O2_REFP,load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference

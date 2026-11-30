@@ -12,7 +12,8 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 258 網表來源是 `258/tools/cell258.py`（單張振盪器卡，網表與 SPICE 共用）→ `258/tools/gen_netlist.py`；改完跑 `python3 -I 258/tools/gen_netlist.py && python3 -I 258/tools/check_258.py`，必須 ALL PASS（需 ngspice）
 - 258 電路圖由 `258/tools/gen_kicad.py` 產生（root `258/kicad/258.kicad_sch` + `osc1`／`osc2` 子頁；手改後會拒絕覆蓋，勿加 `--force`）；改完跑 `python3 -I 258/tools/check_kicad.py`，必須 ALL PASS
 - 258 面板由 `258/tools/gen_panel.py` 產生（`258/panel/`；需 fontTools；機構檢查有重疊時結束碼為 1）
-- 258 PCB 是一張控制板 + 兩張相同的 VCO 卡（都 2 層），由 `258/tools/gen_pcb.py control|vco` 產生（`258/kicad/258-control.kicad_pcb`、`258-vco.kicad_pcb`；Freerouting 1.9 佈線，會開視窗；手改後會拒絕覆蓋）；改完跑 `258/tools/check_pcb.py`，必須 ALL PASS。兩者都用 KiCad 內附 python3；先跑 control（它寫出母座焊盤位置供 VCO 卡對齊）。VCO 卡的零件 = 網表中振盪器 1（1xx）不在控制板上的那些
+- 258 PCB 是一張控制板 + 兩張相同的 VCO 卡（都 2 層），由 `258/tools/gen_pcb.py control|vco` 產生（`258/kicad/258-control.kicad_pcb`、`258-vco.kicad_pcb`；Freerouting 1.9 佈線，會開視窗；手改後會拒絕覆蓋）；改完跑 `258/tools/check_pcb.py`，必須 ALL PASS。兩者都用 KiCad 內附 python3；先跑 control（它寫出母座焊盤位置供 VCO 卡對齊）。小改動用 `gen_pcb.py vco --update`（增量：保留現有走線，只重佈有變動零件的網路）；改之前先 commit。VCO 卡的零件 = 網表中振盪器 1（1xx）不在控制板上的那些
 - 258 JLCPCB 發包檔：`python3 -I 258/tools/gen_fab.py` → `258/fab/258-control_jlcpcb.zip`、`258-vco_jlcpcb.zip`（裸板 Gerber + 鑽孔；板子改過就要重跑）
+- 258 JLCPCB SMT 貼片檔：`python3 -I 258/tools/gen_jlc_smt.py` → `258/fab/258-*_bom.csv`、`_cpl.csv`、`258_handfit.csv`（料號表在腳本裡；板子改過就要重跑）
 - `reference/` 唯讀
 - KiCad CLI：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`

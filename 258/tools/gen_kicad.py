@@ -337,6 +337,7 @@ FP = {"0805R": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
       "Alpha 9mm vertical": "Potentiometer_THT:Potentiometer_Alpha_RD901F-40-00D_Single_Vertical",
       "2.54 mm header": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
       "2x5 2.54 mm shrouded": "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
+      "film 7.5 mm": "Capacitor_THT:C_Rect_L9.0mm_W9.8mm_P7.50mm_MKT",
       "2x6 2.54 mm socket": "Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Vertical",
       "2x6 2.54 mm header": "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical"}
 
@@ -356,6 +357,8 @@ def symbol_for(ref):
     if c == "C":
         if pk == "D5":
             return "Device:C_Polarized", 90, FP["D5"]
+        if pk in FP:
+            return "Device:C", 90, FP[pk]
         return "Device:C", 90, FP[pk + "C"]
     if c == "D":
         if r["value"] == "LED":

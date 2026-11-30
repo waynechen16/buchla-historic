@@ -93,12 +93,12 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     # FM (linear, AC): panel pot wiper -> C1 + R16 -> RC
     add("RV6", "POT", 100e3, ("FMIN", "0", "WFM"), NEW if e else ORIGINAL,
         "panel FM depth")
-    add("C1", "C", 15e-6, ("N16", "WFM"), note="polarised, + to R16 (about +5 V DC; the FM side sits at 0 V)")   # node 1 = + = pin 1
+    add("C1", "C", 4.7e-6, ("N16", "WFM"), note="film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)")
     add("R16", "R", 33e3, ("N16", "RC"))
 
     # ---------------- triangle core ----------------
     add("R26", "R", 1e3, ("VP", "M"))
-    add("C2", "C", 0.05e-6, ("VP", "M"))
+    add("C2", "C", 47e-9, ("VP", "M"), note="B2580C 0.05 uF; 47 nF stock value")
     add("R25", "R", 2.49e3, ("M", "E4A"), note="1%")
     add("R28", "R", 2.49e3, ("M", "E4B"), note="1%")
     add("Q4A", "PNP_X", "", ("T0", "K4", "E4A"), NEW if e else ORIGINAL,
@@ -136,7 +136,7 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     add("D2", "D", "1N457", ("G10", "TRI"), note="anode G10 (orientation per 258M)")
     add("D3", "D", "1N457", ("G10", "0"))
     # output mixer IC5
-    add("R59", "R", 6.5e3, ("TRI", "N59"))
+    add("R59", "R", 6.49e3, ("TRI", "N59"), note="B2580C 6.5k; 6.49k E96")
     add("R60", "R", 6.8e3, ("N59", "0"), note="value missing on B2580C; 6.8k per 258M")
     add("R61", "VAR", 20e3, ("N59", "SN5"), note="trim, sine shape")
     add("R62", "R", 3.3e3, ("SN5", "0"))

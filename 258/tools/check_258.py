@@ -62,6 +62,8 @@ CHANGED = {
     "R46": "+-12 V and B2580C '470k if necessary'", "R5": "+-12 V: x12/15",
     "R43": None, "R65": "650R -> 649R (E96)", "R60": None,
     "R66": None, "R67": None,
+    "C1": "film 4.7 uF (low leakage into the reference current; MEMS: production 258C 4.7 uF)",
+    "C2": "0.05 uF -> 47 nF (stock value)", "R59": "6.5k -> 6.49k (E96)", "C5": "15 uF -> 22 uF (stocked in 5 x 5.4)",
 }
 
 
@@ -122,7 +124,7 @@ def netlist_checks():
         check(not bad, "cell %d: panel pots turn the panel's way (clockwise = pin 3) %s" % (n, bad or ""))
     # electrolytics: pin 1 (+, the footprint's marked pad) on the more positive DC node
     for n in (1, 2):
-        pol = {"C%d01" % n: "O%d_N16" % n, "C%d05" % n: "O%d_VP_L" % n, "C%d06" % n: "AGND"}
+        pol = {"C%d05" % n: "O%d_VP_L" % n, "C%d06" % n: "AGND"}
         bad = [r for r, net in pol.items() if "1=%s" % net not in by[r]["pins"].split()]
         check(not bad, "cell %d: electrolytic + (pin 1) on the positive side %s" % (n, bad or ""))
     check("1=+12V_F" in by["C301"]["pins"] and "1=AGND" in by["C302"]["pins"], "power filter electrolytics: + on the positive side")

@@ -44,12 +44,12 @@ THAT340 = {
     "Q4B": ("8", "9", "10"),    # PNP Q4: mirror diode side
 }
 
-# dual op-amps: IC1+IC2 -> OPA2172 (A/B); IC4+IC5 -> TL072H (A/B); pins (+, -, out)
+# dual op-amps: IC1+IC2 -> OPA2172 (A/B); IC4+IC5 -> TL072 (A/B; TL072H not stocked, same pins); pins (+, -, out)
 OPAMP = {
     "IC1": ("IC1", "OPA2172IDR", ("3", "2", "1")),
     "IC2": ("IC1", "OPA2172IDR", ("5", "6", "7")),
-    "IC4": ("IC4", "TL072HIDR", ("3", "2", "1")),
-    "IC5": ("IC4", "TL072HIDR", ("5", "6", "7")),
+    "IC4": ("IC4", "TL072IDR", ("3", "2", "1")),
+    "IC5": ("IC4", "TL072IDR", ("5", "6", "7")),
 }
 
 # Saw/square starred resistors (B2580C table) -> jumper-selected alternatives
@@ -96,13 +96,15 @@ def rows_for_cell(n):
             pkg = "0805"
             part = ""
             if r == "C1":
-                part, pkg = "15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)", "D5"
+                part, pkg = "4.7uF 63V PET film, TDK B32560J0475J000 (7.5 mm pitch, 9 x 9.8 x 11 mm)", "film 7.5 mm"
             elif r == "C3":
-                part, pkg = "C0G 1% 50V", "1206"
+                part, pkg = "C0G 5% 100V (Murata GRM3195C2A472JA01D; OFFSET trim absorbs the tolerance)", "1206"
             elif r == "C4":
                 part = "C0G"
             elif r in ("R65",):
                 pkg = "1206"
+            elif r == "R69":
+                pkg = "0603"                           # the 0.1 % 25 ppm part is stocked in 0603 only
             rows.append((ref(r), fmt(val), part, pkg, tag, {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "PTC":
             rows.append((ref(r), "1k", "PTC 3300 ppm/K (Panasonic ERA-V33J102V, verify)", "0603", tag,
@@ -169,9 +171,9 @@ def rows_for_cell(n):
     rows += [
         (ref("R66"), "2R2", "", "1206", ORIGINAL, {"1": "+12V_F", "2": N("VP_L")}, "B2580C 2.2R 0.5W"),
         (ref("R67"), "10R", "", "1206", ORIGINAL, {"1": "-12V_F", "2": N("VN_L")}, ""),
-        (ref("C5"), "15u", "electrolytic 25V", "D5", ORIGINAL, {"1": N("VP_L"), "2": "AGND"},
-         "drawn as 'C4 15uF' on B2580C (duplicate designator)"),
-        (ref("C6"), "15u", "electrolytic 25V", "D5", NEW, {"1": "AGND", "2": N("VN_L")}, ""),
+        (ref("C5"), "22u", "electrolytic 25V", "D5", ORIGINAL, {"1": N("VP_L"), "2": "AGND"},
+         "drawn as 'C4 15uF' on B2580C (duplicate designator); 15 uF not stocked in 5 x 5.4: 22 uF"),
+        (ref("C6"), "22u", "electrolytic 25V", "D5", NEW, {"1": "AGND", "2": N("VN_L")}, ""),
         (ref("C7"), "100n", "X7R", "0805", NEW, {"1": N("VP_L"), "2": "AGND"}, "IC1 decoupling"),
         (ref("C8"), "100n", "X7R", "0805", NEW, {"1": "AGND", "2": N("VN_L")}, "IC1 decoupling"),
         (ref("C9"), "100n", "X7R", "0805", NEW, {"1": N("VP_L"), "2": "AGND"}, "IC4 decoupling"),
