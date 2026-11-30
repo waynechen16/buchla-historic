@@ -1,0 +1,4 @@
+Board,Designator,Value,Package,Why it is not on the JLCPCB files
+vco,R118,1k,0603,"PTC 1k 3300 ppm/K 0603 (SPEC 7.3), not stocked by JLCPCB; fit by hand against IC103"
+vco,IC103,THAT340S14-U,SOIC-14,"THAT Corporation part, not stocked by JLCPCB; SOIC-14, fit by hand (or consign)"
+vco,Q110,MMBFJ201,SOT-23,sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201
