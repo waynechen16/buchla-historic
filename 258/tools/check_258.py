@@ -120,6 +120,17 @@ def netlist_checks():
               "RV%d01" % n: "O%d_SNG" % n, "RV%d02" % n: "O%d_SNG" % n}
         bad = [r for r, net in cw.items() if "3=%s" % net not in by[r]["pins"].split()]
         check(not bad, "cell %d: panel pots turn the panel's way (clockwise = pin 3) %s" % (n, bad or ""))
+    # electrolytics: pin 1 (+, the footprint's marked pad) on the more positive DC node
+    for n in (1, 2):
+        pol = {"C%d01" % n: "O%d_N16" % n, "C%d05" % n: "O%d_VP_L" % n, "C%d06" % n: "AGND"}
+        bad = [r for r, net in pol.items() if "1=%s" % net not in by[r]["pins"].split()]
+        check(not bad, "cell %d: electrolytic + (pin 1) on the positive side %s" % (n, bad or ""))
+    check("1=+12V_F" in by["C301"]["pins"] and "1=AGND" in by["C302"]["pins"], "power filter electrolytics: + on the positive side")
+    for n in (1, 2):                                   # LM4040-10.0 needs >= 0.1 mA: worst case rails at -5 %, 0.6 V lost in D/R
+        r75 = parse_val(by["R%d75" % n]["value"]); r74 = parse_val(by["R%d74" % n]["value"])
+        i_n = (12 * .95 - .6 - 10) / r75 - 10 / 220e3 - 10 / 442e3
+        i_p = (12 * .95 - .6 - 10) / r74 - 10 / 10e3
+        check(min(i_n, i_p) > 150e-6, "cell %d: +-10 V references keep > 0.15 mA at -5 %% rails (+ %.2f mA, - %.2f mA)" % (n, i_p * 1e3, i_n * 1e3))
     for ic in ("IC101", "IC104", "IC201", "IC204"):
         p = by[ic]["pins"]
         check("4=O%s_VN_L" % ic[2] in p and "8=O%s_VP_L" % ic[2] in p, "%s supplied from the local cell rails" % ic)

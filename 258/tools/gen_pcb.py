@@ -191,7 +191,7 @@ else:
     put("expo", "R118", 42.0, 25.0); put("expo", "C111", 44.2, 25.0)
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 43.6, "C103 Q105 Q102 Q103")
-    put("expo", "C101", 34.0, 40.0)
+    put("expo", "C101", 34.0, 40.0, "B", 180)          # the card's electrolytics all turned 180: + toward the right header
     lay("expo", R[1], 43.6, "R121 C112 R116 R120B R120", "F")
     lay("expo", R[2], 43.6, "R125 R128 R126 C102 R168", "F")
     lay("expo", R[3], 43.6, "R123 R124 R129 R130", "F")
@@ -215,7 +215,7 @@ else:
         put("shaper", sq, x, 39.3)
     # supply: the card's own filter by the right header (the +-12 V comes in there), its +-10 V references by the
     # summing amplifier that uses them
-    put("power", "C105", 62.5, 45.0); put("power", "C106", 62.5, 51.3)
+    put("power", "C105", 62.5, 45.0, "B", 180); put("power", "C106", 62.5, 51.3, "B", 180)
     put("power", "R166", 68.4, 45.0); put("power", "R167", 71.0, 45.0)
     lay("power", R[5], 26.0, "C116 R175 U102 1.0 C115 R174 U101")
 assert set(P) == set(FP), sorted(set(P) ^ set(FP))
@@ -329,7 +329,15 @@ def freeroute(passes=40):
     with tempfile.TemporaryDirectory() as d:
         dsn, ses = pathlib.Path(d) / "b.dsn", pathlib.Path(d) / "b.ses"
         assert pcbnew.ExportSpecctraDSN(b, str(dsn)), "DSN export failed"
-        r_ = subprocess.run(["java", "-jar", FR, "-de", str(dsn), "-do", str(ses), "-mp", str(passes)], capture_output=True, text=True, cwd=d)   # its logs/ stay in the temp dir
+        for attempt in range(3):                       # Freerouting 1.9 now and then throws in its batch thread and hangs:
+            try:                                       # give it 10 minutes, then start it again
+                r_ = subprocess.run(["java", "-jar", FR, "-de", str(dsn), "-do", str(ses), "-mp", str(passes)],
+                                    capture_output=True, text=True, cwd=d, timeout=600)   # its logs/ stay in the temp dir
+                if ses.exists():
+                    break
+            except subprocess.TimeoutExpired:
+                print(f"Freerouting hung (attempt {attempt + 1}); restarting it")
+                r_ = subprocess.CompletedProcess([], 1, "", "timeout")
         if not ses.exists():
             sys.exit("Freerouting gave no session file:\n" + r_.stdout[-2000:] + r_.stderr[-2000:])
         assert pcbnew.ImportSpecctraSES(b, str(ses)), "SES import failed"

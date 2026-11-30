@@ -93,7 +93,7 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     # FM (linear, AC): panel pot wiper -> C1 + R16 -> RC
     add("RV6", "POT", 100e3, ("FMIN", "0", "WFM"), NEW if e else ORIGINAL,
         "panel FM depth")
-    add("C1", "C", 15e-6, ("WFM", "N16"), note="polarised, + to R16")
+    add("C1", "C", 15e-6, ("N16", "WFM"), note="polarised, + to R16 (about +5 V DC; the FM side sits at 0 V)")   # node 1 = + = pin 1
     add("R16", "R", 33e3, ("N16", "RC"))
 
     # ---------------- triangle core ----------------

@@ -1,5 +1,5 @@
 ref,value,part,package,tag,pins,note
-C101,15u,"15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)",D5,1973,1=O1_WFM 2=O1_N16,"polarised, + to R16"
+C101,15u,"15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)",D5,1973,1=O1_N16 2=O1_WFM,"polarised, + to R16 (about +5 V DC; the FM side sits at 0 V)"
 C102,50n,,0805,1973,1=O1_VP_L 2=O1_M,
 C103,4.7n,C0G 1% 50V,1206,1973,1=O1_T0 2=AGND,timing; poly-carb -> C0G
 C104,220p,C0G,0805,1973,1=O1_OUT5 2=O1_SN5,
@@ -13,7 +13,7 @@ C111,1n,C0G,0805,new,1=O1_B1 2=AGND,"expo stability (MEMS: 1nF at R18 wiper, add
 C112,1n,C0G,0805,new,1=O1_VP_L 2=O1_RC,expo stability: across R21 (MEMS)
 C115,1u,X7R,0805,new,1=O1_REFP 2=AGND,
 C116,1u,X7R,0805,new,1=AGND 2=O1_REFN,
-C201,15u,"15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)",D5,1973,1=O2_WFM 2=O2_N16,"polarised, + to R16"
+C201,15u,"15uF 25V bipolar electrolytic (value TBD, SPEC 7.2)",D5,1973,1=O2_N16 2=O2_WFM,"polarised, + to R16 (about +5 V DC; the FM side sits at 0 V)"
 C202,50n,,0805,1973,1=O2_VP_L 2=O2_M,
 C203,4.7n,C0G 1% 50V,1206,1973,1=O2_T0 2=AGND,timing; poly-carb -> C0G
 C204,220p,C0G,0805,1973,1=O2_OUT5 2=O2_SN5,
@@ -163,7 +163,7 @@ R169,97k6,,0805,new,1=O1_VOCT 2=O1_N69,"1 V/oct input, 0.1% 25 ppm"
 R170,20k,,Bourns 3224W,new,1=O1_N69 2=O1_SNG 3=O1_SNG,"trim, 1 V/oct scale"
 R171,2k2,,0805,new,1=O1_S10 2=O1_JC3,* SQUARE value of R58
 R174,270R,,0805,new,1=+12V_F 2=O1_REFP,load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference
-R175,4k7,,0805,new,1=O1_REFN 2=-12V_F,"light load (FINE, offset)"
+R175,2k2,,0805,new,1=O1_REFN 2=-12V_F,"load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"
 R201,180k,,0805,1973,1=O2_CV1 2=O2_W1,"panel, CV1 input"
 R202,180k,,0805,1973,1=O2_CV2 2=O2_W2,"panel, CV2 input"
 R203,86k6,,0805,new,1=O2_WF 2=O2_SNG,1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)
@@ -230,7 +230,7 @@ R269,97k6,,0805,new,1=O2_VOCT 2=O2_N69,"1 V/oct input, 0.1% 25 ppm"
 R270,20k,,Bourns 3224W,new,1=O2_N69 2=O2_SNG 3=O2_SNG,"trim, 1 V/oct scale"
 R271,2k2,,0805,new,1=O2_S10 2=O2_JC3,* SQUARE value of R58
 R274,270R,,0805,new,1=+12V_F 2=O2_REFP,load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference
-R275,4k7,,0805,new,1=O2_REFN 2=-12V_F,"light load (FINE, offset)"
+R275,2k2,,0805,new,1=O2_REFN 2=-12V_F,"load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"
 R301,10R,,1206,new,1=+12V_D 2=+12V_F,
 R302,10R,,1206,new,1=-12V_D 2=-12V_F,
 R305,10k,,0805,new,1=+12V_F 2=N_LED,

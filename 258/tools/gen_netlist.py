@@ -211,7 +211,8 @@ def rows_for_cell(n):
         (ref("C15"), "1u", "X7R", "0805", NEW, {"1": N("REFP"), "2": "AGND"}, ""),
         (ref("U2"), "LM4040AIM3-10.0", "shunt reference -10.000 V, 0.1%", "SOT-23", NEW,
          {"1": "AGND", "2": N("REFN"), "3": N("REFN")}, "pin 1 cathode, 2 anode (verify)"),
-        (ref("R75"), "4k7", "", "0805", NEW, {"1": N("REFN"), "2": "-12V_F"}, "light load (FINE, offset)"),
+        (ref("R75"), "2k2", "", "0805", NEW, {"1": N("REFN"), "2": "-12V_F"},
+         "load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"),
         (ref("C16"), "1u", "X7R", "0805", NEW, {"1": "AGND", "2": N("REFN")}, ""),
     ]
 
