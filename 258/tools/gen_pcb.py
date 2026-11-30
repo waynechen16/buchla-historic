@@ -199,7 +199,7 @@ else:
     put("expo", "R118", 42.0, 25.0); put("expo", "C111", 44.2, 25.0)
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 43.6, "C103 Q105 Q102 Q103")
-    put("expo", "C101", 48.8, 16.65, "B", 0)           # FM coupling: 4.7 uF film, 9 x 9.8 mm, between the HF and SHAPE 0 trimmers
+    put("expo", "C101", 48.8, 16.30, "B", 0)           # FM coupling: WIMA MKS2 4.7 uF film, 7.2 x 11 mm, between the HF and SHAPE 0 trimmers
     lay("expo", R[1], 43.6, "R121 C112 R116 R120B R120", "F")
     lay("expo", R[2], 43.6, "R125 R128 R126 C102 R168", "F")
     lay("expo", R[3], 43.6, "R123 R124 R129 R130", "F")
@@ -572,6 +572,27 @@ def dangling():
     print("dangling track ends removed:", n_)
 
 
+def stitch(step=4.0):
+    """AGND stitching vias where both pours are filled and nothing else is near: joins front / back pour patches"""
+    zf = [z for z in b.Zones() if z.GetNetname() == "AGND" and not z.GetIsRuleArea()]
+    other = [(t.GetPosition() if t.Type() == pcbnew.PCB_VIA_T else None, t) for t in b.GetTracks()]
+    pads = [q for f_ in b.GetFootprints() for q in f_.Pads()]
+    n_ = 0
+    y = Y0 + 1.5
+    while y < Y1 - 1.5:
+        x = X0 + 1.5
+        while x < X1 - 1.5:
+            p_ = V(x, y)
+            if all(any(z.HitTestFilledArea(l, p_, mm(.45)) for z in zf) for l in CU) and \
+               not any(t.HitTest(p_, mm(.65)) for _, t in other) and \
+               not any(q.HitTest(p_, mm(.65)) or (q.GetPosition() - p_).EuclideanNorm() < mm(1.6) for q in pads):
+                v = pcbnew.PCB_VIA(b); v.SetPosition(p_); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets["AGND"]); b.Add(v)
+                other.append((p_, v)); n_ += 1
+            x += step
+        y += step
+    print("AGND stitching vias:", n_)
+
+
 def open_nets():
     """nets DRC still reports unconnected (the board is saved first)"""
     save()
@@ -639,7 +660,7 @@ def route_all(first, tag):
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())   # third try on, rip a small open net up first
         left = open_nets()
         print(f"{tag}: open nets after pass {k + 1}: {left or 'none'}")
-        if not left:
+        if not left or left == ["AGND"]:               # AGND alone: the ground pours added next join it (check_pcb verifies)
             return
         if UPDATE and k == 1:                          # --update: the kept copper may be pushed aside after all
             for t in b.GetTracks():
@@ -647,14 +668,14 @@ def route_all(first, tag):
             print(f"{tag}: kept copper unlocked so Freerouting may move it for {left}")
         if UPDATE and k >= 2:                          # --update, still open: rip up the copper in a corridor between
             ripped = set()                             # the open pads (4 mm each side), route those nets again
-            for n_ in left:
+            for n_ in [x for x in left if x != "AGND"]:   # AGND reaches everywhere: never rip a corridor for it
                 pp = NETPADS.get(n_, [])
                 if len(pp) < 2:
                     continue
                 w = mm(4 + 2 * (k - 2))
                 x0_, x1_ = min(p_.x for p_ in pp) - w, max(p_.x for p_ in pp) + w
                 y0_, y1_ = min(p_.y for p_ in pp) - w, max(p_.y for p_ in pp) + w
-                for t in list(b.GetTracks()):
+                for t in [t for t in b.Tracks()]:
                     bb = t.GetBoundingBox()
                     if bb.GetRight() > x0_ and bb.GetLeft() < x1_ and bb.GetBottom() > y0_ and bb.GetTop() < y1_:
                         ripped.add(t.GetNetname()); b.Remove(t)
@@ -744,6 +765,10 @@ pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 dangling()
 b.BuildConnectivity()
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+if open_nets() == ["AGND"]:                            # pour patches that do not meet: stitch them
+    stitch()
+    b.BuildConnectivity()
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 save()
 thermals()
 print("saved", PCB.name)
