@@ -64,7 +64,7 @@ ok(all(len(v) == 1 for v in b.values()), f"no kicad net merges csv nets: {[(n, v
 wrong = [(n, next(iter(g))) for n, g in f.items() if netname(str(next(iter(g)))) != n]
 ok(not wrong, f"all {len(f)} nets named as in the csv {wrong[:8]}")
 vb = [(k, r["value"], comps[k].findtext("value")) for k, r in rows.items()
-      if k in comps and k != "J301" and r["value"] != comps[k].findtext("value")]
+      if k in comps and not r["package"].startswith("2x5") and r["value"] != comps[k].findtext("value")]
 ok(not vb, f"values match {vb}")
 fb = []
 for k, c in comps.items():
@@ -84,8 +84,9 @@ sb = [k for k, r in rows.items() if k in comps and (fld(comps[k], "Part"), fld(c
       != (r["part"], r["tag"], r["package"])]
 ok(not sb, f"Part, Origin and Package fields match {sb}")
 pk = {"0805": "0805", "1206": "1206", "0603": "0603", "SOT-23": "SOT-23", "SOIC-8": "SOIC-8", "SOIC-14": "SOIC-14",
-      "SOD-123": "SOD-123", "SOD-323": "SOD-323", "D5": "CP_Elec_5x5", "Bourns 3296W": "3296W",
-      "Alpha 9mm vertical": "RD901F", "Thonkiconn": "PJ398SM", "2.54 mm header": "1x03", "2x5 2.54 mm shrouded": "2x05"}
+      "SOD-123": "SOD-123", "SOD-323": "SOD-323", "D5": "CP_Elec_5x5", "Bourns 3224W": "3224W",
+      "Alpha 9mm vertical": "RD901F", "Thonkiconn": "PJ398SM", "2.54 mm header": "1x03", "2x5 2.54 mm shrouded": "2x05",
+      "2x6 2.54 mm socket": "PinSocket_2x06", "2x6 2.54 mm header": "PinHeader_2x06"}
 mb = [k for k, r in rows.items() if k in comps and pk[r["package"]] not in (comps[k].findtext("footprint") or "")]
 ok(not mb, f"footprint matches the netlist package {mb}")
 print("\nRESULT:", "ALL PASS" if not bad else f"{bad} FAILED")

@@ -4,8 +4,11 @@
 Source of truth for the oscillator circuit is cell258.py (also used by the
 SPICE checks in sim_258.py).  This script turns two cells into the full
 module: designator offsets (cell 1 = 1xx, cell 2 = 2xx), part numbers,
-packages and pin numbers, the saw/square jumpers, the panel jacks, and the
-module-level power and reference parts (3xx).
+packages and pin numbers, the saw/square jumpers, the panel jacks, the
+card's own +-10 V references, and the two 2x6 links between the card and
+the control board.  The two cells are identical:
+they are two copies of one VCO card (SPEC 8).  3xx = power entry, filter
+and LED, once, on the control board.
 
 Run:  python3 -I 258/tools/gen_netlist.py
 """
@@ -20,7 +23,7 @@ from cell258 import cell, NEW, ORIGINAL  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "docs", "netlist.csv")
 
-GLOBAL = {"VP": "+12V", "VN": "-12V", "0": "AGND", "REFP": "+10VREF", "REFN": "-10VREF"}
+GLOBAL = {"VP": "+12V", "VN": "-12V", "0": "AGND"}     # REFP / REFN are per card (O1_REFP ...): each card has its own
 
 # kind -> (part, package, pin names in the order of the cell's node tuple)
 PART = {
@@ -106,12 +109,12 @@ def rows_for_cell(n):
                          {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "VAR":  # trimmer or panel pot wired as rheostat: pin 2 (wiper) tied to pin 3
             panel = r in PANEL
-            pkg = "Alpha 9mm vertical" if panel else "Bourns 3296W"
+            pkg = "Alpha 9mm vertical" if panel else "Bourns 3224W"
             rows.append((ref(r), fmt(val), "", pkg, tag,
                          {"1": net(nodes[0]), "2": net(nodes[1]), "3": net(nodes[1])}, note))
         elif kind == "POT":
             panel = r in PANEL
-            pkg = "Alpha 9mm vertical" if panel else "Bourns 3296W"
+            pkg = "Alpha 9mm vertical" if panel else "Bourns 3224W"
             # pin 3 is the clockwise end.  cell258 lists the ends (x=0 end, x=1 end); for these
             # panel pots that order puts the "off / low" end first, so swap: clockwise = more
             # (FREQ toward 20 kc, FM depth up, WAVE SHAPE toward saw/square, as the panel marks).
@@ -198,29 +201,51 @@ def rows_for_cell(n):
         jack("J7", N("OUT"), "", "OUTPUT 2"),
         jack("J8", N("OUT"), "", "OUTPUT 3"),
     ]
+
+    # every card has its own +-10 V references, fed from the module's filtered +-12 V (control board, right link)
+    rows += [
+        (ref("U1"), "LM4040AIM3-10.0", "shunt reference +10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": N("REFP"), "2": "AGND", "3": "AGND"}, "pin 1 cathode, 2 anode (verify)"),
+        (ref("R74"), "270R", "", "0805", NEW, {"1": "+12V_F", "2": N("REFP")},
+         "load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference"),
+        (ref("C15"), "1u", "X7R", "0805", NEW, {"1": N("REFP"), "2": "AGND"}, ""),
+        (ref("U2"), "LM4040AIM3-10.0", "shunt reference -10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": "AGND", "2": N("REFN"), "3": N("REFN")}, "pin 1 cathode, 2 anode (verify)"),
+        (ref("R75"), "4k7", "", "0805", NEW, {"1": N("REFN"), "2": "-12V_F"}, "light load (FINE, offset)"),
+        (ref("C16"), "1u", "X7R", "0805", NEW, {"1": "AGND", "2": N("REFN")}, ""),
+    ]
+
+    # link between the control board (sockets) and the VCO card (headers): two 2x6 pairs, one at each side edge,
+    # so the card is held at both ends (no standoff). Same pins on socket and header. Left pair J9 = J10: everything
+    # the summing amplifier needs (it sits at the left of the card); right pair J12 = J13: shaper, output, FM and the
+    # filtered +-12 V from the control board.
+    left = {"1": N("VOCT"), "2": "AGND", "3": N("SNG"), "4": N("SNI"), "5": N("WF"), "6": N("NFI"),
+            "7": N("REFP"), "8": N("REFN"), "9": N("CV1"), "10": N("W1"), "11": N("CV2"), "12": N("W2")}
+    right = {"1": N("OUT"), "2": "AGND", "3": N("SHIN"), "4": N("WSK"), "5": N("VP_L"), "6": "AGND",
+             "7": N("WFM"), "8": "AGND", "9": "AGND", "10": "AGND", "11": "+12V_F", "12": "-12V_F"}
+    rows += [
+        (ref("J9"), "2x6", "2.54 mm female socket, 8.5 mm", "2x6 2.54 mm socket", NEW, left,
+         "control board, left"),
+        (ref("J10"), "2x6", "2.54 mm male header", "2x6 2.54 mm header", NEW, dict(left), "VCO card, left"),
+        (ref("J12"), "2x6", "2.54 mm female socket, 8.5 mm", "2x6 2.54 mm socket", NEW, right,
+         "control board, right"),
+        (ref("J13"), "2x6", "2.54 mm male header", "2x6 2.54 mm header", NEW, dict(right), "VCO card, right"),
+    ]
     return rows
 
 
 def module_rows():
+    """control board parts that exist once: power entry, protection, filter, power LED"""
     return [
         ("J301", "2x5", "Eurorack power header, pin 1 = -12V (red stripe)", "2x5 2.54 mm shrouded", NEW,
          {"1": "-12V_IN", "2": "-12V_IN", "3": "AGND", "4": "AGND", "5": "AGND", "6": "AGND",
-          "7": "AGND", "8": "AGND", "9": "+12V_IN", "10": "+12V_IN"}, ""),
+          "7": "AGND", "8": "AGND", "9": "+12V_IN", "10": "+12V_IN"}, "control board, between the two cards"),
         ("D301", "B5819W", "Schottky", "SOD-123", NEW, {"2": "+12V_IN", "1": "+12V_D"}, "reverse protection"),
         ("D302", "B5819W", "Schottky", "SOD-123", NEW, {"2": "-12V_D", "1": "-12V_IN"}, "reverse protection"),
         ("R301", "10R", "", "1206", NEW, {"1": "+12V_D", "2": "+12V_F"}, ""),
         ("R302", "10R", "", "1206", NEW, {"1": "-12V_D", "2": "-12V_F"}, ""),
         ("C301", "10u", "electrolytic 25V", "D5", NEW, {"1": "+12V_F", "2": "AGND"}, ""),
         ("C302", "10u", "electrolytic 25V", "D5", NEW, {"1": "AGND", "2": "-12V_F"}, ""),
-        ("U301", "LM4040AIM3-10.0", "shunt reference +10.000 V, 0.1%", "SOT-23", NEW,
-         {"1": "+10VREF", "2": "AGND", "3": "AGND"}, "pin 1 cathode, 2 anode (verify)"),
-        ("R303", "270R", "", "0805", NEW, {"1": "+12V_F", "2": "+10VREF"},
-         "load 2x1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 0.3 mA for U301"),
-        ("C303", "1u", "X7R", "0805", NEW, {"1": "+10VREF", "2": "AGND"}, ""),
-        ("U302", "LM4040AIM3-10.0", "shunt reference -10.000 V, 0.1%", "SOT-23", NEW,
-         {"1": "AGND", "2": "-10VREF", "3": "-10VREF"}, "pin 1 cathode, 2 anode (verify)"),
-        ("R304", "4k7", "", "0805", NEW, {"1": "-10VREF", "2": "-12V_F"}, "light load (FINE, offset)"),
-        ("C304", "1u", "X7R", "0805", NEW, {"1": "AGND", "2": "-10VREF"}, ""),
         ("D303", "LED", "white 0805 + light pipe (as 206)", "0805", NEW, {"1": "AGND", "2": "N_LED"},
          "pin 1 cathode"),
         ("R305", "10k", "", "0805", NEW, {"1": "+12V_F", "2": "N_LED"}, ""),

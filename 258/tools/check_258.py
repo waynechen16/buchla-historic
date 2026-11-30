@@ -5,6 +5,7 @@ Run:  python3 -I 258/tools/gen_netlist.py && python3 -I 258/tools/check_258.py
       add --fast to skip the slower SPICE tracking/temperature checks.
 """
 import csv
+import re
 import math
 import os
 import shutil
@@ -115,13 +116,31 @@ def netlist_checks():
     # panel pots: pin 3 = clockwise end.  Panel marks: 5cps -> 20kc, FM up, SHAPE toward saw/square,
     # CV attenuverters minus (CCW) -> plus (CW; SNG is the direct, frequency-raising summing node)
     for n in (1, 2):
-        cw = {"RV%d03" % n: "+10VREF", "RV%d06" % n: "O%d_FMIN" % n, "R%d50" % n: "O%d_VP_L" % n,
+        cw = {"RV%d03" % n: "O%d_REFP" % n, "RV%d06" % n: "O%d_FMIN" % n, "R%d50" % n: "O%d_VP_L" % n,
               "RV%d01" % n: "O%d_SNG" % n, "RV%d02" % n: "O%d_SNG" % n}
         bad = [r for r, net in cw.items() if "3=%s" % net not in by[r]["pins"].split()]
         check(not bad, "cell %d: panel pots turn the panel's way (clockwise = pin 3) %s" % (n, bad or ""))
     for ic in ("IC101", "IC104", "IC201", "IC204"):
         p = by[ic]["pins"]
         check("4=O%s_VN_L" % ic[2] in p and "8=O%s_VP_L" % ic[2] in p, "%s supplied from the local cell rails" % ic)
+    # three boards (SPEC 8): one control board (panel parts, LED) and two identical VCO cards. Every net a card shares
+    # with the control board passes through J109/J209 (socket) = J110/J210 (header); the cards are the same netlist.
+    ctrl = {r for r in by if re.fullmatch(r"J[12]0[1-9]|J[12]12|RV\d+|R[12]50|[A-Z]+3\d\d", r)}
+    pins = lambda r: {kv.split("=")[1] for kv in by[r]["pins"].split()}  # noqa: E731
+    for n in (1, 2):
+        check(by["J%d09" % n]["pins"] == by["J%d10" % n]["pins"] and by["J%d12" % n]["pins"] == by["J%d13" % n]["pins"],
+              "card %d: sockets J%d09 / J%d12 and headers J%d10 / J%d13 carry the same pins" % (n, n, n, n, n))
+        card = {r for r in by if r not in ctrl and re.match(r"[A-Z]+%d\d\d" % n, r)}
+        cn = set().union(*(pins(r) for r in ctrl if not r.endswith(("09", "12"))))
+        cross = cn & set().union(*(pins(r) for r in card if not r.endswith(("10", "13"))))
+        via = pins("J%d09" % n) | pins("J%d12" % n)
+        check(cross <= via, "card %d: every net shared with the control board goes through the link%s"
+              % (n, ": missing " + ", ".join(sorted(cross - via)) if cross - via else " (%d nets)" % len(cross)))
+    one = sorted((r["ref"], r["value"], r["package"], r["pins"]) for r in rows if r["ref"] not in ctrl and re.match(r"[A-Z]+1\d\d", r["ref"]))
+    two = sorted((re.sub(r"^([A-Z]+)2", r"\g<1>1", r["ref"]), r["value"], r["package"], r["pins"].replace("O2_", "O1_"))
+                 for r in rows if r["ref"] not in ctrl and re.match(r"[A-Z]+2\d\d", r["ref"]))
+    check(one == two and len(one) > 90, "the two VCO cards are the same netlist (%d parts each)" % len(one))
+    check(not [r for r in by if r not in ctrl and not re.match(r"[A-Z]+[12]\d\d", r)], "every part is on the control board or on a card")
     check(sum(r["tag"] == "1973" for r in rows) > 0 and all(r["tag"] in ("1973", "new") for r in rows),
           "every part tagged 1973 or new")
 

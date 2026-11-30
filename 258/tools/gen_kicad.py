@@ -302,8 +302,7 @@ class Sheet:
                              f'(stroke (width 0) (type default)) (uuid "{uid()}"))')
 
 
-POWER = {"AGND": "power:GNDA", "+12V_F": "power:+12V", "-12V_F": "power:-12V",
-         "+10VREF": "power:+10V", "-10VREF": "power:-10V"}
+POWER = {"AGND": "power:GNDA", "+12V_F": "power:+12V", "-12V_F": "power:-12V"}   # the only nets that cross sheets
 npw = [0]
 
 
@@ -334,10 +333,12 @@ FP = {"0805R": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
       "SOT-23": "Package_TO_SOT_SMD:SOT-23", "SOIC-8": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
       "SOIC-14": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
       "Thonkiconn": "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles",
-      "Bourns 3296W": "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical",
+      "Bourns 3224W": "Potentiometer_SMD:Potentiometer_Bourns_3224W_Vertical",
       "Alpha 9mm vertical": "Potentiometer_THT:Potentiometer_Alpha_RD901F-40-00D_Single_Vertical",
       "2.54 mm header": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
-      "2x5 2.54 mm shrouded": "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical"}
+      "2x5 2.54 mm shrouded": "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
+      "2x6 2.54 mm socket": "Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Vertical",
+      "2x6 2.54 mm header": "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical"}
 
 
 def symbol_for(ref):
@@ -346,7 +347,7 @@ def symbol_for(ref):
     pk, part = r["package"], r["part"]
     if c == "R" and "PTC" in part:
         return "Device:Thermistor_PTC", 90, FP["0603R"]
-    if c == "R" and pk in ("Bourns 3296W",):
+    if c == "R" and pk in ("Bourns 3224W",):
         return "Device:R_Potentiometer_Trim", 0, FP[pk]
     if c in ("R", "RV") and pk == "Alpha 9mm vertical":
         return "Device:R_Potentiometer", 0, FP[pk]
@@ -377,8 +378,10 @@ def symbol_for(ref):
         return "Amplifier_Operational:TL072", 0, FP[pk]
     if c == "U":
         return "258:LM4040_SOT23", 0, FP[pk]
-    if c == "J" and ref == "J301":
+    if c == "J" and pk.startswith("2x5"):
         return "Connector_Generic:Conn_02x05_Odd_Even", 0, FP[pk]
+    if c == "J" and pk.startswith("2x6"):
+        return "Connector_Generic:Conn_02x06_Odd_Even", 0, FP[pk]
     if c == "J":
         return "Connector_Audio:AudioJack2_SwitchT", 0, FP[pk]
     if c == "JP":
@@ -414,12 +417,12 @@ def put(sh, ref, x, y, unit=1, cellno=0):
         if nn.get("1") in POWER and nn.get("2") not in POWER:
             rot = (rot + 180) % 360
     val = r["value"]
-    if re.match(r"J\d", ref) and ref != "J301":
+    if r["package"] == "Thonkiconn":
         kw = dict(rt=(-1.27, -5.08, ""), vt=(-1.27, 5.08, ""))
         sh.text(r["note"].split(" (")[0], x - 6.35, y + 8.89, 1.27)       # panel function
     if "Potentiometer" in lid:
         kw = dict(rt=(-2.54, -1.27, "right"), vt=(-2.54, 1.27, "right"))
-    if ref == "J301":
+    if r["package"].startswith("2x5"):
         val = "Eurorack 2x5"
     P = sh.place(lid, ref, val, x, y, rot, unit, fp, fields, **kw)
     nets = pinnets(ref)
@@ -439,7 +442,7 @@ def put(sh, ref, x, y, unit=1, cellno=0):
 
 SLOT = {"two": (27.94, 10.16), "q": (27.94, 22.86), "that": (35.56, 22.86), "pot": (25.4, 22.86), "op": (33.02, 22.86),
         "opp": (20.32, 22.86), "jack": (25.4, 20.32), "jp": (27.94, 17.78), "sub": (25.4, 12.7),
-        "j301": (35.56, 22.86), "ref": (35.56, 15.24)}
+        "j301": (35.56, 22.86), "ref": (35.56, 15.24), "b2b": (40.64, 25.4)}
 
 
 def kind(ref, unit):
@@ -456,6 +459,8 @@ def kind(ref, unit):
         return "jack"
     if "Jumper" in lid:
         return "jp"
+    if lid.startswith("Connector_Generic:Conn_02x06"):
+        return "b2b"
     if lid.startswith("Connector_Generic"):
         return "j301"
     if "LM4040" in lid:
@@ -537,6 +542,10 @@ def draw_cell(n):
                  "R58", "R71", "R53", "R65"), n)
     yI = block(sh, "LOCAL SUPPLY (B2580C R66 / R67 / C5) AND DECOUPLING", X[1], yF + 5.08, W,
                c("IC1:3", "IC4:3", "|", "R66", "R67", "C5", "C6", "C7", "C8", "C9", "C10"), n)
+    yJ = block(sh, "LINK: control board sockets J9 / J12 = VCO card headers J10 / J13", X[2], yH + 5.08, W + 2.54,
+               c("J9", "J10", "J12", "J13"), n, wide=.72)
+    yL = block(sh, "+-10 V REFERENCES (FREQ, FINE, offset)", X[0], yC + 5.08, W,
+               c("U1", "U2", "|", "R74", "R75", "C15", "C16"), n, wide=1.3)
     # PWR_FLAGs: the local rails are fed through R66/R67 (passive); drawn beside the op-amp supply units
     yf = yF + 5.08 + 10.16
     for i, net in enumerate(("VP_L", "VN_L")):
@@ -551,22 +560,20 @@ def draw_cell(n):
              "Starred parts (B2580C table), all fitted, JP1-JP3 select:",
              "  SAW = R34, R44, R58     SQUARE = R40, R43, R71 (square value of R58)",
              "Keep the PTC R18 in thermal contact with the THAT340 (IC3). C3: C0G 1 %."]
-    y = yC + 6.35
+    y = yL + 6.35
     for i, t in enumerate(notes):
         sh.text(t, X[0], y + 4.45 * i, 1.4)
-    return sh, max(yC, yH, yI, y + 18)
+    return sh, max(yJ, yI, y + 18)
 
 
 def draw_root():
     sh = Sheet(0)
-    yJ = block(sh, "EURORACK POWER (pin 1 = -12 V, red stripe)", 12.7, 20.32, 132.08,
+    yJ = block(sh, "EURORACK POWER (control board; pin 1 = -12 V, red stripe)", 12.7, 20.32, 132.08,
                ["J301", "|", "D301", "D302", "R301", "R302", "C301", "C302"], wide=1.45)
-    yR = block(sh, "+-10 V REFERENCES (FREQ, FINE, offset)", 12.7, yJ + 5.08, 132.08,
-               ["U301", "U302", "|", "R303", "R304", "C303", "C304"], wide=1.45)
-    yL = block(sh, "POWER LED", 12.7, yR + 5.08, 132.08, ["R305", "D303"], wide=1.45)
+    yL = block(sh, "POWER LED (control board)", 12.7, yJ + 5.08, 132.08, ["R305", "D303"], wide=1.45)
     y = yL + 7.62
     sh.text("Power flags", 12.7, y, 1.27)
-    for i, net in enumerate(("AGND", "+12V_F", "-12V_F", "+10VREF", "-10VREF")):
+    for i, net in enumerate(("AGND", "+12V_F", "-12V_F")):
         x = 15.24 + 20.32 * i
         sh.wire((x, y + 7.62), (x + 5.08, y + 7.62))
         power(sh, None, x, y + 7.62, (0, -1), flag=True)
@@ -581,8 +588,9 @@ def draw_root():
             f'\t\t(instances (project "258" (path "/{ROOTID}" (page "{n + 1}"))))\n\t)')
         sh.text(f"Oscillator {n}: {'upper card, SAW (top row of the panel)' if n == 1 else 'lower card, SQUARE'}",
                 x + 2.54, yy + 8.89, 1.5)
-        sh.text("Connects through AGND, +12V_F, -12V_F, +10VREF, -10VREF", x + 2.54, yy + 15.24, 1.27)
+        sh.text("One VCO card and its half of the control board. Shares only AGND and the filtered +-12 V.", x + 2.54, yy + 15.24, 1.27)
     for i, t in enumerate(["258 Dual Oscillator, Eurorack 3U 16 HP. After Buchla B2580C (1973-09-03).",
+                           "Three boards: one control board (jacks, pots, LED) and two identical VCO cards (SPEC 8).",
                            "Every part carries an Origin field: 1973 (on B2580C) or new (this rebuild). See docs/SPEC.md.",
                            "AGND is the only ground; the header ground pins go straight to it.",
                            "Schematic generated by tools/gen_kicad.py from docs/netlist.csv; checked by tools/check_kicad.py."]):
@@ -593,7 +601,7 @@ def draw_root():
 def write_sheet(sh, path, title, comment, page_uuid):
     sh.junctions()
     out = (f'(kicad_sch\n\t(version 20250114)\n\t(generator "gen_kicad")\n\t(generator_version "1.0")\n'
-           f'\t(uuid "{page_uuid}")\n\t(paper "A3")\n'
+           f'\t(uuid "{page_uuid}")\n\t(paper "A2")\n'
            f'\t(title_block (title {q(title)}) (date "2026-11-29") (rev "0.1") '
            f'(company "Buchla Historic (Eurorack 3U)") (comment 1 {q(comment)}))\n\t(lib_symbols\n')
     out += "\n".join("\t\t" + dump(USED[k], 2) for k in sorted(USED)) + "\n\t)\n" + "\n".join(sh.body)
