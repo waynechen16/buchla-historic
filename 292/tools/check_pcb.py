@@ -1,0 +1,62 @@
+"""Check kicad/292.kicad_pcb: DRC and schematic parity, panel positions against gen_panel.py, pin directions,
+front bodies (vactrols clear of the panel parts), back parts clear of through-hole pads, grounds.
+Run with KiCad's python3."""
+import json, math, pathlib, re, subprocess, sys, tempfile
+import pcbnew
+ROOT=pathlib.Path(__file__).resolve().parents[1]; CLI="/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+PCB=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/"kicad/292.kicad_pcb"; OFF=(50.0,30.0); bad=0
+def ok(c,m):
+    global bad; bad+=not c; print("PASS" if c else "FAIL",m)
+g={}
+for l in (ROOT/"tools/gen_panel.py").read_text().splitlines():
+    if re.match(r"(COL=|X_CV=|Y_OU|OUT_DX=|Y_MODE|Y_CV=|Y_KNOB=|LED_DX|BOARD=)",l): exec(l,g)
+COL,XCV,YOU,YOL,ODX,YM,YI,YCV,YK,LDX,LDY=(g[k] for k in("COL","X_CV","Y_OU","Y_OL","OUT_DX","Y_MODE","Y_IN","Y_CV","Y_KNOB","LED_DX","LED_DY"))
+with tempfile.TemporaryDirectory() as d:
+    j=pathlib.Path(d)/"d.json"; subprocess.run([CLI,"pcb","drc","--schematic-parity","--severity-all","--format","json","-o",str(j),str(PCB)],check=True,capture_output=True); D=json.loads(j.read_text())
+ok(not D["unconnected_items"],f"unconnected {len(D['unconnected_items'])}"); ok(not D["schematic_parity"],f"schematic parity issues {len(D['schematic_parity'])}")
+from collections import Counter
+vt=Counter(v["type"] for v in D["violations"]); print("  DRC findings by type:",dict(vt))
+b=pcbnew.LoadBoard(str(PCB)); F={f.GetReference():f for f in b.GetFootprints()}
+xy=lambda q:(pcbnew.ToMM(q.x)-OFF[0],pcbnew.ToMM(q.y)-OFF[1])
+pad=lambda r,n:xy(F[r].FindPadByNumber(n).GetPosition())
+NET={r["ref"]:r for r in __import__("csv").DictReader((ROOT/"docs/netlist.csv").open())}
+led=lambda net:[r for r in NET if NET[r]["value"]=="LED" and net in NET[r]["pins"]][0]
+e=[]
+def at(r,p,x,y):
+    if math.dist(p,(x,y))>.02: e.append((r,[round(v,2) for v in p],(x,y)))
+jk=lambda r:(pad(r,"S")[0],pad(r,"S")[1]-6.48)
+for k,(c,x) in enumerate(zip("ABCD",COL)):
+    at(f"J{3*k+1}",jk(f"J{3*k+1}"),x,YI); at(f"J{3*k+2}",jk(f"J{3*k+2}"),XCV,YCV[k]); at(f"J{3*k+3}",jk(f"J{3*k+3}"),x-ODX,YOU); at(f"J{15+k}",jk(f"J{15+k}"),x+ODX,YOL)
+    a=pad(f"RV{1+30*k}","2"); at(f"RV{1+30*k}",(a[0]+7.5,a[1]),x,YK[k]); at(f"SW{k+1}",pad(f"SW{k+1}","2"),x,YM)
+    for net,y in((f"LPL_{c}",YM-LDY),(f"GATEL_{c}",YM+LDY)):
+        r=led(net); p1,p2=pad(r,"1"),pad(r,"2"); at(r,((p1[0]+p2[0])/2,p1[1]),x+LDX,y)
+at("J13",jk("J13"),XCV,YOL)
+ok(not e,f"panel parts at gen_panel.py positions; wrong {e[:4]}")
+w=[f"SW{k+1}" for k in range(4) if not pad(f"SW{k+1}","1")[1]>pad(f"SW{k+1}","3")[1]]
+w+= [r for r in F if r.startswith("J") and r!="J14" and not pad(r,"S")[1]>pad(r,"T")[1]]
+w+= [r for r in F if NET.get(r,{}).get("value")=="LED" and not pad(r,"1")[0]<pad(r,"2")[0]]
+ok(not w,f"toggle pin 1 (LOPASS) down = lever up for LOPASS, jack S down, LED cathode left; wrong {w}")
+side=lambda r:"B" if F[r].IsFlipped() else "F"
+front=[r for r in F if side(r)=="F"]; panel={r for r in front if not r.startswith("VC")}
+ok(all(side(f"VC{k+1}")=="F" for k in range(4)) and all(side(r)=="B" for r in F if r not in front),"vactrols and panel parts on the front, everything else on the back")
+cy=lambda r,L:F[r].GetCourtyard(L).BBox()
+def box(bb): return [pcbnew.ToMM(bb.GetLeft())-OFF[0],pcbnew.ToMM(bb.GetTop())-OFF[1],pcbnew.ToMM(bb.GetRight())-OFF[0],pcbnew.ToMM(bb.GetBottom())-OFF[1]]
+hit=lambda a,c:a[0]<c[2]-1e-6 and c[0]<a[2]-1e-6 and a[1]<c[3]-1e-6 and c[1]<a[3]-1e-6
+vb=[(f"VC{k+1}",r) for k in range(4) for r in panel if hit(box(cy(f"VC{k+1}",pcbnew.F_CrtYd)),box(cy(r,pcbnew.F_CrtYd)))]
+ok(not vb,f"vactrol bodies clear of the panel parts' courtyards {vb}")
+thp=[(r,box(q.GetBoundingBox())) for r in F for q in F[r].Pads() if q.GetAttribute()==pcbnew.PAD_ATTRIB_PTH]
+sb=[]
+for r in F:
+    if side(r)!="B": continue
+    for q in F[r].Pads():
+        if q.GetAttribute()==pcbnew.PAD_ATTRIB_PTH: continue
+        a=box(q.GetBoundingBox()); m=.5
+        for r2,t in thp:
+            if r2!=r and hit([a[0]-m,a[1]-m,a[2]+m,a[3]+m],t): sb.append((r,q.GetNumber(),r2)); break
+ok(not sb,f"back SMD pads >= 0.5 mm from through-hole pads {sb[:6]}")
+gz=[z.GetNetname() for z in b.Zones() if not z.GetIsRuleArea()]
+ok(set(gz)=={"AGND","PGND"},f"pours: AGND (whole board, both sides) and PGND (power entry) only {sorted(set(gz))}")
+ties=[r for r in NET if NET[r]["value"]=="0R"]
+nets=lambda r:{q.GetNetname() for q in F[r].Pads()}
+ok(sorted(tuple(sorted(nets(r))) for r in ties)==[("AGND","PGND"),("LGND","PGND")],"AGND and LGND meet PGND only through the two 0R ties")
+print("\nRESULT:","ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

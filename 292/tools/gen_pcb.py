@@ -1,0 +1,482 @@
+"""Build kicad/292.kicad_pcb from the schematic netlist (placement stage; routing comes later, as 206).
+Run with KiCad's own python3. Coordinates are panel mm (origin panel top-left, seen from the FRONT), so they match gen_panel.py;
+KiCad = panel + OFF. Panel parts and the four vactrols are on F.Cu (the vactrols sit between board and panel, where there is room);
+everything else is on B.Cu. Back parts get a target point per role; a legaliser moves each to the nearest spot where its courtyard
+is clear of the other back parts, the THT pads and the board edge. Refuses to overwrite a board edited by hand (--force)."""
+import csv, hashlib, math, pathlib, re, subprocess, sys, tempfile
+import xml.etree.ElementTree as ET
+import pcbnew
+ROOT=pathlib.Path(__file__).resolve().parents[1]; CLI="/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+ARG=dict(a.split("=",1) for a in sys.argv[1:] if "=" in a)                  # steps=, seed=, gap=, out= (a trial board elsewhere)
+PCB=pathlib.Path(ARG["out"]) if "out" in ARG else ROOT/"kicad/292.kicad_pcb"; STAMP=PCB.parent/f".{PCB.stem}_pcb.sha256"; FPL="/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
+if PCB.exists() and "--force" not in sys.argv and (not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest()):
+    sys.exit("292.kicad_pcb was edited after generation; not overwriting (--force to override)")
+OFF=(50.0,30.0); mm=pcbnew.FromMM
+def V(x,y): return pcbnew.VECTOR2I(mm(x+OFF[0]),mm(y+OFF[1]))
+g={}
+for line in (ROOT/"tools/gen_panel.py").read_text().splitlines():
+    if re.match(r"(W,H=|COL=|X_CV=|Y_OU|OUT_DX=|Y_MODE|Y_CV=|Y_KNOB=|LED_DX|BOARD=)",line): exec(line,g)
+W,COL,XCV,YOU,YOL,ODX,YM,YI,YCV,YK,LDX,LDY=(g[k] for k in("W","COL","X_CV","Y_OU","Y_OL","OUT_DX","Y_MODE","Y_IN","Y_CV","Y_KNOB","LED_DX","LED_DY"))
+X0,X1,Y0,Y1=0.45,80.45,*g["BOARD"]; CH="ABCD"
+NET={r["ref"]:r for r in csv.DictReader((ROOT/"docs/netlist.csv").open())}
+pins=lambda r:dict(p.split("=") for p in NET[r]["pins"].split(";"))
+def find(val,*nets):
+    """the one part of this value whose pins carry exactly these nets"""
+    m=[r for r in NET if NET[r]["value"].split(" (")[0]==val and set(pins(r).values())==set(nets)]
+    assert len(m)==1,(val,nets,m); return m[0]
+dec=[r for r in NET if NET[r]["value"]=="100n"]            # U1..U8 in order: (V+,AGND), (AGND,V-)
+# ---------------- placement ----------------
+# panel parts: (x, y) of the panel hole; anchor = footprint point that sits on it, angle
+P={}; FRONT=set()
+ANCH={"J":(0,6.48,180),"RV":(7.5,2.5,0),"SW":(0,0,180),"D":(1.27,0,0)}   # jack barrel above S; pot shaft; toggle pin 2 (pin 1 = LP down); LED centre, cathode left
+for k,(c,x) in enumerate(zip(CH,COL)):
+    o=30*k
+    P[f"J{3*k+1}"]=(x,YI); P[f"J{3*k+2}"]=(XCV,YCV[k]); P[f"J{3*k+3}"]=(x-ODX,YOU); P[f"J{15+k}"]=(x+ODX,YOL)
+    P[f"RV{1+o}"]=(x,YK[k]); P[f"SW{k+1}"]=(x,YM)
+    P[find("LED",f"LPL_{c}","LGND")]=(x+LDX,YM-LDY); P[find("LED",f"GATEL_{c}","LGND")]=(x+LDX,YM+LDY)
+P["J13"]=(XCV,YOL)
+PANEL=set(P)
+# vactrols on the front: footprint origin = LED pin 1 (the LDR pins are 15 mm to the right)
+VC={"A":(20.0,58.0),"B":(37.0,72.0),"C":(45.0,44.0),"D":(68.0,62.0)}                 # target centres; the nearest free front spot is used
+for k,c in enumerate(CH): FRONT.add(f"VC{k+1}")
+# back parts: target centre (x, y, angle). Per channel a core around its TL074 (U) and DG412, placed in the free area of that channel
+CORE={"A":(20.0,62.0),"B":(37.5,74.0),"C":(52.0,44.0),"D":(70.0,45.0)}
+T={}
+def core(c,k):
+    o=30*k; R=lambda n:f"R{n+o}"; C=lambda n:f"C{n+o}"; ux,uy=CORE[c]
+    t=lambda dx,dy,a=0:(ux+dx,uy+dy,a)
+    m={f"U{k+1}":t(0,0,0),f"U{5+k}":t(0,13.5,0),
+       # control (IC9) on the left of the TL074
+       R(11):t(-6,-4.5,90),find("100p",f"SUM_{c}",f"DRV_{c}"):t(-6,-2,0),find("1N4148W",f"DRV_{c}",f"SUM_{c}"):t(-6,0),R(2):t(-6,2),R(4):t(-6,4),C(1):t(-6,6),R(3):t(-6,8),
+       R(9):t(-9,-2,90),R(7):t(-9,2,90),
+       # LED node X: zener, 4k7, trimmer, test point
+       f"RV{8+o}":t(-4,-10),R(10):t(-9,-7,90),f"D{1+o}":t(-1,-8,90),
+       # audio: IC7 feedback, input coupling, LDR nodes, IC8 feedback
+       R(14):t(5,6,0),find("100p",f"BUF_{c}",f"FB7_{c}"):t(5,8),R(15):t(-5,10),C(3):t(-8,16,90),R(12):t(-5,12),
+       C(6):t(5.5,-4),C(4):t(5.5,-6),R(16):t(5.5,-2),C(5):t(9,-4,90),R(26):t(9,0,90),
+       R(25):t(5.5,2),find("22p",f"OUT_{c}",f"FB8_{c}"):t(5.5,4),
+       dec[2*k]:t(-3,-5.6,0),dec[2*k+1]:t(3,-5.6,0),dec[8+2*k]:t(5.5,10,0),dec[8+2*k+1]:t(-5,14,0)}
+    m[find("1k",f"INC_{c}",f"INB_{c}")]=t(-8,12,90); m[find("4M7",f"SC_{c}","AGND")]=t(5.5,-8,0); m[dec[16+k]]=t(3,20,0)   # review 2026-11-30
+    tp=[r for r in NET if r.startswith("TP") and NET[r]["value"]==f"X_{c}"][0]; m[tp]=t(-9,-11)
+    return m
+for k,c in enumerate(CH):
+    o=30*k; x=COL[k]; T.update(core(c,k))
+    T[f"R{27+o}"]=(x-ODX,YOU+9.2,90); T[f"R{28+o}"]=(x+ODX,YOL-7.8,90)          # 1k output resistors between the two jack rows
+    T[f"R{13+o}"]=(x-4.6,YI-3.0,90)                                                # IN jack load
+    T[find("10k",f"LP_{c}","LGND")]=(x-4.3,YM-3.0,90); T[find("10k",f"GATE_{c}","LGND")]=(x-4.3,YM+3.0,90)
+    T[find("1k5",f"LP_{c}",f"LPL_{c}")]=(x+3.2,YM-3.0,90); T[find("1k5",f"GATE_{c}",f"GATEL_{c}")]=(x+3.2,YM+3.0,90)
+    T[f"R{29+o}"]=(62.0+4.5*k,74.0,90)                                             # into the ALL sum at U4 D
+T.update({"R124":(76.5,62.0,90),"R128":(76.5,57.0,90),"R126":(XCV+4.8,YOL+3.0,90),
+   "U9":(20.0,95.0,0),find("1u","V+","LGND"):(18.5,91.0,0),find("1u","VL","LGND"):(22.0,91.0,0),find("B5819W","VL","V+"):(25.5,93.0,90)})
+# power entry, bottom left (fixed, not annealed): header, reverse diodes, 10R, 10u, the two 0R ground ties. PZ = PGND pour.
+PWR={"J14":(12.0,113.4,90),find("B5819W","+12V","P12F"):(3.6,99.0,0),find("2R2","P12F","V+"):(8.4,99.0,0),
+   find("B5819W","N12F","-12V"):(3.6,102.1,0),find("2R2","N12F","V-"):(8.4,102.1,0),
+   find("22u","V+","PGND"):(13.6,104.3,90),find("22u","PGND","V-"):(19.65,104.3,90),find("0R","AGND","PGND"):(3.6,105.2,0),find("0R","LGND","PGND"):(8.4,105.2,0)}
+tps=sorted((r for r in NET if r.startswith("TP") and not NET[r]["value"].startswith("X_")),key=lambda r:int(r[2:]))
+for r in tps: PWR[r]=(21.0,98.6,0) if NET[r]["value"]=="PGND" else (2.4,40.0+4.0*tps.index(r),0)
+T.update(PWR); PZ=(0.9,97.5,22.9,118.4)
+missing=set(NET)-set(P)-set(T)-FRONT; assert not missing,missing
+# ---------------- netlist from the schematic ----------------
+with tempfile.TemporaryDirectory() as d:
+    f=pathlib.Path(d)/"n.xml"; subprocess.run([CLI,"sch","export","netlist","--format","kicadxml",str(ROOT/"kicad/292.kicad_sch"),"-o",str(f)],check=True,capture_output=True)
+    X=ET.parse(f)
+b=pcbnew.CreateEmptyBoard(); ds=b.GetDesignSettings(); ds.SetCopperLayerCount(2); ds.SetBoardThickness(mm(1.6))
+nets={}; pin={}
+for n in X.iter("net"):
+    ni=pcbnew.NETINFO_ITEM(b,n.get("name")); b.Add(ni); nets[n.get("name")]=ni
+    for k in n.iter("node"): pin[(k.get("ref"),k.get("pin"))]=ni
+def load(lib,name):
+    p=str(ROOT/f"kicad/{lib}.pretty") if lib=="292" else f"{FPL}/{lib}.pretty"; fp=pcbnew.FootprintLoad(p,name); fp.SetFPID(pcbnew.LIB_ID(lib,name)); return fp
+FP={}
+for c in X.iter("comp"):
+    ref=c.get("ref"); fp=load(*c.find("footprint").text.split(":")); fp.SetReference(ref); fp.SetValue(c.find("value").text)
+    for q in c.iter("field"):
+        if q.get("name") not in("Footprint","Datasheet","Description","Reference","Value"): fp.SetField(q.get("name"),q.text or ""); fp.GetField(q.get("name")).SetVisible(False)
+    for k in("Datasheet","Description"):
+        e=c.find(k.lower()); fp.SetField(k,(e.text or "") if e is not None else ""); fp.GetField(k).SetVisible(False)
+    sp=c.find("sheetpath").get("tstamps"); fp.SetPath(pcbnew.KIID_PATH(sp+c.find("tstamps").text))
+    b.Add(fp); FP[ref]=fp
+    for p in fp.Pads():
+        ni=pin.get((ref,p.GetNumber()))
+        if ni: p.SetNet(ni)
+mmv=lambda v:pcbnew.ToMM(v)
+def bbox(fp,back):
+    bb=fp.GetCourtyard(pcbnew.B_CrtYd if back else pcbnew.F_CrtYd).BBox()
+    return [mmv(bb.GetLeft())-OFF[0],mmv(bb.GetTop())-OFF[1],mmv(bb.GetRight())-OFF[0],mmv(bb.GetBottom())-OFF[1]]
+def padbox(p,m=0):
+    bb=p.GetBoundingBox(); return [mmv(bb.GetLeft())-OFF[0]-m,mmv(bb.GetTop())-OFF[1]-m,mmv(bb.GetRight())-OFF[0]+m,mmv(bb.GetBottom())-OFF[1]+m]
+hit=lambda a,c:a[0]<c[2]-1e-6 and c[0]<a[2]-1e-6 and a[1]<c[3]-1e-6 and c[1]<a[3]-1e-6
+# fixed parts
+for ref,(x,y) in P.items():
+    fp=FP[ref]; fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(0)
+    if ref in PANEL:
+        ax,ay,r=ANCH[re.match("[A-Z]+",ref)[0]]; fp.Move(pcbnew.VECTOR2I(mm(x-ax),mm(y-ay))); fp.Rotate(V(x,y),pcbnew.EDA_ANGLE(r,pcbnew.DEGREES_T))
+    else: fp.SetPosition(V(x,y))
+# vactrols: nearest spot (any quarter turn) clear of the panel parts' bodies and pads, inside the board
+for k,c in enumerate(CH):
+    ref=f"VC{k+1}"; fp=FP[ref]; tx,ty=VC[c]; best=None
+    for a in(0,90,180,270):
+        fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(a); q=bbox(fp,False); cx,cy=(q[0]+q[2])/2,(q[1]+q[3])/2
+        pd=[padbox(p,.3) for p in fp.Pads()]
+        for i in range(-60,61):
+            for j in range(-60,61):
+                dx,dy=tx-cx+i*.25,ty-cy+j*.25; d=math.hypot(i*.25,j*.25)
+                if best and d>=best[0]: continue
+                qq=[q[0]+dx,q[1]+dy,q[2]+dx,q[3]+dy]
+                if qq[0]<X0+.3 or qq[2]>X1-.3 or qq[1]<Y0+.3 or qq[3]>Y1-.3: continue
+                if any(hit(qq,bbox(FP[r],False)) for r in P): continue
+                if any(hit([u[0]+dx,u[1]+dy,u[2]+dx,u[3]+dy],padbox(p,.3)) for u in pd for r in P for p in FP[r].Pads()): continue
+                best=(d,a,dx,dy)
+    assert best,ref
+    fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(best[1]); fp.Move(pcbnew.VECTOR2I(mm(best[2]),mm(best[3]))); P[ref]=(0,0)
+    print(ref,"at",[round(v,1) for v in bbox(fp,False)],"turned",best[1])
+front=[bbox(FP[r],False) for r in P]                                                  # bodies between board and panel
+tht=[(r,padbox(p)) for r in P for p in FP[r].Pads()]                                  # through-hole pads of the front parts
+err=[]
+for i,a in enumerate(P):
+    for b_ in list(P)[i+1:]:
+        if (a in FRONT or b_ in FRONT) and hit(bbox(FP[a],False),bbox(FP[b_],False)): err.append(f"front {a}-{b_}")
+# ---------------- back parts: legalise the targets, then anneal ----------------
+# Each back part is a courtyard rectangle with pad offsets, for each allowed rotation (read from KiCad itself).
+# Legal: inside the board, courtyards do not overlap, clear of every through-hole pad; THT back parts keep their pins off the front bodies.
+# Cost: weighted half-perimeter of every net (AGND/LGND/PGND are pours: left out) + each decoupling cap to its IC supply pin.
+import random
+CLR=0.45                                                                       # courtyard to THT pad (back SMD pads end up >= 0.5 mm from them)
+FIXROT={"J14"}
+var={}
+for ref in T:
+    fp=FP[ref]; vs=[]
+    for a in ((T[ref][2],) if ref in FIXROT else (0,90,180,270)):
+        fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(0)
+        if not fp.IsFlipped(): fp.Flip(V(0,0),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+        fp.SetOrientationDegrees(a); q=bbox(fp,True); cx,cy=(q[0]+q[2])/2,(q[1]+q[3])/2
+        pd=[]
+        for p in fp.Pads():
+            pb=padbox(p); pd.append(((pb[0]+pb[2])/2-cx,(pb[1]+pb[3])/2-cy,(pb[2]-pb[0])/2,(pb[3]-pb[1])/2,p.GetNetname(),p.GetNumber()))
+        vs.append((a,(q[2]-q[0])/2,(q[3]-q[1])/2,pd))
+    var[ref]=vs
+THB={r for r in T if any(p.GetAttribute()==pcbnew.PAD_ATTRIB_PTH for p in FP[r].Pads())}
+keep=[[t[0]-CLR,t[1]-CLR,t[2]+CLR,t[3]+CLR] for _,t in tht]
+keep+= [[x-1.75,y-1.75,x+1.75,y+1.75] for r_,(x,y) in P.items() if re.fullmatch(r'J\d+',r_) and r_!='J14']   # jack centre keepouts (router holes, r 1.55)
+GS=4.0; grid={}
+def cells(q):
+    for i in range(int((q[0]+5)//GS),int((q[2]+5)//GS)+1):
+        for j in range(int((q[1]+5)//GS),int((q[3]+5)//GS)+1): yield (i,j)
+kgrid={}
+for k,q in enumerate(keep):
+    for c in cells(q): kgrid.setdefault(c,[]).append(q)
+fgrid={}
+for q in front:
+    for c in cells(q): fgrid.setdefault(c,[]).append(q)
+pos={}                                                         # ref -> [x, y, variant index]
+# GAP: free strip kept between any two back courtyards, so the router has a channel between parts (0.5 mm = one track)
+GAP=float(ARG.get("gap",0.5)); HG=GAP/2
+def rect(ref,x,y,v): _,hw,hh,_=var[ref][v]; return [x-hw-HG,y-hh-HG,x+hw+HG,y+hh+HG]
+def ok_at(ref,x,y,v,ignore=()):
+    q=rect(ref,x,y,v); q0=[q[0]+HG,q[1]+HG,q[2]-HG,q[3]-HG]
+    if q0[0]<X0+.3 or q0[2]>X1-.3 or q0[1]<Y0+.3 or q0[3]>Y1-.3: return False
+    seen=set()
+    for c in cells(q):
+        for o in kgrid.get(c,()):
+            if hit(q0,o): return False
+        for r2 in grid.get(c,()):
+            if r2 in seen or r2==ref or r2 in ignore: continue
+            seen.add(r2)
+            if hit(q,rect(r2,*pos[r2])): return False
+    if ref in THB:
+        for px,py,hw,hh,_,_ in var[ref][v][3]:
+            s_=[x+px-hw-.3,y+py-hh-.3,x+px+hw+.3,y+py+hh+.3]
+            for c in cells(s_):
+                if any(hit(s_,f) for f in fgrid.get(c,())): return False
+    return True
+def put(ref,x,y,v):
+    pos[ref]=[x,y,v]
+    for c in cells(rect(ref,x,y,v)): grid.setdefault(c,set()).add(ref)
+def take(ref):
+    for c in cells(rect(ref,*pos[ref])): grid[c].discard(ref)
+err2=[]
+for ref in sorted(T,key=lambda r:-var[r][0][1]*var[r][0][2]):
+    x,y,a=T[ref]; v=[i for i,t in enumerate(var[ref]) if t[0]==a][0]; done=False
+    for rr in range(0,120):
+        R_=rr*.25; n=max(1,int(2*math.pi*R_/.25))
+        for k in range(n):
+            dx,dy=round(R_*math.cos(2*math.pi*k/n)*4)/4,round(R_*math.sin(2*math.pi*k/n)*4)/4
+            if ok_at(ref,x+dx,y+dy,v): put(ref,x+dx,y+dy,v); done=True; break
+        if done: break
+    if not done: err2.append(ref); put(ref,x,y,v)
+print("no legal start for:",err2 or "none")
+# fixed pads (front parts) per net, for the cost
+fixed={}
+for r in P:
+    for p in FP[r].Pads():
+        if p.GetNetname(): q=padbox(p); fixed.setdefault(p.GetNetname(),[]).append(((q[0]+q[2])/2,(q[1]+q[3])/2))
+POUR={"AGND","LGND","PGND"}
+def weight(n):
+    n=n.lstrip("/")
+    if n in POUR or n.startswith("unconnected"): return 0
+    if n in("V+","V-"): return 0.15
+    if n in("VL",): return 0.4
+    if re.match(r"(NA|NB|SS|SC|SUM|INB|INC|FB7|FB8|X|T|NI9|CVC|SG)_|SUMP|SUMN",n): return 3.0
+    return 1.0
+pnets={}
+for ref in T:
+    for i,(_,_,_,_,n,_) in enumerate(var[ref][0][3]):
+        if weight(n): pnets.setdefault(n,set()).add(ref)
+NW={n:weight(n) for n in pnets}
+# decoupling: cap pad on the supply net -> that IC's supply pin
+DEC=[]
+for k in range(8):
+    u=f"U{k+1}"; pv,pn=("4","11") if k<4 else ("13","4")
+    DEC+= [(dec[2*k],"V+",u,pv),(dec[2*k+1],"V-",u,pn)]
+DEC+= [(dec[16+k],"VL",f"U{5+k}","12") for k in range(4)]
+DEC+= [(find("1u","V+","LGND"),"V+","U9","3"),(find("1u","VL","LGND"),"VL","U9","1")]
+def padxy(ref,num=None,net=None):
+    x,y,v=pos[ref]
+    for px,py,_,_,n,nm in var[ref][v][3]:
+        if (num is None or nm==num) and (net is None or n.lstrip('/')==net): return x+px,y+py
+def ncost(n):
+    xs=[];ys=[]
+    for ref in pnets[n]:
+        x,y,v=pos[ref]
+        for px,py,_,_,nn,_ in var[ref][v][3]:
+            if nn==n: xs.append(x+px); ys.append(y+py)
+    for a_,b_ in fixed.get(n,()): xs.append(a_); ys.append(b_)
+    return NW[n]*(max(xs)-min(xs)+max(ys)-min(ys)) if len(xs)>1 else 0
+def dcost(d):
+    c,n,u,pn=d; a_=padxy(c,net=n); b_=padxy(u,num=pn); return 4.0*math.dist(a_,b_)
+byref={}
+for n in pnets:
+    for ref in pnets[n]: byref.setdefault(ref,[]).append(n)
+dby={}
+for d in DEC: dby.setdefault(d[0],[]).append(d); dby.setdefault(d[2],[]).append(d)
+cur={n:ncost(n) for n in pnets}; dcur={d:dcost(d) for d in DEC}
+total=sum(cur.values())+sum(dcur.values()); print("cost before anneal",round(total))
+random.seed(int(ARG.get("seed",5))); refs=[r for r in T if r not in PWR]
+steps=int(ARG.get("steps",400000))
+for it in range(steps):
+    t=8.0*(0.02/8.0)**(it/steps); ref=random.choice(refs); x,y,v=pos[ref]
+    r_=random.random()
+    if r_<0.15: nv=random.randrange(len(var[ref])); nx,ny=x,y
+    else:
+        s_=max(.25,3.0*t/8.0*6); nx=round((x+random.gauss(0,s_))*4)/4; ny=round((y+random.gauss(0,s_))*4)/4; nv=v
+    take(ref)
+    if not ok_at(ref,nx,ny,nv): put(ref,x,y,v); continue
+    pos[ref]=[nx,ny,nv]
+    new={n:ncost(n) for n in byref.get(ref,())}; dnew={d:dcost(d) for d in dby.get(ref,())}
+    delta=sum(new[n]-cur[n] for n in new)+sum(dnew[d]-dcur[d] for d in dnew)
+    if delta<=0 or random.random()<math.exp(-delta/t):
+        put(ref,nx,ny,nv); cur.update(new); dcur.update(dnew); total+=delta
+    else: put(ref,x,y,v)
+print("cost after anneal",round(sum(cur.values())+sum(dcur.values())))
+for ref,(x,y,v) in pos.items():
+    fp=FP[ref]; fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(0)
+    if not fp.IsFlipped(): fp.Flip(V(0,0),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+    fp.SetOrientationDegrees(var[ref][v][0]); q=bbox(fp,True); fp.Move(pcbnew.VECTOR2I(mm(x-(q[0]+q[2])/2),mm(y-(q[1]+q[3])/2)))
+print("placement problems:",err or "none")
+# ---------------- outline ----------------
+def seg(x1,y1,x2,y2):
+    s=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_SEGMENT); s.SetStart(V(x1,y1)); s.SetEnd(V(x2,y2)); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(.1)); b.Add(s)
+r=1.0
+for a in((X0+r,Y0,X1-r,Y0),(X1,Y0+r,X1,Y1-r),(X1-r,Y1,X0+r,Y1),(X0,Y1-r,X0,Y0+r)): seg(*a)
+for cx,cy,sx,sy in((X0+r,Y0+r,X0,Y0+r),(X1-r,Y0+r,X1-r,Y0),(X1-r,Y1-r,X1,Y1-r),(X0+r,Y1-r,X0+r,Y1)):
+    s=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_ARC); s.SetCenter(V(cx,cy)); s.SetStart(V(sx,sy)); s.SetArcAngleAndEnd(pcbnew.EDA_ANGLE(90,pcbnew.DEGREES_T)); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(.1)); b.Add(s)
+ds.m_MinClearance=mm(.2); ds.m_TrackMinWidth=mm(.2); ds.m_ViasMinSize=mm(.6); ds.m_MinThroughDrill=mm(.3); ds.m_CopperEdgeClearance=mm(.5); ds.m_HoleClearance=mm(.25); ds.m_HoleToHoleMin=mm(.25)
+def board_save():
+    pcbnew.SaveBoard(str(PCB),b); STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest()); print("wrote",PCB)
+if "--place-only" in sys.argv: board_save(); sys.exit()
+# ---------------- route (tools/route.cpp, as 206) ----------------
+import json, os
+WIDE={"+12V","-12V","P12F","N12F","V+","V-","PGND","LGND"}
+tmp=pathlib.Path(tempfile.mkdtemp()); exe=tmp/"route"
+sdk=subprocess.run(["xcrun","--show-sdk-path"],text=True,capture_output=True).stdout.strip()
+subprocess.run(["clang++","-O2","-std=c++17","-isysroot",sdk,f"-I{sdk}/usr/include/c++/v1","-o",str(exe),str(ROOT/"tools/route.cpp")],check=True)
+N=list(nets); idx={n:i for i,n in enumerate(N)}; base=lambda n:n.lstrip("/")
+pads=[]
+for r_,fp in FP.items():
+    for q in fp.Pads():
+        bb=q.GetBoundingBox(); c=bb.Centre();   # box centre: SOT-89 tab pad's anchor is off its copper
+        th=q.GetAttribute()==pcbnew.PAD_ATTRIB_PTH
+        pads.append((idx.get(q.GetNetname(),-1),pcbnew.ToMM(c.x)-OFF[0],pcbnew.ToMM(c.y)-OFF[1],pcbnew.ToMM(bb.GetWidth()),pcbnew.ToMM(bb.GetHeight()),int(q.GetShape()==pcbnew.PAD_SHAPE_CIRCLE),1 if th else 0))
+jacks=[r for r in P if r.startswith("J")]
+kz=[(*P[r],1.55) for r in jacks]                                                   # jack centre keepouts (as 206)
+o=[f"{X0} {Y0} {X1} {Y1}",str(len(kz))]+[f"{x} {y} {r}" for x,y,r in kz]+[str(len(N))]
+o+= [f"{int(base(n) in WIDE)} 0 {2 if n.startswith('unconnected-') else 1 if base(n)=='AGND' else 0} 0" for n in N]
+o+= [str(len(pads))]+[f"{n} {x:.4f} {y:.4f} {w:.4f} {h:.4f} {r} {f}" for n,x,y,w,h,r,f in pads]
+fr=[(x-8.65,y-6.41,x+5.1,y+6.41) for x,y in (P[f"RV{1+30*k}"] for k in range(4))]+[(x-2.6,y-4.1,x+2.6,y+4.1) for x,y in (P[f"SW{k+1}"] for k in range(4))]   # metal bodies on the front
+o+= [str(len(fr))]+[" ".join(f"{v:.3f}" for v in q) for q in fr]+[" ".join(map(str,PZ))]
+o+= ["1.0","0","0","0.8","0","0","6"]
+LY=(pcbnew.F_Cu,pcbnew.B_Cu)
+def add_route(path):
+    for ln in path.read_text().splitlines():
+        q=ln.split(); ni=nets[N[int(q[1])]]
+        if q[0]=="V":
+            v=pcbnew.PCB_VIA(b); v.SetPosition(V(float(q[2]),float(q[3]))); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(ni); b.Add(v)
+        else:
+            k=pcbnew.PCB_TRACK(b); k.SetStart(V(float(q[3]),float(q[4]))); k.SetEnd(V(float(q[5]),float(q[6]))); k.SetLayer(LY[int(q[2])]); k.SetWidth(mm(float(q[7]))); k.SetNet(ni); b.Add(k)
+def pour(net,layer,poly,prio):
+    z=pcbnew.ZONE(b); z.SetNet(nets[net]); z.SetLayer(layer); z.SetAssignedPriority(prio); z.SetLocalClearance(mm(.25)); z.SetMinThickness(mm(.25)); z.SetThermalReliefGap(mm(.3)); z.SetThermalReliefSpokeWidth(mm(.4))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); z.SetZoneName(f"{base(net)}_{'F' if layer==pcbnew.F_Cu else 'B'}")
+    ol=z.Outline(); ol.NewOutline()
+    for x,y in poly: q=V(x,y); ol.Append(q.x,q.y)
+    b.Add(z)
+gn=lambda s_:[n for n in nets if base(n)==s_][0]
+def stitch():
+    ag=[z for z in b.Zones() if base(z.GetNetname())=="AGND" and not z.GetIsRuleArea()]
+    isl=[]
+    for z in ag:
+        L=z.GetLayer(); fl=z.GetFilledPolysList(L)
+        for i in range(fl.OutlineCount()): isl.append((L,fl,i))
+    par=list(range(len(isl)))
+    def f_(a):
+        while par[a]!=a: par[a]=par[par[a]]; a=par[a]
+        return a
+    def inside(k,pt): L,fl,i=isl[k]; return fl.Outline(i).PointInside(pt) and not any(fl.Hole(i,h).PointInside(pt) for h in range(fl.HoleCount(i)))
+    joins=[t.GetPosition() for t in b.GetTracks() if t.Type()==pcbnew.PCB_VIA_T and base(t.GetNetname())=="AGND"]
+    joins+= [q.GetPosition() for f in FP.values() for q in f.Pads() if base(q.GetNetname())=="AGND" and q.GetAttribute()==pcbnew.PAD_ATTRIB_PTH]
+    for pt in joins:
+        ks=[k for k in range(len(isl)) if inside(k,pt)]
+        for k in ks[1:]: par[f_(k)]=f_(ks[0])
+    # SMD pads join pieces on their own side (several pieces can touch one pad)
+    for f in FP.values():
+        for q in f.Pads():
+            if base(q.GetNetname())!="AGND" or q.GetAttribute()==pcbnew.PAD_ATTRIB_PTH: continue
+            ks=[k for k in range(len(isl)) if isl[k][0]==pcbnew.B_Cu and isl[k][1].Outline(isl[k][2]).PointInside(q.GetPosition())]
+            for k in ks[1:]: par[f_(k)]=f_(ks[0])
+    added=0
+    for yy in [Y0+1+.5*j for j in range(int((Y1-Y0-2)/.5))]:
+        for xx in [X0+1+.5*i for i in range(int((X1-X0-2)/.5))]:
+            if PZ[0]-.6<xx<PZ[2]+.6 and PZ[1]-.6<yy<PZ[3]+.6: continue
+            c=V(xx,yy); ring=[V(xx+.32*math.cos(a*math.pi/4),yy+.32*math.sin(a*math.pi/4)) for a in range(8)]+[c]
+            ks=[k for k in range(len(isl)) if all(inside(k,q) for q in ring)]
+            fs=[k for k in ks if isl[k][0]==pcbnew.F_Cu]; bs=[k for k in ks if isl[k][0]==pcbnew.B_Cu]
+            if fs and bs and f_(fs[0])!=f_(bs[0]):
+                v=pcbnew.PCB_VIA(b); v.SetPosition(c); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets[gn("AGND")]); b.Add(v); par[f_(fs[0])]=f_(bs[0]); added+=1
+    roots={f_(k) for k in range(len(isl))}
+    return added,len(roots)
+# AGND pieces the stitching could not reach: route a real AGND track from each stranded cluster to the main one
+# (route.cpp repair mode, every copper item already on the board is a wall for other nets)
+ag_i=idx[gn("AGND")]
+def clusters():
+    b.BuildConnectivity(); cn=b.GetConnectivity(); code=nets[gn("AGND")].GetNetCode()
+    its=[t_ for t_ in b.GetTracks() if t_.GetNetCode()==code]+[q for f in FP.values() for q in f.Pads() if q.GetNetCode()==code]
+    key=lambda i:i.m_Uuid.AsString(); byk={key(i):i for i in its}; cl={}; out=[]
+    for i in its:
+        if key(i) in cl: continue
+        k=len(out); out.append([])
+        for x in [i]+list(cn.GetConnectedItems(i)):
+            kk=key(x)
+            if kk in byk and kk not in cl: cl[kk]=k; out[k].append(byk[kk])
+    return out
+def pts(i):
+    P_=lambda v:(pcbnew.ToMM(v.x)-OFF[0],pcbnew.ToMM(v.y)-OFF[1])
+    if i.Type()==pcbnew.PCB_VIA_T: return [(*P_(i.GetPosition()),1)]
+    if i.Type()==pcbnew.PCB_PAD_T:
+        f_=1 if i.GetAttribute()==pcbnew.PAD_ATTRIB_PTH else 0 if i.IsOnLayer(pcbnew.B_Cu) else 2
+        return [(*P_(i.GetBoundingBox().Centre()),f_)]
+    f_=0 if i.GetLayer()==pcbnew.B_Cu else 2; return [(*P_(i.GetStart()),f_),(*P_(i.GetEnd()),f_)]
+inPZ=lambda x,y:PZ[0]-1<x<PZ[2]+1 and PZ[1]-1<y<PZ[3]+1
+def clear_copper():
+    for t_ in list(b.GetTracks()): b.Remove(t_)
+    for z in list(b.Zones()): b.Remove(z)
+# route, pour, stitch; AGND clusters left stranded become extra AGND links (pad -> nearest AGND through-hole pad of the
+# main cluster) that the next full route negotiates together with every other net
+EXTRA=[]
+for att in range(int(ARG.get('attempts',1))):
+    if att: clear_copper()
+    if "tracks" in ARG:                                                        # tracks= : take the copper of an earlier run of the same seed/gap (skips the long first route)
+        for t_ in pcbnew.LoadBoard(ARG["tracks"]).GetTracks():
+            v_=t_.Type()==pcbnew.PCB_VIA_T; s_,e_=t_.GetStart(),t_.GetEnd(); P_=lambda q:(pcbnew.ToMM(q.x)-OFF[0],pcbnew.ToMM(q.y)-OFF[1])
+            if v_: v=pcbnew.PCB_VIA(b); v.SetPosition(V(*P_(s_))); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets[t_.GetNetname()]); b.Add(v)
+            else: k=pcbnew.PCB_TRACK(b); k.SetStart(V(*P_(s_))); k.SetEnd(V(*P_(e_))); k.SetLayer(t_.GetLayer()); k.SetWidth(t_.GetWidth()); k.SetNet(nets[t_.GetNetname()]); b.Add(k)
+    else:
+        (tmp/"in.txt").write_text("\n".join(o+["0",str(len(EXTRA))]+EXTRA)); r_=subprocess.run([str(exe),str(tmp/"in.txt"),str(tmp/"out.txt")],text=True,capture_output=True,env={**os.environ,"ITER":os.environ.get("ITER","200")})
+        print("\n".join(l for l in r_.stderr.splitlines() if not l.startswith("it ") or l.startswith("it 0 ")) [-800:])
+        add_route(tmp/"out.txt")
+    for l in LY:
+        e=.55; pour(gn("AGND"),l,[(X0+e,Y0+e),(X1-e,Y0+e),(X1-e,Y1-e),(X0+e,Y1-e)],0)
+        pour(gn("PGND"),l,[(PZ[0],PZ[1]),(PZ[2],PZ[1]),(PZ[2],PZ[3]),(PZ[0],PZ[3])],1)
+    b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    for _ in range(3):
+        a_,r_=stitch(); print(f"AGND island vias added {a_}, pieces left unjoined {r_-1}")
+        if not a_: break
+        b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    cs=sorted(clusters(),key=len,reverse=True); print(f'route attempt {att+1}: {len(cs)-1} stranded AGND clusters, {len(EXTRA)} extra links')
+    if len(cs)<2: break
+    anchors=[pts(q)[0] for q in cs[0] if q.Type()==pcbnew.PCB_PAD_T and q.GetAttribute()==pcbnew.PAD_ATTRIB_PTH and not inPZ(*pts(q)[0][:2])]
+    for c_ in cs[1:]:
+        src=[pts(q)[0] for q in c_ if q.Type()==pcbnew.PCB_PAD_T] or [p_ for q in c_ for p_ in pts(q)]
+        _,a,m_=min((math.dist(a[:2],m_[:2]),a,m_) for a in src for m_ in anchors)
+        e_=f'{ag_i} {a[0]:.3f} {a[1]:.3f} {a[2]} {m_[0]:.3f} {m_[1]:.3f} {m_[2]}'
+        if e_ not in EXTRA: EXTRA.append(e_)
+# local rip-up: each stranded AGND cluster gets a link to the main one; nets passing near that link are pulled up and
+# rerouted together with it (everything else fixed). Kept only if every net routes with no conflicts, else put back.
+def segd(a,b,c,d):
+    def pd(p,a,b):
+        ax,ay=b[0]-a[0],b[1]-a[1]; L2=ax*ax+ay*ay; u=0 if L2==0 else max(0,min(1,((p[0]-a[0])*ax+(p[1]-a[1])*ay)/L2)); return math.dist(p,(a[0]+u*ax,a[1]+u*ay))
+    return min(pd(a,c,d),pd(b,c,d),pd(c,a,b),pd(d,a,b))
+def T_(t_):
+    s_,e_=t_.GetStart(),t_.GetEnd(); v_=t_.Type()==pcbnew.PCB_VIA_T
+    return (t_.GetNetname(),-1 if v_ else 0 if t_.GetLayer()==pcbnew.F_Cu else 1,pcbnew.ToMM(s_.x)-OFF[0],pcbnew.ToMM(s_.y)-OFF[1],pcbnew.ToMM(e_.x)-OFF[0],pcbnew.ToMM(e_.y)-OFF[1],pcbnew.ToMM(t_.GetWidth(pcbnew.F_Cu)) if v_ else pcbnew.ToMM(t_.GetWidth()))
+def mk(n_,L,x1,y1,x2,y2,w):
+    if L<0: v=pcbnew.PCB_VIA(b); v.SetPosition(V(x1,y1)); v.SetWidth(mm(w)); v.SetDrill(mm(.3)); v.SetNet(nets[n_]); b.Add(v)
+    else: k=pcbnew.PCB_TRACK(b); k.SetStart(V(x1,y1)); k.SetEnd(V(x2,y2)); k.SetLayer(LY[L]); k.SetWidth(mm(w)); k.SetNet(nets[n_]); b.Add(k)
+NORIP={gn("AGND"),gn("PGND")}
+tried=set()
+for rnd in range(80):
+    cs=sorted(clusters(),key=len,reverse=True)
+    if len(cs)<2: break
+    main=[p for i in cs[0] for p in pts(i) if not inPZ(p[0],p[1])]; cand=[]
+    for c_ in cs[1:]:                                                          # up to 6 link places per cluster, >= 3 mm apart, nearest first
+        near=sorted((min((math.dist(a[:2],m_[:2]),a,m_) for m_ in main) for i in c_ for a in pts(i)),key=lambda q:q[0]) if main else []
+        took=[]
+        for d_,a,m_ in near:
+            if len(took)<6 and all(math.dist(a[:2],t_[:2])>=3 for t_ in took): took.append(a); cand.append((d_,(ag_i,*a,*m_)))
+    todo_=[(rad,pr) for rad in (1.0,2.0,3.5,5.0) for _,pr in sorted(cand) if (round(pr[1],1),round(pr[2],1),rad) not in tried]
+    if not todo_: break
+    rad,pr=todo_[0]; tried.add((round(pr[1],1),round(pr[2],1),rad)); pairs=[pr]
+    rip=set()
+    for t_ in b.GetTracks():
+        n_=t_.GetNetname()
+        if n_ in NORIP or n_ not in idx: continue
+        q=T_(t_)
+        if any(segd(q[2:4],q[4:6],p[1:3],p[4:6])<rad for p in pairs): rip.add(n_)
+    gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
+    for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+    fx=[f"{idx[q[0]]} {q[1]} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f} {q[5]:.3f} {q[6]:.3f}" for q in map(T_,b.GetTracks()) if q[0] in idx]
+    (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+[str(len(pairs))]+[" ".join(f"{v:.3f}" if isinstance(v,float) else str(v) for v in p) for p in pairs]+[str(len(rip))]+[str(idx[n_]) for n_ in sorted(rip)]))
+    r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":"60"})
+    msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]; print(f"  rip-up {rad} mm at ({pr[1]:.1f},{pr[2]:.1f}): {len(pairs)} links, {len(rip)} nets pulled;",msg[-1] if msg else r_.stderr[-300:])
+    m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
+    if m and m.group(1)==m.group(2) and m.group(3)=="0":
+        add_route(tmp/"rout.txt")
+    else:
+        for q in gone: mk(*q)
+    b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    for _ in range(2):
+        a_,r2=stitch()
+        if not a_: break
+        b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+print("AGND clusters left:",len(clusters()))
+board_save()
+# ---- project rules (kept in the .kicad_pro so KiCad and kicad-cli use the same numbers; as 206) ----
+if PCB==ROOT/"kicad/292.kicad_pcb":
+    pro=ROOT/"kicad/292.kicad_pro"; d=json.loads(pro.read_text())
+    bs=d.setdefault("board",{}).setdefault("design_settings",{})
+    bs.setdefault("rules",{}).update({"min_clearance":.2,"min_track_width":.2,"min_via_diameter":.6,"min_through_hole_diameter":.3,"min_copper_edge_clearance":.5,"min_hole_clearance":.25,"min_hole_to_hole":.25,"min_via_annular_width":.13})
+    c={"clearance":.2,"track_width":.25,"via_diameter":.6,"via_drill":.3,"diff_pair_gap":.25,"diff_pair_width":.2,"microvia_diameter":.3,"microvia_drill":.1,"wire_width":6,"bus_width":12,"line_style":0,"pcb_color":"rgba(0, 0, 0, 0.000)","schematic_color":"rgba(0, 0, 0, 0.000)"}
+    d["net_settings"]={"classes":[{**c,"name":"Default","priority":2147483647},{**c,"name":"Power","track_width":.6,"priority":0}],"meta":{"version":4},"net_colors":None,"netclass_assignments":None,"netclass_patterns":[{"netclass":"Power","pattern":n} for n in sorted(WIDE)]}
+    pro.write_text(json.dumps(d,indent=2)+"\n")
+# starved thermals (KiCad default: >= 2 spokes): turn the spokes 45 deg, then make the pad solid (as 206)
+fix=[]
+for k in range(3):
+    with tempfile.TemporaryDirectory() as d:
+        f=pathlib.Path(d)/"d.json"; subprocess.run([CLI,"pcb","drc","--format","json","-o",str(f),str(PCB)],check=True,capture_output=True)
+        st=[i["uuid"] for v in json.loads(f.read_text())["violations"] if v["type"]=="starved_thermal" for i in v["items"] if "pad" in i["description"].lower()]
+    pu={q.m_Uuid.AsString():(r_,q) for r_,fp in FP.items() for q in fp.Pads()}; st=[pu[u] for u in st if u in pu]
+    if not st: break
+    for r_,q in st:
+        if k==0: q.SetThermalSpokeAngleDegrees(0 if abs(q.GetThermalSpokeAngleDegrees()-45)<1 else 45)
+        else: q.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        fix.append((r_,q.GetNumber(),"spokes turned 45 deg" if k==0 else "solid"))
+    b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); board_save()
+print("thermal fixes:",fix or "none")

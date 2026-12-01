@@ -132,7 +132,7 @@ def sym(ref):
     r=NET[ref]; v=r["value"]; c=re.match(r"[A-Z]+",ref)[0]; sp=r["spec"]
     if c=="R": return "Device:R",FP["R1206" if "1206" in sp else "R"]
     if c=="C":
-        if v=="10u": return "Device:C_Polarized",FP["CP"]
+        if v=="22u": return "Device:C_Polarized",FP["CP"]
         if "film" in sp: return "Device:C",FP["film"]
         return "Device:C",FP["C1206" if "1206" in sp else "C"]
     if c=="RV": return ("Device:R_Potentiometer_Trim",FP["TRIM"]) if "trim" in v else ("Device:R_Potentiometer_MountingPin",FP["RV"])
@@ -207,11 +207,14 @@ for k,c in enumerate(CH):
     y3=by+G(48); text("MODE: up LOPASS / centre COMBO / down GATE (lines drive DG412 switches below)",bx,y3-G(5),1.5)
     part(f"SW{k+1}",bx+G(8),y3)
     for i,r in enumerate(pull+r15+leds): part(r,bx+G(22+6*i),y3,90 if r in leds else 0)
+    rev=[r for r in extra if NET[r]["value"] in("1k","4M7")]
+    text("Review 2026-11-30: 1k into IC7 + (input protection); 4M7 holds the C4 switch side at 0 V",bx+G(66),y3-G(5),1.3)
+    for i,r in enumerate(rev): part(r,bx+G(72+8*i),y3)
 # ---------------- common strip ----------------
 YS=G(130)
 box(G(5),YS-G(4),G(320),YS+G(92))
-text("MODE SWITCHES  U5-U7 DG412 (on = logic high, VL = +5 V)",G(8),YS,2.2,True)
-for row,u in enumerate((5,6,7)):
+text("MODE SWITCHES  U5-U8 DG412, one per channel A-D; switch 4 spare (on = logic high, VL = +5 V)",G(8),YS,2.2,True)
+for row,u in enumerate((5,6,7,8)):
     y=YS+G(10+16*row)
     for un in (1,2,3,4): part(f"U{u}",G(14+22*(un-1)),y,0,None,un)
     part(f"U{u}",G(104),y,0,None,5)
@@ -226,11 +229,11 @@ part("J13",G(186),YS+G(58),0,"y",name="ALL")
 text("POWER  +/-12 V Eurorack; AGND, LGND (B2920C 'N': LED currents and mode logic) meet PGND only at the 0R ties",G(210),YS,2.2,True)
 newp=lambda v:[r for r in NET if NET[r]["origin"]=="new" and NET[r]["value"]==v]
 part("J14",G(222),YS+G(14))
-for i,r in enumerate(newp("B5819W")+newp("10R")+newp("10u")+newp("0R")):
+for i,r in enumerate(newp("B5819W")+newp("2R2")+newp("22u")+newp("0R")):
     part(r,G(240+6*i),YS+G(14),90 if r[0]=="D" else 0)
-part("U8",G(296),YS+G(14))
+part("U9",G(296),YS+G(14))
 for i,r in enumerate(newp("1u")): part(r,G(240+6*i),YS+G(32))
-text("Decoupling: one 100n per supply pin, next to U1-U7",G(210),YS+G(40),1.5)
+text("Decoupling: one 100n per supply pin, next to U1-U8",G(210),YS+G(40),1.5)
 for i,r in enumerate(newp("100n")): part(r,G(214+6.5*(i%7)),YS+G(48+12*(i//7)))
 text("Power flags",G(270),YS+G(40),1.5)
 for i,n in enumerate(("+12V","-12V","PGND","AGND","LGND")):

@@ -49,13 +49,15 @@ ok(byref["U4"][3]["12"]=="SUMP" and byref["U4"][3]["13"]=="SUMN" and byref["U4"]
 ok(all(byref[f"U{i}"][3]["13"]==byref[f"U{i}"][3]["14"] and byref[f"U{i}"][3]["12"]=="AGND" for i in (1,2,3)),"U1-U3 D spare = follower to AGND")
 SWP={1:("3","2","1"),2:("14","15","16"),3:("11","10","9"),4:("6","7","8")}
 switches=[]   # (S, D, IN)
-for u in (5,6,7):
+for u in (5,6,7,8):
     p=byref[f"U{u}"][3]
     ok((p["4"],p["5"],p["12"],p["13"])==("V-","AGND","VL","V+"),f"U{u} DG412 supplies V-/GND/VL/V+")
     switches+=[(p[s],p[d],p[g]) for s,d,g in SWP.values()]
 for c in CH:
     want={(f"SG_{c}","AGND",f"GATE_{c}"),(f"SS_{c}","AGND",f"GATE_{c}"),(f"SC_{c}",f"OUT_{c}",f"LP_{c}")}
     ok(want<=set(switches),f"ch {c}: GATE -> R15 and R16 to AGND, LOPASS -> C4 to OUT")
+    u=byref[f"U{5+CH.index(c)}"][3]
+    ok({(u[s],u[d],u[g]) for s,d,g in list(SWP.values())[:3]}==want and (u["6"],u["7"],u["8"])==("AGND","AGND","AGND"),f"ch {c}: all three switches in U{5+CH.index(c)}, switch 4 spare (off, to AGND)")
 # ---------- AC: audio path, ideal op-amps ----------
 CTRL=re.compile(r"^(DRV|SUM|NI9|T|X|LK|W|CVJ|CVC|LP|GATE|LPL|GATEL|SPARE\d)(_[ABCD])?$")
 GND={"AGND","LGND","PGND","V+","V-","VL","+12V","-12V","P12F","N12F"}
@@ -68,7 +70,7 @@ def solve(f,src,R,mode):
         if any(CTRL.match(n) for n in ns) and not ref.startswith("VC"): continue
         if ref.startswith("VC"): E+=[(p["3"],p["4"],1/R),(p["4"],p["5"],1/R)]
         elif ref[0]=="R" and not ref.startswith("RV") and v!="0R": E.append((p["1"],p["2"],1/val(v)))
-        elif ref[0]=="C" and v not in("10u","1u","100n") or ref[0]=="C" and o=="1977": E.append((p["1"],p["2"],w*val(v)))
+        elif ref[0]=="C" and v not in("22u","1u","100n") or ref[0]=="C" and o=="1977": E.append((p["1"],p["2"],w*val(v)))
     for S,D,IN in switches:
         c=IN[-1]; on=(mode=="gate" and IN.startswith("GATE")) or (mode=="lopass" and IN.startswith("LP"))
         if on: E.append((S,D,1/RON))
@@ -140,6 +142,15 @@ ok(len(cl)==4 and all(byref[r][3]["A"].startswith("DRV_") and byref[r][3]["K"].s
 # ---------- mode logic ----------
 VL=5.0; rled=[r for r,v,o,p in parts if v=="1k5"]
 ok(VL>=2.4,"logic high = VL 5 V >= DG412 VIH 2.4 V"); print(f"mode LED current {(VL-2.0)/val('1k5')*1e3:.1f} mA each; open line held at 0 V by 10k")
+# ---------- design review 2026-11-30 (SPEC 10) ----------
+ok(all(byref[f"RV{1+30*k}"][3]["3"]=="V+" and byref[f"RV{1+30*k}"][3]["1"]=="AGND" for k in range(4)),"OFFSET pots: pin 3 (CW end) = V+, clockwise = max as on the panel")
+ok(any(p.get("A")=="VL" and p.get("K")=="V+" for r,v,o,p in parts),"VL clamp diode to V+ (VL never above V+ at power-down)")
+ok(all(sum(1 for r,v,o,p in parts if v=="100n" and set(p.values())=={"VL","AGND"})==4 for _ in [0]),"one 100n on VL per DG412")
+ok(all(any(v=="4M7" and set(p.values())=={f"SC_{c}","AGND"} for r,v,o,p in parts) for c in CH),"C4 switch side has a DC path to AGND while LOPASS is off")
+ok(all(any(v=="1k" and set(p.values())=={f"INC_{c}",f"INB_{c}"} for r,v,o,p in parts) for c in CH),"1k in series into each IC7 input")
+rser=[val(v) for r,v,o,p in parts if set(p.values()) in({"P12F","V+"},{"N12F","V-"})]
+ineg=4*4*1.4e-3+4*(SW-VF-VZ)/R11; drop=0.35+ineg*max(rser)
+ok(drop<0.6,f"-12 V rail at full load: {ineg*1e3:.0f} mA -> drop {drop:.2f} V (Schottky 0.35 V + {max(rser):.1f} ohm)")
 # ---------- headroom ----------
 print(f"\nGATE: IC7 gain {1+R14/R15:.0f} -> input clips above +-{SW/(1+R14/R15):.2f} V (TL074H swing +-{SW} V assumed)")
 # ---------- power budget (estimate) ----------

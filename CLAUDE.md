@@ -11,5 +11,6 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 206 互動式 HTML BOM：`206/tools/gen_ibom.py`（KiCad 內附 python3）→ `206/docs/bom/206_ibom.html`；用 KiCad 7 已安裝的 InteractiveHtmlBom，在暫存資料夾修補後執行，不動到外掛本身
 - 292 網表的來源是 `292/tools/gen_netlist.py`；不要手改 `292/docs/netlist.csv`。改完跑 `python3 -I 292/tools/gen_netlist.py && python3 -I 292/tools/check_292.py`，必須 ALL PASS（需要 numpy）
 - 292 電路圖由 `292/tools/gen_kicad.py` 產生（會覆蓋 `292/kicad/292.kicad_sch`；使用者手改後不可再跑）；改完跑 `python3 -I 292/tools/check_kicad.py`，必須 ALL PASS
+- 292 PCB 由 `292/tools/gen_pcb.py` 產生（會覆蓋 `292/kicad/292.kicad_pcb`；手改後會拒絕覆蓋，勿加 `--force`；完整佈線約 1 小時，放背景跑）；改完跑 `292/tools/check_pcb.py`，必須 ALL PASS。兩者都用 KiCad 內附 python3。選項：`seed=`（預設 5）、`gap=`（背面零件間距，預設 0.5 mm）、`out=`（試繞板寫到別處）、`tracks=`（沿用同一 seed/gap 舊板的走線，略過首次佈線）
 - `reference/` 唯讀
 - KiCad CLI：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`

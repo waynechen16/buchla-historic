@@ -10,14 +10,14 @@ from fontTools.pens.boundsPen import BoundsPen
 W,H=80.90,128.5; CX=W/2
 COL=[23.9,38.3,52.7,67.1]                 # channel columns A-D (original: 0.30/0.48/0.66/0.83 of the width)
 X_CV=8.0                                   # CV jacks, left column
-Y_OU,Y_OL=16.3,29.3                         # outputs: upper row left of the channel line, lower row (and ALL) right of it
+Y_OU,Y_OL=16.5,29.5                         # outputs: upper row left of the channel line, lower row (and ALL) right of it
 OUT_DX=3.6
-Y_MODE,Y_IN=100.0,112.0
-Y_CV=[42.5,56.0,76.0,89.5]                 # CV jacks A-D (gap between B and C for the label, as on the original)
-Y_KNOB=[45.0,59.0,73.0,87.0]               # knobs step down diagonally
+Y_MODE,Y_IN=99.0,110.8                    # IN 110.8 / OUT 16.5 as 206: jack pads stay 0.4 mm inside the board
+Y_CV=[43.5,57.5,74.5,88.5]                 # CV jacks A-D, >= 14 mm apart (stacked jack pads); gap between B and C for the label, as on the original
+Y_KNOB=[44.5,58.3,72.1,85.9]               # knobs step down diagonally
 KNOB_D,KNOB_CAP=16.0,9.0                   # knob skirt / cap diameter (front)
 LED_DX,LED_DY=6.6,2.9                      # mode LEDs: right of the toggle, lopass above, gate below
-RULES=[6.0,36.5,94.0,106.0,121.5]
+RULES=[6.0,36.5,94.0,105.5,121.5]
 BOARD=(10.0,118.8)                         # usable PCB height between the rails (as 206)
 SCREW=[(x,y) for x in(7.5,7.5+13*5.08) for y in(3,125.5)]; RACK=(5.6,3.2)
 INK,AL="#1f4389","#d9d7d1"
@@ -44,6 +44,10 @@ ok(min(b[1] for b in RB)>=0.5 and max(b[3] for b in RB)<=W-0.5,f"bodies inside p
 front=[(n,x,y,4.0) for n,x,y,b in rear if b in(JB,TB)]+[(n,x,y,KNOB_D/2) for n,x,y,b in rear if b is PB]+[(n,x,y,1.9) for n,x,y,b in rear if b is LB]
 fg=min((math.hypot(a[1]-b[1],a[2]-b[2])-a[3]-b[3],a[0],b[0]) for i,a in enumerate(front) for b in front[i+1:])
 ok(fg[0]>=0.8,f"front (nuts r4, knobs r{KNOB_D/2:g}, LED rims): min gap {fg[0]:.2f} mm ({fg[1]} - {fg[2]})")
+# PCB pads of the jacks (WQP518MA footprint: T 4.92 above the barrel, TN 3.38 and S 6.48 below), pads of different jacks >= 0.5 mm apart
+JP=[(n,x,y+dy,r) for n,x,y,b in rear if b is JB for dy,r in((-4.92,1.07),(3.38,1.07),(6.48,.97))]
+pg=min((math.hypot(a[1]-c[1],a[2]-c[2])-a[3]-c[3],a[0],c[0]) for i,a in enumerate(JP) for c in JP[i+1:] if a[0]!=c[0])
+ok(pg[0]>=0.5,f"jack pads (PCB): min gap {pg[0]:.2f} mm ({pg[1]} - {pg[2]})")
 ok(all(abs(y-r)>4.5 for r in RULES for n,x,y,b in rear if b in(JB,TB) and n[:3]!="CV "),"no rule line runs under a nut")
 # ---------------- outlined text (as 206) ----------------
 SF="/System/Library/Fonts/Supplemental/"
@@ -70,11 +74,11 @@ def ink():
     for x in COL: o+= [L(x,Y_IN,x,Y_OL+5.0),arrow(x,Y_OL+4.7)]                  # channel lines, input up past the rule to just under the lower outputs
     for c,y,ky,x in zip("ABCD",Y_CV,Y_KNOB,COL):                                    # CV jack -> its knob
         o+= [P([(X_CV,y),(X_CV,ky) if abs(ky-y)>.1 else (X_CV,y),(x,ky)]),text(c,X_CV+5.4,ky-1.0,2.2,"start")]
-    o+= [text(s,2.6,63.4+3.2*i,2.3,"start") for i,s in enumerate(("CONTROL","VOLTAGE","INPUTS"))]
+    o+= [text(s,2.6,64.0+3.2*i,2.3,"start") for i,s in enumerate(("CONTROL","VOLTAGE","INPUTS"))]
     o+= [text("zero",COL[3]-7.8,Y_KNOB[3]+5.8,1.9,"end"),text("max",W-1.5,Y_KNOB[3]+5.8,1.9,"end")]       # beside the knob skirt, as on the reissue
-    o+= [text(ch,2.6+1.3*i,96.9+2.6*i,2.2,"start") for i,ch in enumerate("MODE")]
-    o+= [text(s,9.0,97.6+2.5*i,1.9,"start") for i,s in enumerate(("lopass","combo","gate"))]
-    o+= [text("SIGNAL",2.6,111.0,2.3,"start"),text("INPUTS",2.6,114.3,2.3,"start")]
+    o+= [text(ch,2.6+1.3*i,96.6+2.5*i,2.2,"start") for i,ch in enumerate("MODE")]
+    o+= [text(s,9.0,97.0+2.5*i,1.9,"start") for i,s in enumerate(("lopass","combo","gate"))]
+    o+= [text("SIGNAL",2.6,109.8,2.3,"start"),text("INPUTS",2.6,113.1,2.3,"start")]
     o+= [text(c,x-6.6,Y_IN+1.0,2.2) for c,x in zip("ABCD",COL)]
     return "".join(o)
 def holes(f,s="none"):

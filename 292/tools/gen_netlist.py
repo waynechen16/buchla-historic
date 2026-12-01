@@ -22,7 +22,7 @@ CH="ABCD"
 for k,c in enumerate(CH):
     o=30*k; n=lambda s:f"{s}_{c}"
     # control path: panel OFFSET + CV jack -> IC9 inverting summer with the LED inside the loop
-    add(f"RV{1+o}","10k lin","1977",p1="V+",p2=n("W"),p3="AGND",pMP="AGND")          # 1977: from +15 V
+    add(f"RV{1+o}","10k lin","1977",p1="AGND",p2=n("W"),p3="V+",pMP="AGND")          # 1977: from +15 V. Pin 3 = CW end: clockwise = max (panel zero left, max right)
     add(f"R{2+o}","120k (1977: 150k)","1977",p1=n("W"),p2=n("SUM"))                  # +12 V knob still reaches the knee
     add(f"R{3+o}","470k","1977",p1=n("CVJ"),p2=n("CVC"))
     add(f"C{1+o}","2n0","1977",p1=n("CVC"),p2=n("SUM"))                              # scan reads ".002" (TW redraw: 2.0n)
@@ -35,9 +35,9 @@ for k,c in enumerate(CH):
     add(f"R{11+o}","330 (1977: 470)","1977",p1=n("DRV"),p2=n("LK"))                  # +-12 V: ~14 mA full open
     add(f"VC{1+k}","VTL5C3/2","1977",p1=n("LK"),p2=n("X"),p3=n("BUF"),p4=n("NA"),p5=n("NB"))   # KiCad VTL5Cx2: 1 LED-, 2 LED+, 3/5 LDR ends, 4 common
     # audio path
-    add(f"C{3+o}","1u","1977",p1=n("INJ"),p2=n("INB"))
+    add(f"C{3+o}","1u","1977",p1=n("INJ"),p2=n("INC"))
     add(f"R{13+o}","100k","1977",p1=n("INJ"),p2="AGND")
-    add(f"R{12+o}","100k","1977",p1=n("INB"),p2="AGND")
+    add(f"R{12+o}","100k","1977",p1=n("INC"),p2="AGND")
     add(f"R{14+o}","15k","1977",p1=n("BUF"),p2=n("FB7"))
     add(f"R{15+o}","15k","1977",p1=n("FB7"),p2=n("SG"))                               # GATE: to AGND -> IC7 gain 2
     add(f"C{6+o}","220p","1977",p1=n("NA"),p2="AGND")                                 # drawn as a second "C3"
@@ -73,26 +73,32 @@ for k,c in enumerate(CH):
     add(f"U{k+1}","TL074H","new",**d)
 add("R124","10k","1977",p1="SUMN",p2="AGND"); add("R128","30k","1977",p1="ALLO",p2="SUMN"); add("R126","1k","1977",p1="ALLO",p2="ALLJ")
 add("J13","3.5mm jack","new",pT="ALLJ",pTN="NC",pS="AGND")
-# ---- mode switches: U5-U7 DG412 (quad SPST, on = logic high). U5 = ch A, U6 = ch B, U7 = ch C, switch 4 of each = ch D ----
+# ---- mode switches: U5-U8 DG412 (quad SPST, on = logic high), one per channel (A-D); switch 4 spare: IN, S and D to AGND (off) ----
 #   per channel: gain (S=SG, D=AGND, IN=GATE), shunt (S=SS, D=AGND, IN=GATE), lopass (S=SC, D=OUT, IN=LP)
 sw=lambda c:[(f"SG_{c}","AGND",f"GATE_{c}"),(f"SS_{c}","AGND",f"GATE_{c}"),(f"SC_{c}",f"OUT_{c}",f"LP_{c}")]
 pinS={1:(3,2,1),2:(14,15,16),3:(11,10,9),4:(6,7,8)}   # switch n: (S, D, IN) pins, SOIC-16
-for u,c in zip((5,6,7),"ABC"):
-    s=sw(c)+[sw("D")[u-5]]; d=dict(p4="V-",p5="AGND",p12="VL",p13="V+")
+for u,c in zip((5,6,7,8),CH):
+    s=sw(c)+[("AGND","AGND","AGND")]; d=dict(p4="V-",p5="AGND",p12="VL",p13="V+")
     for i,(S,D,IN) in enumerate(s,1):
         a,b,g=pinS[i]; d[f"p{a}"]=S; d[f"p{b}"]=D; d[f"p{g}"]=IN
     add(f"U{u}","DG412","new",**dict(sorted(d.items(),key=lambda t:int(t[0][1:]))))
 # ---- power: series convention (Schottky + 10R + 10u per rail); three grounds meet only at the connector ----
 add("J14","2x5 Eurorack power","new",**{f"p{i}":("-12V" if i<3 else "+12V" if i>8 else "PGND") for i in range(1,11)})
 add(new("D"),"B5819W","new",pA="+12V",pK="P12F"); add(new("D"),"B5819W","new",pA="N12F",pK="-12V")
-add(new("R"),"10R","new",p1="P12F",p2="V+"); add(new("R"),"10R","new",p1="N12F",p2="V-")
-add(new("C"),"10u","new",p1="V+",p2="PGND"); add(new("C"),"10u","new",p1="PGND",p2="V-")
+add(new("R"),"2R2","new",p1="P12F",p2="V+"); add(new("R"),"2R2","new",p1="N12F",p2="V-")   # review F5: 10R dropped 0.8 V at -12 V (LED current); 292B used 2.2R
+add(new("C"),"22u","new",p1="V+",p2="PGND"); add(new("C"),"22u","new",p1="PGND",p2="V-")
 add(new("R"),"0R","new",p1="AGND",p2="PGND")      # star tie: audio ground
 add(new("R"),"0R","new",p1="LGND",p2="PGND")      # star tie: B2920C "N" (LED currents, mode logic)
-add("U8","78L05","new",p1="VL",p2="LGND",p3="V+")   # SOT-89: 1 OUT, 2 GND, 3 IN   # +5 V logic for DG412 VL and the mode lines
+add("U9","78L05","new",p1="VL",p2="LGND",p3="V+")   # SOT-89: 1 OUT, 2 GND, 3 IN   # +5 V logic for DG412 VL and the mode lines
 add(new("C"),"1u","new",p1="V+",p2="LGND"); add(new("C"),"1u","new",p1="VL",p2="LGND")
-for u in range(1,8):
+for u in range(1,9):
     add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")
+# ---- design review 2026-11-30 (SPEC 10): added after the first layout, numbered after the power parts so earlier refs stay ----
+for c in CH:
+    add(new("R"),"1k","new",p1=f"INC_{c}",p2=f"INB_{c}")      # F6: into IC7 (+); limits clamp current (hot-plug, unpowered module)
+    add(new("R"),"4M7","new",p1=f"SC_{c}",p2="AGND")          # F4a: DC path for the C4 switch side while LOPASS is off (no pop)
+add(new("D"),"B5819W","new",pA="VL",pK="V+")                   # F3: VL never above V+ at power-down (DG412 abs max, 78L05 reverse)
+for u in range(5,9): add(new("C"),"100n","new",p1="VL",p2="AGND")   # F3: DG412 VL pin (GND pin = AGND)
 for i,nn in enumerate(("V+","V-","VL","AGND","LGND","PGND","X_A","X_B","X_C","X_D"),1): add(f"TP{i}",nn,"new",p1=nn)
 # ---- purchasing spec (blank mpn = still to choose) ----
 def spec(ref,val,org):
@@ -100,12 +106,12 @@ def spec(ref,val,org):
     if ref.startswith("RV") and "trim" in val: return "20k cermet trimmer, SMD 4 mm, top adjust","Bourns 3314J-1-203E"
     if ref.startswith("RV"): return "10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",""
     if val=="0R": return "0R 0805 net tie",""
-    if ref in("R27","R57","R87","R117","R28","R58","R88","R118","R126") or val=="10R": return "1% 1206 >=0.25W (output short / inrush)",""
+    if ref in("R27","R57","R87","R117","R28","R58","R88","R118","R126") or val=="2R2" or ref in("R11","R41","R71","R101"): return "1% 1206 >=0.25W (output short / inrush / LED current)",""
     if ref[0]=="R": return "1% 0805",""
     if val in("220p","4n7","910p"): return "C0G/NP0 50V 1206, 2% (sets the tone)",""
     if val in("100p","22p","2n0"): return "C0G/NP0 50V 0805",""
     if val=="1u" and org=="1977": return "PET film 63V, 5 mm pitch, body 7.2x4.5 max","WIMA MKS2 1u (body to confirm)"
-    if val=="10u": return "aluminium electrolytic 35V SMD 5x5.4","UWT1V100MCL1GB"
+    if val=="22u": return "aluminium electrolytic 25V+ SMD 5x5.4 (part to choose)",""
     if val in("1u","100n"): return "X7R 50V 0805",""
     if val=="TL074H": return "SOIC-14; JFET input required (4.7M at IC8 input)","TL074HIDR"
     if val=="DG412": return "SOIC-16, on = logic high, VL = +5 V","DG412DY (Renesas/Vishay/Maxim)"
