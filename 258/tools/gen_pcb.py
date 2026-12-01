@@ -19,6 +19,7 @@ first: it fixes the socket pins the card's headers must meet).
               is locked while Freerouting runs). Hand edits to unchanged parts survive. Commit before and after.
 A full run refuses to overwrite a board edited by hand (no --force on purpose: use --update, or delete the file).
 """
+import os
 import hashlib, json, math, pathlib, re, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 import pcbnew
@@ -33,9 +34,16 @@ PCB = ROOT / f"kicad/258-{WHICH}.kicad_pcb"
 STAMP = ROOT / f"kicad/.258-{WHICH}_pcb.sha256"
 LINKF = ROOT / "kicad/.258_link_pads.json"             # socket pad positions, written by `control`
 UPDATE = "--update" in sys.argv
+ONE_SIDE = "--one-side" in sys.argv                    # VCO card trial: every part on the back, only the headers on the front
+if ONE_SIDE:                                           # the trial has its own board file; 258-vco.kicad_pcb is not touched
+    PCB = ROOT / "kicad/258-vco-oneside.kicad_pcb"
+    STAMP = ROOT / "kicad/.258-vco-oneside_pcb.sha256"
 if UPDATE and not PCB.exists():
     sys.exit(f"--update needs an existing {PCB.name}")
-if not UPDATE and PCB.exists() and (not STAMP.exists() or STAMP.read_text() != hashlib.sha256(PCB.read_bytes()).hexdigest()):
+FROM = ONE_SIDE and "--from-board" in sys.argv         # placement and texts as they are in the (hand-placed) board file
+if FROM and not PCB.exists():
+    sys.exit(f"--from-board needs {PCB.name}")
+if not UPDATE and not FROM and "--plot-only" not in sys.argv and PCB.exists() and (not STAMP.exists() or STAMP.read_text() != hashlib.sha256(PCB.read_bytes()).hexdigest()):
     sys.exit(f"{PCB.name} was edited after generation; not overwriting (use --update to keep its copper)")
 
 OFF = (50.0, 30.0)
@@ -58,6 +66,8 @@ for line in (ROOT / "tools/gen_panel.py").read_text().splitlines():
 XJ, XO, DY = g["XJ"], g["XO"], g["DY"]
 X0, X1, (Y0, Y1) = 0.45, 80.45, g["BOARD"]
 CARD_H = 40.0                                          # two cards DY = 57 apart leave a 17 mm slot for the power ribbon
+if ONE_SIDE:
+    CARD_H = 44.0                                      # one-side trial: 4 mm taller (13 mm ribbon slot; the control board's J301 starts at y 54.2)
 if WHICH == "vco":
     Y1 = Y0 + CARD_H                                   # card 1: y 10.0 - 50.0; card 2 is the same, DY lower
 
@@ -185,7 +195,8 @@ else:
     LINK = json.loads(LINKF.read_text())
     P["J110"] = ("H", *LINK["J109"]["1"])
     P["J113"] = ("H", *LINK["J112"]["1"])
-    R = [13.2 + 5.0 * k + (1.0 if k else 0) for k in range(9)]   # row centres; 1 mm more under the trimmers for their names
+    R = [13.2 + 5.0 * k + ((1.6 if ONE_SIDE else 1.0) if k else 0) for k in range(9)]   # row centres; 1 mm more under the trimmers for their names
+    ROWS = R
     TRIM = {"R170": (11.0, "1V/OCT"), "R110": (17.0, "OFFSET"), "R119": (37.0, "HF"), "R145": (62.0, "SHAPE 0"), "R161": (68.0, "SINE")}
     for ref, (x, _) in TRIM.items():
         put("trim", ref, x, R[0])                      # all five trimmers in one line along the top edge
@@ -193,30 +204,46 @@ else:
     put("summing", "IC101", 17.0, R[2])
     lay("summing", R[1], 24.0, "R112 R113 R115 C107")
     lay("summing", R[3], 24.0, "C108 R109 R114 R117")
-    lay("summing", R[2], 24.0, "R104 R103 R111 R169 R102 R101", "F")
+    if not ONE_SIDE:
+        lay("summing", R[2], 24.0, "R104 R103 R111 R169 R102 R101", "F")
     # expo: THAT340, the PTC at its pin 2, the integrator cluster right below it
-    put("expo", "IC103", 37.0, 26.7)
-    put("expo", "R118", 42.0, 25.0); put("expo", "C111", 44.2, 25.0)
+    D1 = .6 if ONE_SIDE else 0
+    put("expo", "IC103", 37.0, 26.7 + D1)
+    put("expo", "R118", 42.0, 25.0 + D1); put("expo", "C111", 44.2, 25.0 + D1)
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 43.6, "C103 Q105 Q102 Q103")
     put("expo", "C101", 48.8, 16.30, "B", 0)           # FM coupling: WIMA MKS2 4.7 uF film, 7.2 x 11 mm, between the HF and SHAPE 0 trimmers
-    lay("expo", R[1], 43.6, "R121 C112 R116 R120B R120", "F")
-    lay("expo", R[2], 43.6, "R125 R128 R126 C102 R168", "F")
-    lay("expo", R[3], 43.6, "R123 R124 R129 R130", "F")
+    if not ONE_SIDE:
+        lay("expo", R[1], 43.6, "R121 C112 R116 R120B R120", "F")
+        lay("expo", R[2], 43.6, "R125 R128 R126 C102 R168", "F")
+        lay("expo", R[3], 43.6, "R123 R124 R129 R130", "F")
     # core
     lay("core", R[2], 56.0, "Q106 Q107")
     lay("core", R[4], 56.0, "Q108 Q109")
-    lay("core", R[2], 56.0, "R131 R132 R133", "F")
-    lay("core", R[3], 56.0, "R135 R136 R127", "F")
-    lay("core", R[4], 56.0, "R138 R139", "F")
+    if not ONE_SIDE:
+        lay("core", R[2], 56.0, "R131 R132 R133", "F")
+        lay("core", R[3], 56.0, "R135 R136 R127", "F")
+        lay("core", R[4], 56.0, "R138 R139", "F")
     # shaper and output
     put("shaper", "IC104", 65.0, R[2])
     put("shaper", "R165", 71.3, R[2])
     lay("shaper", R[1], 72.0, "R141 R163 C104 C109")
     lay("shaper", R[3], 72.0, "C110 R142 R153 R162")
     lay("shaper", R[5], 72.0, "Q111 Q110 D102 D103")
-    lay("shaper", R[4], 72.0, "R152 R151 R105 R146 R147 R148", "F")
-    lay("shaper", R[5], 72.0, "R156 R157 R154 R155 R159 R160", "F")
+    if not ONE_SIDE:
+        lay("shaper", R[4], 72.0, "R152 R151 R105 R146 R147 R148", "F")
+        lay("shaper", R[5], 72.0, "R156 R157 R154 R155 R159 R160", "F")
+    else:                                              # the 40 front parts moved into the free spots of the back rows
+        lay("summing", R[4], 24.0, "R104 R103 R111 R169 R102 R101")          # under the summing block
+        lay("expo", R[1], 32.6, "R121 C112 R116")                           # between summing and the THAT340
+        lay("expo", R[2], 32.6, "R120B R120 R125")
+        lay("expo", R[3], 32.6, "R128 R126 C102")
+        lay("expo", R[5], 30.4, "R168 R123 R124 R129 R130")                 # left of the jumpers' SAW / SQ words
+        lay("core", R[3], 56.0, "R131 R132 R133 R135 R136")                 # between the two transistor pairs
+        lay("core", R[3], 62.8, "R127 R138 R139")                           # beside IC104, next to the core
+        lay("shaper", R[4], 72.0, "R152 R151 R105 R146 R147 R148")
+        lay("shaper", R[1], 62.8, "R156 R157 R154")                         # beside IC104
+        lay("shaper", R[1], 79.0, "R155 R159 R160")                         # above the right header
     # waveform jumpers along the bottom edge, lying down, JP101 - JP103 left to right as seen from the back;
     # pin 1 = SAW, pin 3 = SQUARE, and each one's two resistors stand right above those pins
     for jp, saw, sq, x in (("JP103", "R158", "R171", 34.6), ("JP102", "R144", "R143", 43.6), ("JP101", "R134", "R140", 52.6)):
@@ -227,7 +254,51 @@ else:
     # summing amplifier that uses them
     put("power", "C105", 61.6, 46.5, "B", 180); put("power", "C106", 69.8, 46.5, "B", 180)
     put("power", "R166", 75.6, 47.0); put("power", "R167", 78.1, 47.0)
-    lay("power", R[5], 26.0, "C116 R175 U102 1.0 C115 R174 U101")
+    if ONE_SIDE:                                       # the references go down into the free corner
+        lay("power", 45.4, 26.0, "C116 R175 U102 1.0 C115 R174 U101")
+    else:
+        lay("power", R[5], 26.0, "C116 R175 U102 1.0 C115 R174 U101")
+if WHICH == "vco" and ONE_SIDE:
+    # ---- trial: every part on the back, only the two headers on the front. Rows spaced so that each part's
+    #      reference fits right over it (rows 1, 2) or right under it (rows 3 - 5): a 1.2 mm strip per row, and
+    #      0.6 mm between parts so that neighbouring references do not touch.
+    P.clear(); BLOCK_OF.clear(); FREE.clear()
+    GAP = .6
+    P["J110"] = ("H", *LINK["J109"]["1"]); P["J113"] = ("H", *LINK["J112"]["1"])
+    R = ROWS = [13.2, 20.45, 25.35, 30.0, 34.9, 40.1]
+    for ref, (x, _) in TRIM.items():
+        put("trim", ref, x, R[0])
+    put("summing", "IC101", 17.0, R[2] - .15)
+    lay("summing", R[1], 24.0, "R112 R113 R115 C107")
+    lay("summing", R[3], 21.7, "C108 R109 R114 R117")                       # centred under IC101
+    lay("summing", R[4], 21.7, "R104 R103 R111 R169 R102 R101")
+    put("expo", "IC103", 37.0, 27.7)
+    put("expo", "R118", 42.0, R[2]); put("expo", "C111", 44.5, R[2])
+    lay("expo", R[1], 43.6, "Q101 Q112 D101")
+    lay("expo", R[4], 41.0, "C103 Q105 Q102 Q103")      # C103 is tall: clear of the core row above it
+    put("expo", "C101", 49.5, 14.6, "B", 90)           # lying down along the top edge
+    lay("expo", R[1], 32.0, "R121 C112 R116")
+    lay("expo", R[2], 32.3, "R120B 0.5 R120 R125")      # room for the five-letter name
+    lay("expo", R[3], 32.0, "R128 R126 C102")
+    lay("expo", R[5], 30.4, "R168 R123 R124 R129 R130")
+    lay("core", R[2], 56.0, "Q106 Q107")
+    lay("core", R[4], 56.0, "Q108 Q109")
+    lay("core", R[3], 53.9, "R131 R132 R133 R135 R136")
+    lay("core", R[3], 61.4, "R127 R138 R139")
+    put("shaper", "IC104", 65.0, R[2] - .15); put("shaper", "R165", 71.3, R[2])
+    lay("shaper", R[1], 71.9, "R141 R163 C104 C109 R156 R157 R154")
+    lay("shaper", R[1], 79.4, "R155 R159 R160")
+    lay("shaper", R[3], 72.0, "C110 R142 R153 R162")
+    lay("shaper", R[4], 72.0, "R152 R151 R105 R146 R147 R148")
+    lay("shaper", R[5], 72.0, "Q111 Q110 D102 D103")
+    # jumpers on the bottom edge; SAW / SQ printed right above each jumper's end pins, the two resistors above the words
+    for jp, saw, sq, x in (("JP103", "R158", "R171", 34.6), ("JP102", "R144", "R143", 43.6), ("JP101", "R134", "R140", 52.6)):
+        put("shaper", jp, x, 47.6, "B", 90)
+        put("shaper", saw, x + 2.54, 42.75)
+        put("shaper", sq, x - 2.54, 42.75)
+    put("power", "C105", 61.6, 46.5, "B", 180); put("power", "C106", 69.8, 46.5, "B", 180)
+    put("power", "R166", 75.6, 47.0); put("power", "R167", 78.1, 47.0)
+    lay("power", 45.4, 26.0, "C116 R175 U102 1.0 C115 R174 U101")
 assert set(P) == set(FP), sorted(set(P) ^ set(FP))
 
 
@@ -291,6 +362,46 @@ for _ in range(3):                                     # R / C: the end-for-end 
         P[ref] = P[ref][:3] + (best[1],)
         place(ref)
 print(f"ratsnest {sum(math.hypot(a[0] - c[0], a[1] - c[1]) for _, a, c in ratsnest()):.0f} mm")
+
+
+if FROM:                                               # the hand-placed board decides: side, turn and position of every part
+    OLDB = pcbnew.LoadBoard(str(PCB))
+    OLDF = {f.GetReference(): f for f in OLDB.GetFootprints()}
+    assert set(OLDF) == set(FP), sorted(set(OLDF) ^ set(FP))
+    for ref, fp in FP.items():
+        o_ = OLDF[ref]
+        assert o_.GetFPID().GetLibItemName().wx_str() == fp.GetFPID().GetLibItemName().wx_str(), ref
+        if fp.IsFlipped() != o_.IsFlipped():
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+        fp.SetOrientationDegrees(o_.GetOrientationDegrees()); fp.SetPosition(o_.GetPosition())
+        for q in fp.Pads():                            # the same pad in the same place, or the footprint differs
+            oq = o_.FindPadByNumber(q.GetNumber())
+            assert oq and (oq.GetPosition() - q.GetPosition()).EuclideanNorm() < 2000, (ref, q.GetNumber())
+    for h_ in ("J110", "J113"):                        # the headers still meet the control board's sockets
+        want = LINK[{"J110": "J109", "J113": "J112"}[h_]]["1"]; got = back(FP[h_].FindPadByNumber("1").GetPosition())
+        assert math.hypot(want[0] - got[0], want[1] - got[1]) < .01, (h_, want, got)
+    print(f"placement taken from {PCB.name}; ratsnest {sum(math.hypot(a[0] - c[0], a[1] - c[1]) for _, a, c in ratsnest()):.0f} mm")
+
+
+def texts_from_board():
+    """--from-board: every reference and every free text exactly as in the hand-placed board"""
+    for ref, fp in FP.items():
+        fp.Value().SetVisible(False)
+        t, o_ = fp.Reference(), OLDF[ref].Reference()
+        t.SetLayer(o_.GetLayer()); t.SetMirrored(o_.IsMirrored()); t.SetKeepUpright(o_.IsKeepUpright())
+        t.SetTextSize(o_.GetTextSize()); t.SetTextThickness(o_.GetTextThickness()); t.SetVisible(o_.IsVisible())
+        t.SetHorizJustify(o_.GetHorizJustify()); t.SetVertJustify(o_.GetVertJustify())
+        t.SetTextAngle(o_.GetTextAngle()); t.SetPosition(o_.GetPosition())
+    n_ = 0
+    for o_ in OLDB.GetDrawings():
+        if isinstance(o_, pcbnew.PCB_TEXT):
+            t = pcbnew.PCB_TEXT(b)
+            t.SetText(o_.GetText()); t.SetLayer(o_.GetLayer()); t.SetMirrored(o_.IsMirrored()); t.SetIsKnockout(o_.IsKnockout())
+            t.SetTextSize(o_.GetTextSize()); t.SetTextThickness(o_.GetTextThickness())
+            t.SetHorizJustify(o_.GetHorizJustify()); t.SetVertJustify(o_.GetVertJustify())
+            t.SetTextAngle(o_.GetTextAngle()); t.SetPosition(o_.GetPosition())
+            b.Add(t); n_ += 1
+    print(f"texts taken from the board: {len(FP)} references, {n_} free texts")
 
 
 # ---- outline ----
@@ -357,7 +468,7 @@ def freeroute(passes=40):
         assert pcbnew.ExportSpecctraDSN(b, str(dsn)), "DSN export failed"
         for attempt in range(3):                       # Freerouting 1.9 now and then throws in its batch thread and hangs:
             try:                                       # give it 10 minutes, then start it again
-                r_ = subprocess.run(["java", "-jar", FR, "-de", str(dsn), "-do", str(ses), "-mp", str(passes)],
+                r_ = subprocess.run(["java", "-jar", FR, "-de", str(dsn), "-do", str(ses), "-mp", str(passes), "-dct", "3"],   # -dct 3: the "start now?" dialog waits 3 s, not 20,
                                     capture_output=True, text=True, cwd=d, timeout=600)   # its logs/ stay in the temp dir
                 if ses.exists():
                     break
@@ -369,10 +480,11 @@ def freeroute(passes=40):
         assert pcbnew.ImportSpecctraSES(b, str(ses)), "SES import failed"
 
 
+REFTXT = (.7, .5, .1) if ONE_SIDE else (.8, .8, .12)  # reference text: height, width, line (one side: narrow, fits over its part)
 REV = "rev 0.2"
 TITLE = {"control": "258 DUAL OSC - CONTROL", "vco": "258 DUAL OSC - VCO CARD"}[WHICH]
 BODY = f"{REV}  2026-12\nrecreation of the Buchla 258\n(B2580C, 1973-09-03)\n(c) 2026 Wayne Chen\nCERN-OHL-S-2.0"
-HOME = {"control": (40.0, 113.0), "vco": (62.0, 46.0)}[WHICH]   # where the title block would like to be (panel mm)
+HOME = {"control": (40.0, 113.0), "vco": (14.0, 43.0) if ONE_SIDE else (62.0, 46.0)}[WHICH]   # where the title block would like to be (panel mm)
 # where it may go: the control board only where no card covers it (the ribbon slot, below card 2); the VCO card
 # anywhere on its back, else on its front
 AREA = {"control": [(Y0 + CARD_H, Y0 + DY), (Y0 + DY + CARD_H, Y1)], "vco": [(Y0, Y1)]}[WHICH]
@@ -448,24 +560,31 @@ def silk():
             t = pcbnew.PCB_TEXT(b)
             t.SetText(s_); t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True); t.SetPosition(V(x, y))
             t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(.15))
+            if ONE_SIDE:
+                t.SetIsKnockout(True)                  # white box, the letters left open
             b.Add(t); boxes[pcbnew.B_SilkS].append(R(t.GetBoundingBox(), .15))
         for ref, (x, s_) in TRIM.items():
-            word(s_, x, P[ref][2] + 3.25, .8)
+            word(s_, x, P[ref][2] + (3.2 if ONE_SIDE else 3.25), .7 if ONE_SIDE else .8)
         for r_ in ("JP101", "JP102", "JP103"):         # above each jumper's two resistors: which end is which
             for n_, s_ in (("1", "SAW"), ("3", "SQ")):
-                word(s_, back(FP[r_].FindPadByNumber(n_).GetPosition())[0], 39.7, .8)
+                word(s_, back(FP[r_].FindPadByNumber(n_).GetPosition())[0], 45.45 if ONE_SIDE else 39.7, .7 if ONE_SIDE else .8)
     title_block(b, boxes)
     ex = [X0 + OFF[0] + .6, Y0 + OFF[1] + .6, X1 + OFF[0] - .6, Y1 + OFF[1] - .6]
-    miss = []
-    for fp in sorted(FP.values(), key=lambda f: -f.GetPadCount()):
+    miss, FAR = [], {}
+    for fp in sorted(FP.values(), key=lambda f: (f.GetPadCount() if ONE_SIDE else -f.GetPadCount(), f.GetReference())):   # one side: the rows first
         fp.Value().SetVisible(False)
         t = fp.Reference(); l = pcbnew.B_SilkS if fp.IsFlipped() else pcbnew.F_SilkS
-        t.SetTextSize(pcbnew.VECTOR2I(mm(.8), mm(.8))); t.SetTextThickness(mm(.12)); t.SetKeepUpright(True)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(REFTXT[1]), mm(REFTXT[0]))); t.SetTextThickness(mm(REFTXT[2])); t.SetKeepUpright(True)
         cc = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd).BBox(); c = cc.GetCenter()
         best = None
         cx, cy = pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)
         near = [q for q in boxes[l] if q[2] > cx - 12 and q[0] < cx + 12 and q[3] > cy - 12 and q[1] < cy + 12]
-        for dd, ang, dx, dy in OFFS:                   # nearest free spot first
+        first = []
+        if ONE_SIDE:                                   # right over the part, else right under it, before anything else
+            t.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T)); t.SetPosition(c); tb = R(t.GetBoundingBox()); cr = R(cc)
+            up, dn = cr[1] - tb[3] + .25, cr[3] - tb[1] - .25          # the text may sit .25 mm into the courtyard (clear of the pads)
+            first = [(0, 0, dx, dy + e) for dy in ((up, dn) if cy - OFF[1] < ROWS[2] + 1 else (dn, up)) for e in (0, -.15 if dy < 0 else .15, -.3 if dy < 0 else .3, .15 if dy < 0 else -.15) for dx in (0, -.2, .2, -.4, .4)]
+        for dd, ang, dx, dy in first + OFFS:           # nearest free spot first
             t.SetTextAngle(pcbnew.EDA_ANGLE(ang, pcbnew.DEGREES_T))
             t.SetPosition(pcbnew.VECTOR2I(int(c.x + mm(dx)), int(c.y + mm(dy))))
             bb = R(t.GetBoundingBox())
@@ -474,9 +593,15 @@ def silk():
                 break
         if best:
             t.SetTextAngle(pcbnew.EDA_ANGLE(best[1], pcbnew.DEGREES_T)); t.SetPosition(best[2]); boxes[l].append(R(t.GetBoundingBox(), .1))
+            tb, cr = R(t.GetBoundingBox()), R(cc)
+            gap = math.hypot(max(0, tb[0] - cr[2], cr[0] - tb[2]), max(0, tb[1] - cr[3], cr[1] - tb[3]))
+            if gap > .6:
+                FAR[fp.GetReference()] = round(gap, 1)
         else:
             t.SetVisible(False); miss.append(fp.GetReference())
     print("no room for silk reference:", miss or "none")
+    if ONE_SIDE:
+        print(f"reference text {REFTXT[0]} x {REFTXT[1]} mm, line {REFTXT[2]} mm; more than 0.6 mm from its part:", FAR or "none")
 
 
 def thermals():
@@ -555,9 +680,31 @@ def placement_plot():
         if backview is not False:
             for n, a, c in ratsnest():
                 o.append(f'<line x1="{mx(a[0]):.2f}" y1="{a[1] + dy:.2f}" x2="{mx(c[0]):.2f}" y2="{c[1] + dy:.2f}" stroke="#333" stroke-opacity=".4" stroke-width=".1"/>')
+        if ONE_SIDE:                                                         # the silk texts as they would be printed
+            lay_ = pcbnew.B_SilkS if backview else pcbnew.F_SilkS
+            txts = [(f_.Reference(), f_.GetReference()) for f_ in FP.values() if f_.Reference().IsVisible() and f_.Reference().GetLayer() == lay_]
+            txts += [(t_, t_.GetText().split("\n")[0]) for t_ in b.GetDrawings() if isinstance(t_, pcbnew.PCB_TEXT) and t_.GetLayer() == lay_]
+            for t_, s_ in txts:
+                bb = t_.GetBoundingBox(); (tx0, ty0), (tx1, ty1) = back(pcbnew.VECTOR2I(bb.GetLeft(), bb.GetTop())), back(pcbnew.VECTOR2I(bb.GetRight(), bb.GetBottom()))
+                w_, h_ = tx1 - tx0, ty1 - ty0
+                cx, cy = mx((tx0 + tx1) / 2), (ty0 + ty1) / 2 + dy
+                multi = "\n" in t_.GetText()
+                if isinstance(t_, pcbnew.PCB_TEXT) and t_.IsKnockout():
+                    o.append(f'<rect x="{cx - w_ / 2:.2f}" y="{cy - h_ / 2:.2f}" width="{w_:.2f}" height="{h_:.2f}" fill="#1a3a8a"/>'
+                             f'<text x="{cx:.2f}" y="{cy + h_ * .25:.2f}" font-size="{h_ * .7:.2f}" textLength="{w_ * .8:.2f}" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="#fff">{s_}</text>')
+                    continue
+                o.append(f'<rect x="{cx - w_ / 2:.2f}" y="{cy - h_ / 2:.2f}" width="{w_:.2f}" height="{h_:.2f}" fill="#fff" fill-opacity=".85" stroke="#1a3a8a" stroke-width=".05"/>')
+                if multi:
+                    o.append(f'<text x="{cx:.2f}" y="{cy:.2f}" font-size="1.1" text-anchor="middle" fill="#1a3a8a">{s_} ...</text>')
+                elif h_ > w_:
+                    o.append(f'<text x="{cx:.2f}" y="{cy + w_ * .32:.2f}" font-size="{w_ * .9:.2f}" textLength="{h_ * .9:.2f}" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="#1a3a8a" transform="rotate(-90 {cx:.2f} {cy:.2f})">{s_}</text>')
+                else:
+                    o.append(f'<text x="{cx:.2f}" y="{cy + h_ * .32:.2f}" font-size="{h_ * .9:.2f}" textLength="{w_ * .9:.2f}" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="#1a3a8a">{s_}</text>')
         for ref, (x0, y0, x1, y1) in rects.items():
             fr = not FP[ref].IsFlipped()
             if backview is not None and fr == backview:
+                continue
+            if ONE_SIDE and FP[ref].Reference().IsVisible():
                 continue
             w, h = x1 - x0, y1 - y0
             fs = min(1.5, max(.85, (max(w, h)) / (len(ref) * .62)))
@@ -568,7 +715,7 @@ def placement_plot():
             else:
                 o.append(f'<text x="{cx:.2f}" y="{cy + fs * .35:.2f}" font-size="{fs:.2f}" text-anchor="middle" font-weight="bold"{rot}>{ref}</text>')
     o.append("</svg>")
-    out = ROOT / f"docs/pcb/258_{WHICH}_placement.svg"
+    out = ROOT / f"docs/pcb/258_{WHICH}_placement{'_one_side' if ONE_SIDE else ''}.svg"
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(o))
     with tempfile.TemporaryDirectory() as d:
@@ -718,6 +865,21 @@ def direct(only=None):
     print(f"sensitive-net straight links: {made} drawn, {skipped} left to the autorouter")
 
 
+def open_links():
+    """[(net, (x0, y0, x1, y1))] in board mm: the two ends of every link KiCad's DRC reports as unconnected"""
+    with tempfile.TemporaryDirectory() as d:
+        f = pathlib.Path(d) / "t.kicad_pcb"; j = pathlib.Path(d) / "d.json"
+        pcbnew.SaveBoard(str(f), b)
+        subprocess.run([CLI, "pcb", "drc", "--format", "json", "-o", str(j), str(f)], check=True, capture_output=True)
+        out = []
+        for u in json.loads(j.read_text()).get("unconnected_items", []):
+            ps = [(i["pos"]["x"], i["pos"]["y"]) for i in u["items"]]
+            m_ = re.search(r"\[([^\]]+)\]", u["items"][0]["description"])
+            if len(ps) == 2 and m_:
+                out.append((m_.group(1), (min(ps[0][0], ps[1][0]), min(ps[0][1], ps[1][1]), max(ps[0][0], ps[1][0]), max(ps[0][1], ps[1][1]))))
+        return out
+
+
 def route_all(first, tag):
     global NETPADS                                     # pad positions per net, read before Freerouting re-imports the board
     NETPADS = {}
@@ -728,14 +890,30 @@ def route_all(first, tag):
     for k in range(8):                                 # Freerouting sometimes leaves a link or two: go again; from the
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())   # third try on, rip a small open net up first
         left = open_nets()
-        print(f"{tag}: open nets after pass {k + 1}: {left or 'none'}")
+        print(f"{tag}: open nets after pass {k + 1}: {left or 'none'}", flush=True)
         if not left or left == ["AGND"]:               # AGND alone: the ground pours added next join it (check_pcb verifies)
             return
         if UPDATE and k == 1:                          # --update: the kept copper may be pushed aside after all
             for t in b.GetTracks():
                 t.SetLocked(False)
             print(f"{tag}: kept copper unlocked so Freerouting may move it for {left}")
-        if k >= 2:                                     # still open: rip up the copper in a corridor between
+        if FROM and k + 1 >= int(os.environ.get("STOP_AT", 99)):   # leave what is still open to be closed by hand
+            print(f"{tag}: stopping after pass {k + 1} with {left} open", flush=True)
+            return
+        if FROM:                                       # hand-placed trial: a corridor around the open link itself (not around
+            ripped = set()                             # every pad of its net, which for a supply rail is the whole card)
+            for n_, (x0_, y0_, x1_, y1_) in open_links():
+                if n_ == "AGND":
+                    continue
+                w = 3 + 2 * k
+                for t in list(b.GetTracks()):
+                    bb = t.GetBoundingBox()
+                    if t.Type() != pcbnew.PCB_VIA_T and keyof(t) in KEEP:
+                        continue
+                    if bb.GetRight() > mm(x0_ - w) and bb.GetLeft() < mm(x1_ + w) and bb.GetBottom() > mm(y0_ - w) and bb.GetTop() < mm(y1_ + w):
+                        ripped.add(t.GetNetname()); b.Remove(t)
+            print(f"{tag}: ripped up {3 + 2 * k} mm around the open link of {left}: {len(ripped)} nets to route again", flush=True)
+        elif k >= 2:                                   # still open: rip up the copper in a corridor between
             ripped = set()                             # the open pads (4 mm each side), route those nets again
             for n_ in [x for x in left if x != "AGND"]:   # AGND reaches everywhere: never rip a corridor for it
                 pp = NETPADS.get(n_, [])
@@ -744,7 +922,7 @@ def route_all(first, tag):
                 w = mm(4 + 2 * (k - 2))
                 x0_, x1_ = min(p_.x for p_ in pp) - w, max(p_.x for p_ in pp) + w
                 y0_, y1_ = min(p_.y for p_ in pp) - w, max(p_.y for p_ in pp) + w
-                for t in [t for t in b.Tracks()]:
+                for t in list(b.GetTracks()):
                     bb = t.GetBoundingBox()
                     if t.Type() != pcbnew.PCB_VIA_T and keyof(t) in KEEP:
                         continue
@@ -756,6 +934,8 @@ def route_all(first, tag):
 
 
 if "--plot-only" in sys.argv:                           # the placement plot and its checks only; no file of the board is touched
+    if ONE_SIDE:
+        silk()
     placement_plot()
     for d_, n, a, c in sorted(((math.hypot(a[0] - c[0], a[1] - c[1]), n, a, c) for n, a, c in ratsnest()), reverse=True)[:14]:
         print(f"  {d_:5.1f} mm  {n:14s} ({a[0]:.1f}, {a[1]:.1f}) - ({c[0]:.1f}, {c[1]:.1f})")
@@ -784,6 +964,8 @@ if "--title-only" in sys.argv:                          # the routed board on di
 write_pro()
 if WHICH == "control":
     LINKF.write_text(json.dumps({r: {q.GetNumber(): back(q.GetPosition()) for q in FP[r].Pads()} for r in ("J109", "J112")}, indent=1))
+if ONE_SIDE and "--place-only" in sys.argv:
+    silk()                                             # the unrouted trial board carries its texts, to be moved by hand
 placement_plot()
 if "--place-only" in sys.argv:
     save()
@@ -853,7 +1035,7 @@ e = .55
 BOX = [(X0 + e, Y0 + e), (X1 - e, Y0 + e), (X1 - e, Y1 - e), (X0 + e, Y1 - e)]
 for l in CU:
     pour("AGND", l, BOX)
-silk()
+texts_from_board() if FROM else silk()
 b.BuildConnectivity()
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 dangling()
