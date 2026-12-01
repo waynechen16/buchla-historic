@@ -66,6 +66,8 @@ for line in (ROOT / "tools/gen_panel.py").read_text().splitlines():
 XJ, XO, DY = g["XJ"], g["XO"], g["DY"]
 X0, X1, (Y0, Y1) = 0.45, 80.45, g["BOARD"]
 CARD_H = 40.0                                          # two cards DY = 57 apart leave a 17 mm slot for the power ribbon
+if ONE_SIDE:
+    CARD_H = 44.0                                      # one-side trial: 4 mm taller (13 mm ribbon slot; the control board's J301 starts at y 54.2)
 if WHICH == "vco":
     Y1 = Y0 + CARD_H                                   # card 1: y 10.0 - 50.0; card 2 is the same, DY lower
 
