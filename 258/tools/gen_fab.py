@@ -3,13 +3,15 @@
 
   fab/258-control_jlcpcb.zip   control board, 1 per module
   fab/258-vco_jlcpcb.zip       VCO card, 2 per module (the same board twice)
+  fab/258-panel_jlcpcb.zip     faceplate, 1 per module: 2.0 mm, white mask, black silkscreen; every hole and slot is on
+                               Edge.Cuts (milled), so its drill files are empty; order with "Remove Order Number"
 
 Gerbers with Protel extensions, no X2 / netlist attributes, soldermask subtracted from silk; drill in mm, absolute
 origin, PTH and NPTH separate, oval holes as G85 slots (all as JLCPCB asks for KiCad). Also prints the board size,
 smallest drill and hole counts read back from the files, for the order form.
-Run:  python3 -I 258/tools/gen_fab.py
+Run:  python3 -I 258/tools/gen_fab.py [control] [vco] [panel]      (no name = all three)
 """
-import pathlib, re, subprocess, tempfile, zipfile
+import pathlib, re, subprocess, sys, tempfile, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
@@ -17,7 +19,10 @@ LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge
 OUT = ROOT / "fab"
 OUT.mkdir(exist_ok=True)
 
-for name in ("control", "vco"):
+ALL = ("control", "vco", "panel")
+which = [a for a in sys.argv[1:] if not a.startswith("-")] or ALL
+assert set(which) <= set(ALL), f"boards: {ALL}"
+for name in which:
     pcb = ROOT / f"kicad/258-{name}.kicad_pcb"
     with tempfile.TemporaryDirectory() as d:
         subprocess.run([CLI, "pcb", "export", "gerbers", "-o", d, "-l", LAYERS, "--no-x2", "--no-netlist",
@@ -49,7 +54,8 @@ for name in ("control", "vco"):
                 elif cur and line.startswith("X"):
                     hits[cur] = hits.get(cur, 0) + 1
         sizes = sorted({v for k, v in tools.items() if hits.get(k)})
-        print(f"{z.relative_to(ROOT)}: {len(files)} files; board {(max(xs) - min(xs)) * scale:.2f} x {(max(ys) - min(ys)) * scale:.2f} mm; "
-              f"{sum(hits.values())} holes, drills {sizes[0]:.2f} .. {sizes[-1]:.2f} mm")
+        drills = f"{sum(hits.values())} holes, drills {sizes[0]:.2f} .. {sizes[-1]:.2f} mm" if sizes else \
+            f"no drilled holes; {len(re.findall(r'^G0?[23]', edge, re.M))} arcs on the outline layer (holes and slots are milled)"
+        print(f"{z.relative_to(ROOT)}: {len(files)} files; board {(max(xs) - min(xs)) * scale:.2f} x {(max(ys) - min(ys)) * scale:.2f} mm; {drills}")
         for f in files:
             print("   ", f.name)
