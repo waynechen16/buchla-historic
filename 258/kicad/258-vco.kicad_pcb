@@ -50,6 +50,7 @@
 		)
 		(capping no)
 		(filling no)
+		(grid_origin 64.38 50.1)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
@@ -94,7 +95,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R116"
-			(at -4.25 -3 0)
+			(at -4.39 0.095 90)
 			(layer "F.SilkS")
 			(uuid "da66d975-cbc0-4d0c-a6eb-368e1c709dfb")
 			(effects
@@ -290,7 +291,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C102"
-			(at -2.5 3.5 0)
+			(at 2.57 0.965 0)
 			(layer "F.SilkS")
 			(uuid "c3ece049-eded-4b9f-90b9-f8235c0d8c48")
 			(effects
@@ -486,7 +487,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R102"
-			(at -3.25 0.75 0)
+			(at -3.72 -0.045 90)
 			(layer "F.SilkS")
 			(uuid "f6fc0196-74ac-4e0b-8b69-b3cad4d32e24")
 			(effects
@@ -682,7 +683,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R169"
-			(at 4.75 -3 0)
+			(at 4 -0.005 90)
 			(layer "F.SilkS")
 			(uuid "0cd5bf89-2f2d-4a07-a2e6-db0fe37e780c")
 			(effects
@@ -878,7 +879,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R101"
-			(at 0 -1.75 90)
+			(at 4.1 0.215 90)
 			(layer "F.SilkS")
 			(uuid "43aaaf28-b707-4677-acf0-010d8fbbd92a")
 			(effects
@@ -1074,7 +1075,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R157"
-			(at -2.75 1.25 0)
+			(at -4.08 0.185 90)
 			(layer "F.SilkS")
 			(uuid "74027405-a872-478c-8fde-259aafdad27e")
 			(effects
@@ -1466,7 +1467,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R124"
-			(at 5 -2 0)
+			(at 4 -0.065 90)
 			(layer "F.SilkS")
 			(uuid "1ee414f7-00cf-4bcc-b5a2-334bba271ff0")
 			(effects
@@ -2246,7 +2247,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R152"
-			(at 5 1.75 90)
+			(at 4.04 0.035 90)
 			(layer "F.SilkS")
 			(uuid "8446b06d-0569-430c-9d62-ff8550eb0954")
 			(effects
@@ -2442,7 +2443,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R120B"
-			(at 3 -3 0)
+			(at 4.55 0.055 90)
 			(layer "F.SilkS")
 			(uuid "31238166-95c6-4731-a0b8-887a0ddc76c5")
 			(effects
@@ -2638,7 +2639,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R139"
-			(at -2.75 0 0)
+			(at -3.75 -0.005 90)
 			(layer "F.SilkS")
 			(uuid "b2c56823-2d27-460a-bad9-329add3cb65a")
 			(effects
@@ -3226,7 +3227,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R105"
-			(at 2.5 0 0)
+			(at 3.62 -0.035 90)
 			(layer "F.SilkS")
 			(uuid "382d80fe-201d-4221-846d-546d33bfdde7")
 			(effects
@@ -3422,7 +3423,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R159"
-			(at -2.75 -2.5 0)
+			(at -3.61 0.005 90)
 			(layer "F.SilkS")
 			(uuid "7d2d2610-1e2f-402d-a4a6-d54885f6b1b8")
 			(effects
@@ -3618,7 +3619,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R129"
-			(at 0 5.5 90)
+			(at 4.05 0.055 90)
 			(layer "F.SilkS")
 			(uuid "c4368914-1b57-4736-88f5-5ad401255e37")
 			(effects
@@ -3814,7 +3815,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R155"
-			(at 2.75 1.25 0)
+			(at 3.55 0.145 90)
 			(layer "F.SilkS")
 			(uuid "233ad763-8dd7-4ae3-b5ed-4f482c7fbf43")
 			(effects
@@ -4010,7 +4011,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R111"
-			(at 3.25 5 0)
+			(at -4.16 -0.135 90)
 			(layer "F.SilkS")
 			(uuid "9f769811-bba0-4077-b86e-4a0f2fa0b081")
 			(effects
@@ -4402,7 +4403,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R151"
-			(at 1.5 4 90)
+			(at 3.72 -0.025 90)
 			(layer "F.SilkS")
 			(uuid "4f7a3f98-d0fa-41a3-bd78-a98d2ea19ec5")
 			(effects
@@ -4598,7 +4599,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R130"
-			(at 2.5 -4.25 0)
+			(at -3.94 -0.265 90)
 			(layer "F.SilkS")
 			(uuid "1bbcb6bd-91c0-4707-a2f7-cb48df6a54c4")
 			(effects
@@ -4794,7 +4795,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R146"
-			(at -2.5 1.25 0)
+			(at -3.83 0.145 90)
 			(layer "F.SilkS")
 			(uuid "33a6a59c-95cc-43c0-ac65-1eb65fe4acba")
 			(effects
@@ -4990,7 +4991,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R168"
-			(at 0 -3.25 90)
+			(at -0.01 -1.785 90)
 			(layer "F.SilkS")
 			(uuid "62832bb5-0fec-472a-98e0-3504cf3f9f62")
 			(effects
@@ -5186,7 +5187,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R136"
-			(at 2.5 -3.75 0)
+			(at 2.48 0.065 0)
 			(layer "F.SilkS")
 			(uuid "ba1b829d-32d3-4e00-92ce-7464f72d6b54")
 			(effects
@@ -5382,7 +5383,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R133"
-			(at 0 -2.25 90)
+			(at 0.04 -1.685 90)
 			(layer "F.SilkS")
 			(uuid "17e50ce1-233c-404f-b1fd-26555358b454")
 			(effects
@@ -5578,7 +5579,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R147"
-			(at -4 0.5 0)
+			(at -3.93 -0.055 90)
 			(layer "F.SilkS")
 			(uuid "4d55b46d-43fa-4895-a2d3-344b668f1f40")
 			(effects
@@ -5774,7 +5775,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R125"
-			(at -1.75 -2.75 0)
+			(at 0.12 -1.795 90)
 			(layer "F.SilkS")
 			(uuid "a5e8accb-5a88-4304-aee7-a480116d81dd")
 			(effects
@@ -5970,7 +5971,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R103"
-			(at -2.5 -1.75 0)
+			(at -4.13 0.005 90)
 			(layer "F.SilkS")
 			(uuid "398330c6-a51e-423c-803f-297e7f07cb61")
 			(effects
@@ -6362,7 +6363,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C112"
-			(at -2.75 0 0)
+			(at -4.86 0.225 90)
 			(layer "F.SilkS")
 			(uuid "cab00a91-39c1-4f64-9d52-0ac5ece19fa6")
 			(effects
@@ -6558,7 +6559,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R154"
-			(at -2.75 0 0)
+			(at -3.87 -0.085 90)
 			(layer "F.SilkS")
 			(uuid "2c07fd46-0144-4acb-a791-ce78d379a937")
 			(effects
@@ -6754,7 +6755,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R128"
-			(at 0.75 -5.5 90)
+			(at 2.52 -0.685 180)
 			(layer "F.SilkS")
 			(uuid "c09216ff-b8ed-419f-81ce-9247411dcd75")
 			(effects
@@ -6950,7 +6951,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R156"
-			(at 0.25 -1.75 90)
+			(at 3.71 0.015 90)
 			(layer "F.SilkS")
 			(uuid "a31cbdb6-29df-49b7-96a9-a5bc1ac712d0")
 			(effects
@@ -7146,7 +7147,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R148"
-			(at -2.5 -1 0)
+			(at 3.57 -0.055 90)
 			(layer "F.SilkS")
 			(uuid "8154b475-fee7-4008-9957-5b0b8c3ed97e")
 			(effects
@@ -7925,7 +7926,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R123"
-			(at 0 1.75 90)
+			(at -4.05 0.075 90)
 			(layer "F.SilkS")
 			(uuid "8d9a84e2-9d5a-4a74-84df-95e194a56f4e")
 			(effects
@@ -8121,7 +8122,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R126"
-			(at 0 -6.25 90)
+			(at -2.52 -0.155 180)
 			(layer "F.SilkS")
 			(uuid "02703168-04b0-49e4-a4f7-a70f1a42b07d")
 			(effects
@@ -8317,7 +8318,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R104"
-			(at 0 1.75 90)
+			(at 4.19 -0.025 90)
 			(layer "F.SilkS")
 			(uuid "32b46929-a0c2-4e33-bc81-b3ea802a4772")
 			(effects
@@ -8513,7 +8514,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R138"
-			(at 0 1.75 90)
+			(at -3.49 -0.155 90)
 			(layer "F.SilkS")
 			(uuid "89e35b14-fe9c-4490-907e-8c0dca7268f7")
 			(effects
@@ -9174,7 +9175,7 @@
 		(descr "SOIC, 8 Pin (JEDEC MS-012AA, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_8.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "IC101"
-			(at -3.75 -3.5 0)
+			(at -5.64 0.06 0)
 			(layer "B.SilkS")
 			(uuid "0b049234-1b2f-40e6-9fdb-76f8771a6481")
 			(effects
@@ -9796,7 +9797,7 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R167"
-			(at -5.25 5 90)
+			(at -4.37 -1.07 90)
 			(layer "B.SilkS")
 			(uuid "ac6d3154-31ab-4e41-a142-d121347e2e63")
 			(effects
@@ -10428,7 +10429,7 @@
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "JP102"
-			(at 3.5 -2.54 90)
+			(at -0.71 -23.1 0)
 			(layer "B.SilkS")
 			(uuid "8f5adb38-aeba-4d3e-a986-c2630392a218")
 			(effects
@@ -10724,7 +10725,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R175"
-			(at -2.75 0 0)
+			(at -3.68 0.155 270)
 			(layer "B.SilkS")
 			(uuid "6f17c139-8a82-45d4-b3d7-fd0eb3dbf4f1")
 			(effects
@@ -11136,7 +11137,7 @@
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D101"
-			(at 3 -1.75 0)
+			(at -0.25 -1.935 270)
 			(layer "B.SilkS")
 			(uuid "c83acd01-f16b-4149-b070-2fd04f0f1474")
 			(effects
@@ -11471,7 +11472,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R112"
-			(at 0 -1.75 90)
+			(at 0.04 -1.715 90)
 			(layer "B.SilkS")
 			(uuid "913bf27a-ee1c-4bed-98a1-c218ab8e4df6")
 			(effects
@@ -11883,7 +11884,7 @@
 		(descr "SOD-323")
 		(tags "SOD-323")
 		(property "Reference" "D103"
-			(at -3 -1.75 0)
+			(at 3.96 -0.045 270)
 			(layer "B.SilkS")
 			(uuid "cd03d337-59e4-4756-97f7-9bb4de7dccba")
 			(effects
@@ -12208,9 +12209,9 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R115"
-			(at -2.5 4 0)
+			(at -0.01 -4.155 270)
 			(layer "B.SilkS")
-			(uuid "63b3b159-9144-4fdb-a342-e73635e2f341")
+			(uuid "11b29c6e-e11c-4500-ab52-867835aaf5ae")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -12223,7 +12224,7 @@
 			(at 0 -1.65 90)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "88b945e1-4090-48e8-91ec-d2d7b4f35d77")
+			(uuid "9e2025d5-d274-481a-a90a-cc60d23f5c9d")
 			(effects
 				(font
 					(size 1 1)
@@ -12236,7 +12237,7 @@
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "fb276458-6d8e-4f48-8f80-7930bd199b77")
+			(uuid "00596b07-4f87-4acc-b07d-3025a442cdd0")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12248,7 +12249,7 @@
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "d983698f-6b97-4016-8b41-cb55afefac6d")
+			(uuid "cf2fcc62-2fca-41df-b618-843e519096c6")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12414,7 +12415,7 @@
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "JP103"
-			(at 3.5 -2.54 90)
+			(at -0.83 -18.46 0)
 			(layer "B.SilkS")
 			(uuid "1c56c364-ecdf-4705-befa-b205cb6ec6b5")
 			(effects
@@ -13918,7 +13919,7 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "Q111"
-			(at -2.75 0 0)
+			(at 2.92 0.065 0)
 			(layer "B.SilkS")
 			(uuid "39719d0a-7e41-4d42-b8c2-fd16f6fffb2e")
 			(effects
@@ -14976,7 +14977,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C107"
-			(at 0 -2.75 0)
+			(at -0.05 -2.905 270)
 			(layer "B.SilkS")
 			(uuid "4e12c3f9-71c4-4c7f-8b53-71f6674ba099")
 			(effects
@@ -15182,7 +15183,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R144"
-			(at -3 2.25 90)
+			(at -0.15 1.66 90)
 			(layer "B.SilkS")
 			(uuid "bbae779b-a6a4-4881-935a-1c5ff6d2d831")
 			(effects
@@ -15388,7 +15389,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R158"
-			(at -3 2.25 90)
+			(at -0.05 1.71 90)
 			(layer "B.SilkS")
 			(uuid "ad1efe9a-a376-492b-96e0-533a30c1c2b5")
 			(effects
@@ -15800,7 +15801,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R113"
-			(at -2.5 -0.5 0)
+			(at -3.58 -1.015 270)
 			(layer "B.SilkS")
 			(uuid "97da7c3f-9400-4b3b-9c3c-db2581adb8f8")
 			(effects
@@ -16006,7 +16007,7 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "Q101"
-			(at 2.75 0 0)
+			(at 2.57 0.105 0)
 			(layer "B.SilkS")
 			(uuid "cfa1cf0b-54cc-40b3-8824-cb1fb33aec5c")
 			(effects
@@ -16858,7 +16859,7 @@
 		(descr "Potentiometer, vertical, Bourns 3224W, https://www.bourns.com/docs/Product-Datasheets/3224.pdf")
 		(tags "Potentiometer vertical Bourns 3224W")
 		(property "Reference" "R110"
-			(at 3.5 0 90)
+			(at 3.73 -0.94 90)
 			(layer "B.SilkS")
 			(uuid "2f7eb4a0-353b-4178-8e62-811c5a4f5c1a")
 			(effects
@@ -17153,7 +17154,7 @@
 		(descr "Through hole straight pin header, 1x03, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "JP101"
-			(at 3.5 -2.54 90)
+			(at -0.72 -27.75 0)
 			(layer "B.SilkS")
 			(uuid "c24cf36a-5cf0-493c-8ca9-80cbd463b11b")
 			(effects
@@ -17449,7 +17450,7 @@
 		(descr "SMD capacitor, aluminum electrolytic, Nichicon, 5.0x5.4mm")
 		(tags "capacitor electrolytic")
 		(property "Reference" "C106"
-			(at 0.25 1.75 0)
+			(at 0.03 3.71 0)
 			(layer "B.SilkS")
 			(uuid "45486936-e88e-4cea-975c-8307bffbabff")
 			(effects
@@ -18857,7 +18858,7 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R166"
-			(at -1.25 -6 0)
+			(at 4.35 -2.29 270)
 			(layer "B.SilkS")
 			(uuid "69e81aa4-330d-450f-9126-8919aeb2cd56")
 			(effects
@@ -19063,7 +19064,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R114"
-			(at 2.5 1.5 0)
+			(at 3.64 -0.065 270)
 			(layer "B.SilkS")
 			(uuid "f6c7eccf-ac29-4083-aa9f-23062dd081de")
 			(effects
@@ -19269,7 +19270,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R174"
-			(at -2.75 0 0)
+			(at -3.73 0.095 90)
 			(layer "B.SilkS")
 			(uuid "0b16b5f2-a84b-490a-931a-1b1902a4fa78")
 			(effects
@@ -19770,7 +19771,7 @@
 		(descr "SOIC, 8 Pin (JEDEC MS-012AA, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_8.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "IC104"
-			(at 0 0 90)
+			(at -4.54 -0.45 90)
 			(layer "B.SilkS")
 			(uuid "c5ce7fdd-5bc4-4859-9488-442f40643ec5")
 			(effects
@@ -21436,7 +21437,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R142"
-			(at 2.5 0.25 0)
+			(at 3.74 -0.145 270)
 			(layer "B.SilkS")
 			(uuid "81f3f0c3-7c18-480f-88c4-fbccc7d1e59e")
 			(effects
@@ -21642,7 +21643,7 @@
 		(descr "SMD capacitor, aluminum electrolytic, Nichicon, 5.0x5.4mm")
 		(tags "capacitor electrolytic")
 		(property "Reference" "C105"
-			(at 0.25 1.75 0)
+			(at 0.07 3.63 0)
 			(layer "B.SilkS")
 			(uuid "8069d9b2-baa2-42c4-8c8e-f944f7f9a95b")
 			(effects
@@ -22571,7 +22572,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R109"
-			(at 2.5 0.25 0)
+			(at 3.59 -0.065 270)
 			(layer "B.SilkS")
 			(uuid "a298fbfc-37e8-41ae-b725-d98a608ae4eb")
 			(effects
@@ -22777,7 +22778,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R153"
-			(at -2.5 -1.5 0)
+			(at -3.62 -0.105 270)
 			(layer "B.SilkS")
 			(uuid "516ce8c7-0312-4693-a288-715e7cddf9d9")
 			(effects
@@ -22983,7 +22984,7 @@
 		(descr "SOD-323")
 		(tags "SOD-323")
 		(property "Reference" "D102"
-			(at -3 -0.5 0)
+			(at 3.96 -0.135 270)
 			(layer "B.SilkS")
 			(uuid "40db1372-09bb-4e93-b5e2-b487ab26c52e")
 			(effects
@@ -23308,7 +23309,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R118"
-			(at -2.75 3.25 0)
+			(at -3.75 -0.03 270)
 			(layer "B.SilkS")
 			(uuid "2900bebc-e5c8-4997-be7f-ae8817a3df1a")
 			(effects
@@ -23514,7 +23515,7 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "Q110"
-			(at -2.75 0 0)
+			(at 3.04 -0.015 0)
 			(layer "B.SilkS")
 			(uuid "585d88f4-86c0-4e46-bebe-24b836f3c623")
 			(effects
@@ -23940,7 +23941,7 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "Q112"
-			(at 4.25 3.5 0)
+			(at 2.64 0.155 0)
 			(layer "B.SilkS")
 			(uuid "1ba0e8c6-7764-49fd-a816-cb6c61a41a62")
 			(effects
@@ -26780,7 +26781,7 @@
 		(uuid "6d6c46a2-bc73-45da-a098-c58389710913")
 	)
 	(gr_text "rev 0.2  2026-12\nrecreation of the Buchla 258\n(B2580C, 1973-09-03)\n(c) 2026 Wayne Chen\nCERN-OHL-S-2.0"
-		(at 89.45 69.5 0)
+		(at 66.4 65.43 0)
 		(layer "F.SilkS")
 		(uuid "4ab7898a-5e2d-463f-a705-4decac362bbc")
 		(effects
@@ -26792,8 +26793,8 @@
 		)
 	)
 	(gr_text "258 DUAL OSC - VCO CARD"
-		(at 89.45 68 0)
-		(layer "F.SilkS")
+		(at 66.88 63.24 0)
+		(layer "F.SilkS" knockout)
 		(uuid "39dcd590-5d74-4b7e-82f9-26e112d9b045")
 		(effects
 			(font
@@ -26805,20 +26806,8 @@
 	)
 	(gr_text "1V/OCT"
 		(at 61 46.45 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "dbdd995a-19ee-43ea-a7c4-ce9924812bca")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(gr_text "OFFSET"
-		(at 67 46.45 0)
-		(layer "B.SilkS")
-		(uuid "08d5ade1-e1cc-4488-885e-09fe2d3bdb3e")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -26829,20 +26818,8 @@
 	)
 	(gr_text "SQ"
 		(at 82.06 69.7 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "ed85d227-46d2-4e07-9822-ae10a65f704f")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(gr_text "HF"
-		(at 87 46.45 0)
-		(layer "B.SilkS")
-		(uuid "ddf8351a-2f99-4489-827e-0ab176b98916")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -26853,8 +26830,20 @@
 	)
 	(gr_text "SAW"
 		(at 87.14 69.7 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "6dd60e8d-396b-495c-9ebb-bd9da15e44b1")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "HF"
+		(at 90.84 43.5 0)
+		(layer "B.SilkS" knockout)
+		(uuid "ddf8351a-2f99-4489-827e-0ab176b98916")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -26865,7 +26854,7 @@
 	)
 	(gr_text "SQ"
 		(at 91.06 69.7 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "5d0bdf2f-3ab3-4418-a4ec-67e17823c3b7")
 		(effects
 			(font
@@ -26877,7 +26866,7 @@
 	)
 	(gr_text "SAW"
 		(at 96.14 69.7 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "0bed8ad8-fc02-4f26-8250-22e1a151d3cc")
 		(effects
 			(font
@@ -26889,7 +26878,7 @@
 	)
 	(gr_text "SQ"
 		(at 100.06 69.7 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "47730b98-6692-48e5-9407-83e3f3683ccd")
 		(effects
 			(font
@@ -26901,7 +26890,7 @@
 	)
 	(gr_text "SAW"
 		(at 105.14 69.7 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "f65402ae-50e8-452c-9bf0-80dac8003c21")
 		(effects
 			(font
@@ -26913,7 +26902,7 @@
 	)
 	(gr_text "SHAPE 0"
 		(at 112 46.45 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "3de83e1f-ee43-4a5c-86de-88d9540026ff")
 		(effects
 			(font
@@ -26925,12 +26914,25 @@
 	)
 	(gr_text "SINE"
 		(at 118 46.45 0)
-		(layer "B.SilkS")
+		(layer "B.SilkS" knockout)
 		(uuid "b0568e3c-f656-42be-9a6b-867fda3d39c2")
 		(effects
 			(font
 				(size 0.8 0.8)
 				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "OFFSET"
+		(at 67 46.45 0)
+		(layer "B.SilkS" knockout)
+		(uuid "08d5ade1-e1cc-4488-885e-09fe2d3bdb3e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.16)
+				(bold yes)
 			)
 			(justify mirror)
 		)
