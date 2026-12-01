@@ -3,6 +3,7 @@
 
   fab/258-control_bom.csv, fab/258-control_cpl.csv
   fab/258-vco_bom.csv,     fab/258-vco_cpl.csv        (one card; order 2 per module)
+  fab/258-vco-oneside_bom.csv, _cpl.csv               (the one-side trial card, 80 x 44 mm: every SMD part on the bottom)
   fab/258_handfit.csv     parts JLCPCB does not stock or should not fit: they stay off the BOM and CPL
 
 BOM columns as JLCPCB asks: Comment, Designator, Footprint, JLCPCB Part #. CPL: Designator, Mid X, Mid Y, Layer,
@@ -85,7 +86,7 @@ def netlist():
 def main():
     net = netlist()
     hand = []
-    for board in ("control", "vco"):
+    for board in ("control", "vco", "vco-oneside"):
         b = pcbnew.LoadBoard(str(ROOT / f"kicad/258-{board}.kicad_pcb"))
         groups, cpl = {}, []
         for f in b.GetFootprints():
