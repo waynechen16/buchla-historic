@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory() as d:
 ok(not D["unconnected_items"],f"unconnected {len(D['unconnected_items'])}"); ok(not D["schematic_parity"],f"schematic parity issues {len(D['schematic_parity'])}")
 from collections import Counter
 vt=Counter(v["type"] for v in D["violations"]); print("  DRC findings by type:",dict(vt))
+ok(not any(k.startswith("silk") or k.startswith("text") for k in vt),f"silkscreen: nothing over pads, other silk or too small { {k:n for k,n in vt.items() if k.startswith(('silk','text'))} }")
 b=pcbnew.LoadBoard(str(PCB)); F={f.GetReference():f for f in b.GetFootprints()}
 xy=lambda q:(pcbnew.ToMM(q.x)-OFF[0],pcbnew.ToMM(q.y)-OFF[1])
 pad=lambda r,n:xy(F[r].FindPadByNumber(n).GetPosition())
@@ -59,4 +60,14 @@ ok(set(gz)=={"AGND","PGND"},f"pours: AGND (whole board, both sides) and PGND (po
 ties=[r for r in NET if NET[r]["value"]=="0R"]
 nets=lambda r:{q.GetNetname() for q in F[r].Pads()}
 ok(sorted(tuple(sorted(nets(r))) for r in ties)==[("AGND","PGND"),("LGND","PGND")],"AGND and LGND meet PGND only through the two 0R ties")
+# silk references (tools/gen_silk.py): shown on the part's own side, never on a part of that side
+SL=lambda r:pcbnew.B_SilkS if F[r].IsFlipped() else pcbnew.F_SilkS
+bodyb={r:box(cy(r,pcbnew.B_CrtYd if F[r].IsFlipped() else pcbnew.F_CrtYd)) for r in F}
+shr=lambda q,m:[q[0]+m,q[1]+m,q[2]-m,q[3]-m]
+hid=[r for r in F if not F[r].Reference().IsVisible()]; wl=[r for r in F if r not in hid and F[r].Reference().GetLayer()!=SL(r)]
+on=[(r,k) for r in F if r not in hid for k in F if SL(k)==SL(r) and hit(shr(box(F[r].Reference().GetBoundingBox()),.02),shr(bodyb[k],.25))]
+ok(not wl and not on,f"silk references on their part's side and beside the parts, not on them; wrong side {wl}, on a part {on[:6]}")
+ok(len(hid)<=3,f"silk references hidden for lack of room (at most 3): {hid}")
+ttl=[t.GetText() for t in b.GetDrawings() if isinstance(t,pcbnew.PCB_TEXT)]
+ok(any("292 QUAD LOPASS GATE" in t for t in ttl) and any("CERN-OHL-S-2.0" in t for t in ttl) and any(t.startswith("-12V") for t in ttl),"silk carries the title, the licence and the -12V end of the power header")
 print("\nRESULT:","ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

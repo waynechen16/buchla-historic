@@ -480,3 +480,4 @@ for k in range(3):
         fix.append((r_,q.GetNumber(),"spokes turned 45 deg" if k==0 else "solid"))
     b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); board_save()
 print("thermal fixes:",fix or "none")
+subprocess.run([sys.executable,str(ROOT/"tools/gen_silk.py"),str(PCB)],check=True)        # silkscreen: references beside the parts, names, title
