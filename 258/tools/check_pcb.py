@@ -91,7 +91,7 @@ if "control" in which:
         if not hr or (r[0] == "J") != (abs(hr[0][2] - 3.1) < .01) or f.IsFlipped():
             miss.append((r, round(x, 2), round(y, 2)))
     ok(len(panel) == 28 and not miss, f"control: 16 jacks and 12 pots on their panel holes, front side {miss}")
-    led = [k for k in holes if k[2] == .5][0]
+    led = min(holes, key=lambda k: k[2])               # the smallest hole is the light pipe
     dx, dy = xy(fp["D303"].GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter())
     ok(abs(dx - led[0]) < .05 and abs(dy - led[1]) < .05 and not fp["D303"].IsFlipped(), f"control: LED D303 on the front under the light pipe {led[:2]}")
     rear = sorted(r for r in fp if r not in panel and r != "D303")
