@@ -3,13 +3,14 @@
 
   fab/258-control_jlcpcb.zip   control board, 1 per module
   fab/258-vco_jlcpcb.zip       VCO card, 2 per module (the same board twice)
+  fab/258-vco-oneside_jlcpcb.zip  the one-side trial of the VCO card (80 x 44 mm), 2 per module instead of the VCO card
   fab/258-panel_jlcpcb.zip     faceplate, 1 per module: 2.0 mm, white mask, black silkscreen; every hole and slot is on
                                Edge.Cuts (milled), so its drill files are empty; order with "Remove Order Number"
 
 Gerbers with Protel extensions, no X2 / netlist attributes, soldermask subtracted from silk; drill in mm, absolute
 origin, PTH and NPTH separate, oval holes as G85 slots (all as JLCPCB asks for KiCad). Also prints the board size,
 smallest drill and hole counts read back from the files, for the order form.
-Run:  python3 -I 258/tools/gen_fab.py [control] [vco] [panel]      (no name = all three)
+Run:  python3 -I 258/tools/gen_fab.py [control] [vco] [vco-oneside] [panel]      (no name = all)
 """
 import pathlib, re, subprocess, sys, tempfile, zipfile
 
@@ -19,7 +20,7 @@ LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge
 OUT = ROOT / "fab"
 OUT.mkdir(exist_ok=True)
 
-ALL = ("control", "vco", "panel")
+ALL = ("control", "vco", "vco-oneside", "panel")
 which = [a for a in sys.argv[1:] if not a.startswith("-")] or ALL
 assert set(which) <= set(ALL), f"boards: {ALL}"
 for name in which:
