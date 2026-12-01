@@ -12,7 +12,7 @@ mm=pcbnew.FromMM
 def V(x,y): return pcbnew.VECTOR2I(mm(x+OFF[0]),mm(y+OFF[1]))
 g={}
 for line in (ROOT/"tools/gen_panel.py").read_text().splitlines():
-    if re.match(r"(W,H=|CH=|Y_OUT|BOARD=|TRIM=|PLED=)",line): exec(line,g)
+    if re.match(r"(W,H=|CH=|Y_OUT|BOARD=|TRIM=|HDR=)",line): exec(line,g)
 CH,OX,W=g["CH"],g["OX"],g["W"]; YO,YF,YP,YM,YI=(g[k] for k in("Y_OUT","Y_FAD","Y_PRG","Y_MON","Y_IN"))
 X0,X1,Y0,Y1=0.45,80.45,*g["BOARD"]
 # ---- placement: ref -> (x,y,angle seen from front,side) ; anchor = courtyard centre unless listed in PIN ----
@@ -32,8 +32,8 @@ P.update({"U1":(*U,90),"C13":(CX,40.2,90),"R16":(38.25,40.2,90),"R17":(42.65,40.
  "J13":(CX,96.0,180),"C11":(35.9,73.95,0),"C12":(45.0,73.95,0),"R42":(30.6,73.4,90),"R43":(50.3,73.4,90),"D1":(33.3,79.6,90),"D2":(47.6,79.6,90),"R40":(43.4,81.2,0),
  "TP1":(33.3,69.4),"TP2":(47.6,69.4),"TP3":(CX,35.4),"TP4":(CX,79.6),"TP5":(30.6,40.2),"TP6":(50.3,40.2),"TP7":(50.3,51.6),"TP8":(30.6,51.6)})
 P["TP1"]=(28.0,70.4); P["TP2"]=(52.9,70.4)
-FRONT={"D3"}                                                # power LED: on the front, under the panel light pipe
-P["D3"]=(*g["PLED"],90); P["R44"]=(4.0,22.0,0)   # beside the V+ run at (7.1, 23.5)
+FRONT={"J15"}                                               # panel-light header: on the front, mates the socket on the panel back
+P["J15"]=(g["HDR"][0]+1.27,g["HDR"][1]+1.27,0)              # 2x2: courtyard centre; pin 1 (V-) at HDR, pin 3 (V+) 2.54 below, pins 2/4 (NC) to the right
 ANCH={"J":(0,6.48,180),"RV":(29.25,1.75,90),"SW":(0,0,180)}  # footprint point on the panel centre, angle
 # ---- netlist ----
 with tempfile.TemporaryDirectory() as d:
@@ -82,6 +82,7 @@ def turn(r):
 if padpos("U1","1")[1]>U[1] or padpos("U1","1")[0]>U[0]: turn("U1")
 assert padpos("U1","1")[0]<U[0] and padpos("U1","1")[1]<U[1] and padpos("U1","7")[0]>U[0] and padpos("U1","14")[0]<U[0], "U1 orientation"
 if padpos("J13","1")[1]<P["J13"][1]: turn("J13")            # red stripe / -12 V end faces down
+hx,hy=g["HDR"]; assert all(math.dist(padpos("J15",n),q)<.01 for n,q in(("1",(hx,hy)),("2",(hx+2.54,hy)),("3",(hx,hy+2.54)),("4",(hx+2.54,hy+2.54)))), "J15 position"
 # two-pad parts: flip by 180 deg when that shortens the ratsnest
 two=[r for r in P if FP[r].GetPadCount()==2 and not r.startswith("TP") and r not in FRONT]
 def wl():
@@ -196,7 +197,7 @@ def silk():
         if not spot(t,B,cc.GetCenter(),cc.GetWidth()/2,cc.GetHeight()/2,True): miss.append(r_+" name")
     print("silk: far from its part",small or "none","| under a part body",under or "none")
     print("no room for silk reference:",miss or "none")
-LABELS=[("206 DUAL MIXER",CX,112.4,.8),("rev B",CX,114.5,.8),("+12V",CX,84.35,.8),("-12V  RED STRIPE",CX,108.4,.8)]+[(s,45.2,y,.8) for s,y in(("MON L",69.1),("GND",66.6),("MON R",64.0),("LOW Z",61.5))]
+LABELS=[("206 DUAL MIXER",CX,112.4,.8),("rev C",CX,114.5,.8),("+12V",CX,84.35,.8),("-12V  RED STRIPE",CX,108.4,.8)]+[(s,45.2,y,.8) for s,y in(("MON L",69.1),("GND",66.6),("MON R",64.0),("LOW Z",61.5))]
 def board_save():
     pcbnew.SaveBoard(str(PCB),b); STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
 if "--place-only" in sys.argv: board_save(); sys.exit()
@@ -219,7 +220,7 @@ pi={(p["ref"],p["num"]):i for i,p in enumerate(J["pads"])}
 LT=[(idx["/V+"],pi[("U1","4")],pi[("C13","1")])]     # V+ reaches C13 before U1 pin 4 (C14 is boxed in by pads; V- keeps the plain route)
 o+= [str(KM),str(len(ST))]+[" ".join(map(str,a)) for a in ST]+[str(len(CB))]+[" ".join(f"{v:.3f}" for v in a) for a in CB]+[str(QK),str(len(LT))]+[" ".join(map(str,t)) for t in LT]
 import os
-AG=float(os.environ.get("AG","0.9")); SG=float(os.environ.get("SG","0.6")); PW=float(os.environ.get("PW","6"))   # keep-apart: edge gap (mm) and cost per 0.1 mm cell inside it
+AG=float(os.environ.get("AG","0.9")); SG=float(os.environ.get("SG","0.6")); PW=float(os.environ.get("PW","4"))   # keep-apart: edge gap (mm) and cost per 0.1 mm cell inside it; PW 6 -> 4 (rev C, 2x2 J15 by PROGRAM 1): 6 leaves 16 conflicts, 4 routes clean
 AP=[(idx["/SUMB"],idx["/OUTALL"],1.3)]+[(idx[m],idx[n],SG) for m in os.environ.get("SUMS","/SUMA,/SUMB,/SUMC,/MONSUM").split(",") for n in("/V+","/V-") if SG>0]+[(idx[m],idx[n],AG) for m in J["hard"] for n in N if n in J["loud"] or n in WIDE]   # pairs that must not run side by side on one layer
 o+= [str(len(AP))]+[f"{a} {c} {e}" for a,c,e in AP]+[str(PW)]
 (tmp/"in.txt").write_text("\n".join(o)); r_=subprocess.run([str(exe),str(tmp/"in.txt"),str(tmp/"out.txt")],text=True,capture_output=True); print(r_.stderr[-1500:])

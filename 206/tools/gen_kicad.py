@@ -92,7 +92,7 @@ def pwr(kind,x,y,rot=0):
     place(lid,f"#PWR{npw[0]:03d}" if kind!="FLAG" else f"#FLG{npw[0]:03d}",val,x,y,rot,vt=o,hideval=kind=="FLAG")
 FP={"R":"Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","C":"Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder","film":"Capacitor_THT:C_Rect_L7.2mm_W3.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2",
  "CP":"Capacitor_SMD:CP_Elec_5x5.4","RV":"Potentiometer_THT:Potentiometer_Bourns_PTA4543_Single_Slide","SW":"206:SW_Toggle_Dailywell_2MS1_SPDT","J":"Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles",
- "D":"Diode_SMD:D_SOD-123","J13":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical","J14":"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder","TP":"TestPoint:TestPoint_Pad_D1.5mm","U":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","LED":"LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"}
+ "D":"Diode_SMD:D_SOD-123","J13":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical","J14":"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder","TP":"TestPoint:TestPoint_Pad_D1.5mm","U":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","J15":"Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical"}
 def part(ref,x,y,rot=0,mir=None,unit=1,**k):
     v=NET[ref]["value"].split(" (")[0]; o=NET[ref]["origin"]; c=re.match(r"[A-Z]+",ref)[0]
     lid={"R":"Device:R","C":"Device:C","RV":"Device:R_Potentiometer_MountingPin","TP":"Connector:TestPoint","SWM":"Switch:SW_SPDT","SWP":"Switch:SW_SPDT","J":"Connector_Audio:AudioJack2_SwitchT","D":"Device:D_Schottky","U":"Amplifier_Operational:TL074"}[c]
@@ -100,14 +100,14 @@ def part(ref,x,y,rot=0,mir=None,unit=1,**k):
     if v=="470n": fp=FP["film"]
     if "1206" in NET[ref]["spec"]: fp=FP["R1206"]
     if ref in("C11","C12"): lid,fp="Device:C_Polarized",FP["CP"]
-    if ref=="D3": lid,fp="Device:LED",FP["LED"]
     if ref=="J13": lid="Connector_Generic:Conn_02x05_Odd_Even"
     if ref=="J14": lid="Connector_Generic:Conn_01x04"; 
+    if ref=="J15": lid="Connector_Generic:Conn_02x02_Odd_Even"
     ex={"Origin":o}; 
     if NET[ref]["spec"]: ex["Spec"]=NET[ref]["spec"]
     if NET[ref]["mpn"]: ex["MPN"]=NET[ref]["mpn"]
     if c=="U": ex["Datasheet"]="https://www.ti.com/lit/gpn/TL074"
-    show={"J13":"Eurorack power","J14":"Monitor (rear)"}.get(ref, "" if c=="J" else v)
+    show={"J13":"Eurorack power","J14":"Monitor (rear)","J15":"Panel lights"}.get(ref, "" if c=="J" else v)
     if c=="J" and int(ref[1:])<=12:            # value is the part; the panel name is drawn as text
         nm=k.pop("val"); show=NET[ref]["value"]; k["hideval"]=True; o=k.get("vt",(0,7.62)); text(nm,x-len(nm)*0.62,y+o[1]+0.8,1.27)
     if c in "RC" and c==ref[0] and not ref.startswith("RV"):
@@ -208,9 +208,10 @@ for y in(yp,yn):
     pwr("FLAG",375.92,y,0 if y==yp else 180)
 text("AGND is joined to PGND only at R40",bx+5.08,149.86,1.5)
 r=part("R40",345.44,160.02,90); wire((332.74,160.02),r["1"]); wire((332.74,160.02),(332.74,162.56)); pwr("AGND",332.74,162.56); wire(r["2"],(358.14,160.02)); wire((358.14,160.02),(358.14,162.56)); pwr("PGND",358.14,162.56)
-text("Power LED (panel light pipe)",bx+66.04,149.86,1.5)
-rl=part("R44",388.62,158.75); wire(rl["1"],(388.62,153.67)); wire((388.62,153.67),(381,153.67)); label("V+",381,153.67,180)
-dl=part("D3",388.62,170.18,90,rt=(3.81,-1.27,"right"),vt=(3.81,1.27,"right")); wire(rl["2"],dl["2"]); wire(dl["1"],(388.62,175.26)); pwr("AGND",388.62,175.26)
+text("Panel slot lights (LEDs on the panel back)",bx+60.96,149.86,1.5)
+jl=part("J15",391.16,162.56,rt=(0,-5.08),vt=(0,7.62))
+wire(jl["1"],(381,jl["1"][1])); label("V-",381,jl["1"][1],180); wire(jl["3"],(381,jl["3"][1])); label("V+",381,jl["3"][1],180); nc(*jl["2"]); nc(*jl["4"])
+text("rail to rail: no LED current in AGND",bx+60.96,172.72,1.27)
 text("Power flags",bx+5.08,177.8,1.5)
 for x,k in((317.5,"+12V"),(337.82,"-12V"),(358.14,"PGND"),(378.46,"AGND")):
     up=k[0] in "+-"; wire((x,185.42),(x+7.62,185.42)); pwr("FLAG",x+7.62,185.42); pwr(k,x,185.42,0)

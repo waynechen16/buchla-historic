@@ -1,6 +1,9 @@
-"""Build kicad/206-panel.kicad_pcb (beside the main board, own .kicad_pro): the 206 faceplate made as a PCB (2.0 mm FR4, no copper).
+"""Build kicad/206-panel.kicad_pcb (beside the main board, own .kicad_pro): the 206 faceplate made as a PCB (2.0 mm FR4).
 Geometry and lettering come from tools/gen_panel.py (run it first: it writes panel/206_panel_ink.json).
 Ink -> F.Silkscreen (filled glyph outlines + rules), holes and fader slots -> Edge.Cuts, a small fab note on B.Silkscreen.
+Back (B.Cu, 2026-11-27): slot lights. Per slot a side-view white LED at each end of the acrylic light guide, both in series with one 10k,
+rail to rail (V+ bus along the top, V- bus along the bottom), fed by a 2x2 SMD socket (2 pins power, 2 NC) that mates header J15 on the main board.
+A V- pour on the back keeps LED light out of the FR4. No copper on the front.
 Run with KiCad's own python3. Coordinates are panel mm seen from the front; KiCad = panel + (50, 30), same as the main board.
 Refuses to overwrite a board edited by hand (use --force)."""
 import hashlib, json, math, pathlib, sys
@@ -71,13 +74,106 @@ def clip(x1,x2,y,w):
 for x1,y1,x2,y2,w in D["lines"]:                            # rules end flush with the panel edge (round caps), interconnects run between jack holes
     e=w/2 if x1==0 else 0
     for p,q in clip(x1+e,x2-e,y1,w): seg(p,y1,q,y2,pcbnew.F_SilkS,w)
+# ---- back: slot lights ----
+FPL="/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
+GW,GH,GS,GT=D["guide"]; SW,SL=D["slot"]; CHs=D["ch"]; YF=D["y_fad"]; HX,HY=D["hdr"]
+YT,YB=YF-GH/2,YF+GH/2                                       # guide ends
+LENS=.15                                                    # gap from the LED lens to the guide end face
+BUS_T,BUS_B=23.0,YB+1.55+.65                                # V+ along the top (below the output-jack bodies), V- along the bottom (above the PROGRAM nuts)
+TW=.3                                                       # LED current is ~1.7 mA: signal-width tracks
+nets={}
+def net(n):
+    if n not in nets: ni=pcbnew.NETINFO_ITEM(b,n); b.Add(ni); nets[n]=ni
+    return nets[n]
+def load(lib,name): fp=pcbnew.FootprintLoad(f"{FPL}/{lib}.pretty",name); fp.SetFPID(pcbnew.LIB_ID(lib,name)); return fp
+P=lambda q:(pcbnew.ToMM(q.x)-OFF[0],pcbnew.ToMM(q.y)-OFF[1])
+def back(ref,lib,name,val,x,y,rot,spec=""):
+    fp=load(lib,name); fp.SetReference(ref); fp.SetValue(val); b.Add(fp)          # flip only once it is on the board
+    fp.SetPosition(V(0,0)); fp.Flip(V(0,0),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+    fp.SetOrientationDegrees(rot); fp.SetPosition(V(x,y)); fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
+    if spec: fp.SetField("Spec",spec); fp.GetField("Spec").SetVisible(False)
+    return fp
+def lens(fp):
+    """direction the side-view LED shines (seen from the front): from the pad centre towards the lens drawn on the fab layer"""
+    c=P(fp.GetPosition()); q=[P(e) for g in fp.GraphicalItems() if g.GetLayer()==pcbnew.B_Fab and isinstance(g,pcbnew.PCB_SHAPE) for e in(g.GetStart(),g.GetEnd())]
+    far=[z for z in q if math.dist(z,c)>.95]                # the lens corners stand out beyond the 1.6 x 0.6 body
+    return (sum(z[0] for z in far)/len(far),sum(z[1] for z in far)/len(far))
+LEDN="LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"
+def led(ref,x,yend,down):
+    """LED whose lens faces the guide end at yend: down=True shines +y (top LED), False shines -y (bottom LED)"""
+    for rot in(0,90,180,270):
+        fp=back(ref,"LED_SMD",LEDN,"white side-view",x,0,rot,"white right-angle LED 1.6x0.6x1.2 (Kingbright APA1606 footprint), lens 0.6 mm high")
+        dx,dy=(lambda l,c:(l[0]-c[0],l[1]-c[1]))(lens(fp),P(fp.GetPosition()))
+        if abs(dx)<.05 and (dy>0)==down:
+            tip=max(abs(dy),.9); fp.SetPosition(V(x,yend-(tip+LENS) if down else yend+tip+LENS)); return fp
+        b.Remove(fp)
+    raise SystemExit("LED orientation")
+def track(pts,n,w=TW):
+    for a,c in zip(pts,pts[1:]):
+        if math.dist(a,c)<1e-6: continue
+        t=pcbnew.PCB_TRACK(b); t.SetStart(V(*a)); t.SetEnd(V(*c)); t.SetLayer(pcbnew.B_Cu); t.SetWidth(mm(w)); t.SetNet(net(n)); b.Add(t)
+padxy=lambda fp,num:P(fp.FindPadByNumber(num).GetPosition())
+LEDS=[]
+for i,x in enumerate(CHs):
+    n=i+1; top=led(f"PD{n}",x,YT,True); bot=led(f"PD{n+6}",x,YB,False); LEDS+= [top,bot]
+    k1,a1=padxy(top,"1"),padxy(top,"2"); k2,a2=padxy(bot,"1"),padxy(bot,"2")    # pad 1 = cathode
+    s=1 if a1[0]>x else -1                                  # resistor on the anode side, series link on the cathode side
+    r=back(f"PR{n}","Resistor_SMD","R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","10k",x+s*3.75,a1[1],0,"1% 0805")
+    rp=sorted((padxy(r,q) for q in("1","2")),key=lambda z:abs(z[0]-x)); near,far=rp
+    for q in("1","2"):
+        r.FindPadByNumber(q).SetNet(net("V+" if math.dist(padxy(r,q),far)<1e-6 else f"/A{n}"))
+    top.FindPadByNumber("2").SetNet(net(f"/A{n}")); top.FindPadByNumber("1").SetNet(net(f"/M{n}"))
+    bot.FindPadByNumber("2").SetNet(net(f"/M{n}")); bot.FindPadByNumber("1").SetNet(net("V-"))
+    track([near,a1],f"/A{n}"); track([far,(far[0],BUS_T)],"V+")
+    xs=x-s*3.9                                              # series link runs just outside the guide edge
+    track([k1,(xs,k1[1]),(xs,a2[1]-1.2),(a2[0],a2[1]-1.2),a2],f"/M{n}")
+    track([k2,(k2[0],BUS_B)],"V-")
+# socket for header J15 (2x2, 2026-11-27): contacts on the J15 pin grid; HDR = pin 1 (V-), pin 3 (V+) below it, pins 2/4 (NC, retention) to the right.
+# Turned 90 deg so the SMD pads run up and down: across, they would reach past the panel edge.
+SPEC_SK="2x2 female socket 2.54 mm, SMD, standard 8.5 mm body (mates J15 fitted from the board back: 5.9 mm of pin above the board, 4.4 mm engaged); pins 2/4 NC"
+G={(HX,HY):"V-",(HX,HY+2.54):"V+",(HX+2.54,HY):None,(HX+2.54,HY+2.54):None}
+cx,cy=HX+1.27,HY+1.27
+for rot in(90,270):
+    sk=back("PJ1","Connector_PinSocket_2.54mm","PinSocket_2x02_P2.54mm_Vertical_SMD","2x2 socket",cx,cy,rot,SPEC_SK)
+    cont={}
+    for q in("1","2","3","4"):
+        px,py=padxy(sk,q); dx,dy=px-cx,py-cy
+        c=(cx+(1.27 if dx>0 else -1.27),cy+dy) if abs(dx)>abs(dy) else (cx+dx,cy+(1.27 if dy>0 else -1.27))   # contact = inner end of the pad, on the pin grid
+        cont[q]=min(G,key=lambda z:(z[0]-c[0])**2+(z[1]-c[1])**2)
+    if all(abs(padxy(sk,q)[0]-cx)<1.5 for q in cont): break
+    b.Remove(sk)
+for q,c in cont.items():
+    if G[c]: sk.FindPadByNumber(q).SetNet(net(G[c]))
+inv={G[c]:q for q,c in cont.items() if G[c]}
+pm,pp=padxy(sk,inv["V-"]),padxy(sk,inv["V+"])
+assert pm[1]<HY<HY+2.54<pp[1], "socket: V- pad runs up, V+ pad runs down"
+xe=.9                                                       # V+ riser along the left edge, outside the V- bus
+track([(pm[0],pm[1]-1.3),(pm[0],BUS_B)],"V-"); track([pm,(pm[0],pm[1]-1.3)],"V-")
+track([pp,(pp[0],pp[1]+1.3),(xe,pp[1]+1.3),(xe,BUS_T)],"V+")
+xr=[padxy(f,"1")[0] for f in LEDS]+[x for x in CHs]
+vp=[pcbnew.ToMM(t.GetEnd().x)-OFF[0] for t in b.GetTracks() if t.GetNetname()=="V+" and abs(pcbnew.ToMM(t.GetEnd().y)-OFF[1]-BUS_T)<1e-6]
+vm=[pcbnew.ToMM(t.GetEnd().x)-OFF[0] for t in b.GetTracks() if t.GetNetname()=="V-" and abs(pcbnew.ToMM(t.GetEnd().y)-OFF[1]-BUS_B)<1e-6]
+track([(min(vp),BUS_T),(max(vp),BUS_T)],"V+"); track([(min(vm),BUS_B),(max(vm),BUS_B)],"V-")
+# light shield: V- pour over the back between the rails, kept off the toggle nuts that sit under the panel
+TOG=[(x,y) for x in CHs for y in(88.9,99.9)]
+z=pcbnew.ZONE(b); z.SetNet(net("V-")); z.SetLayer(pcbnew.B_Cu); z.SetLocalClearance(mm(.3)); z.SetMinThickness(mm(.25)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); z.SetZoneName("light_shield"); o=z.Outline(); o.NewOutline()
+for x,y in((1.0,11.0),(W-1.0,11.0),(W-1.0,117.5),(1.0,117.5)): q=V(x,y); o.Append(q.x,q.y)
+b.Add(z)
+for i,(x,y) in enumerate(TOG):
+    k=pcbnew.ZONE(b); k.SetIsRuleArea(True); k.SetDoNotAllowZoneFills(True); k.SetDoNotAllowTracks(True); k.SetDoNotAllowVias(True); k.SetDoNotAllowPads(True); k.SetDoNotAllowFootprints(False)
+    k.SetLayer(pcbnew.B_Cu); k.SetZoneName(f"nut{i+1}"); ol=k.Outline(); ol.NewOutline()
+    for j in range(32): q=V(x+4.5*math.cos(j*math.pi/16),y+4.5*math.sin(j*math.pi/16)); ol.Append(q.x,q.y)
+    b.Add(k)
 # ---- back: fab note ----
 def note(s,x,y,size=1.0):
     t=pcbnew.PCB_TEXT(b); t.SetText(s); t.SetPosition(V(x,y)); t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
     t.SetTextSize(pcbnew.VECTOR2I(mm(size),mm(size))); t.SetTextThickness(mm(.15)); b.Add(t)
-note("206 DUAL MIXER PANEL rev A",W/2,123.9); note(f"FR4 {THICK} mm, no copper",W/2,126.0)   # bottom rail strip, between the rack holes
-# ---- rules: no copper on this board, so only the fab limits for edges and silk matter ----
-ds.m_MinClearance=mm(.2); ds.m_CopperEdgeClearance=mm(.5); ds.m_HoleClearance=mm(.25); ds.m_HoleToHoleMin=mm(.25)
+note("206 DUAL MIXER PANEL rev B",W/2,123.9); note(f"FR4 {THICK} mm, slot lights on back",W/2,126.0)   # bottom rail strip, between the rack holes
+# ---- rules ----
+ds.m_MinClearance=mm(.2); ds.m_TrackMinWidth=mm(.2); ds.m_CopperEdgeClearance=mm(.5); ds.m_HoleClearance=mm(.25); ds.m_HoleToHoleMin=mm(.25)
+nc=ds.m_NetSettings.GetDefaultNetclass(); nc.SetClearance(mm(.2)); nc.SetTrackWidth(mm(TW))
+b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 INK,MASK="Black","White"                                   # 2026-11-26: white mask, standard black silkscreen (no colour print)
 pcbnew.SaveBoard(str(PCB),b)
 # the stackup is not reachable from KiCad's python API: write it into (setup) so the 3D view and the fab drawing carry the colours
@@ -91,13 +187,13 @@ stk=f"""\t\t(stackup
 \t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "{MASK}") (thickness 0.01))
 \t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
 \t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "Black"))
-\t\t\t(copper_finish "None")
+\t\t\t(copper_finish "HAL lead-free")
 \t\t\t(dielectric_constraints no)
 \t\t)
 """
 t=PCB.read_text(); assert "(stackup" not in t and "\t(setup\n" in t; PCB.write_text(t.replace("\t(setup\n","\t(setup\n"+stk,1))
 STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
 d=json.loads(PRO.read_text()) if PRO.exists() else {"meta":{"filename":PRO.name,"version":3}}
-d.setdefault("board",{}).setdefault("design_settings",{})["rules"]={"min_clearance":.2,"min_copper_edge_clearance":.5,"min_hole_clearance":.25,"min_hole_to_hole":.25}
+d.setdefault("board",{}).setdefault("design_settings",{})["rules"]={"min_clearance":.2,"min_track_width":.2,"min_copper_edge_clearance":.5,"min_hole_clearance":.25,"min_hole_to_hole":.25}
 PRO.write_text(json.dumps(d,indent=2)+"\n")
-print(f"wrote {PCB.relative_to(ROOT)}: {W} x {H} mm, {THICK} mm, {len(D['cuts'])} cut-outs, {glyphs} glyphs, {len(D['lines'])} rules")
+print(f"wrote {PCB.relative_to(ROOT)}: {W} x {H} mm, {THICK} mm, {len(D['cuts'])} cut-outs, {glyphs} glyphs, {len(D['lines'])} rules, {len(LEDS)} slot LEDs")
