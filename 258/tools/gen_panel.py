@@ -58,6 +58,7 @@ FREQ = (64.4, 49.6)
 FINE = (63.9, 30.2)
 VOCT = (7.0, 38.5)                             # grey jack (MEMS position; 1 V/oct here)
 LED = (7.1, 27.0)                              # power LED light pipe, osc 1 only (original faceplate screw spot)
+R_LED = 1.0                                    # its hole: 2.0 mm (2026-12-02; was 1.0 mm)
 R_KNOB, R_FREQ, R_FINE = 7.5, 11.5, 3.5       # cap radii: 15 mm, 23 mm, 7 mm
 R_JACK, R_POT = 3.1, 3.6                       # panel holes: jack 6.2, 9 mm pot bushing 7.2
 RULE_J = 22.8                                  # rule under the jack row
@@ -224,7 +225,7 @@ def ink():
 def holes(f, s="none"):
     o = [R(x - RACK[0] / 2, y - RACK[1] / 2, *RACK, RACK[1] / 2, f, s) for x, y in SCREW]
     o += [C(x, y, R_JACK, f, s) for _, x, y in JACKS] + [C(x, y, R_POT, f, s) for _, x, y, _ in POTS]
-    o.append(C(*LED, .5, f, s))
+    o.append(C(*LED, R_LED, f, s))
     return "".join(o)
 
 
@@ -284,7 +285,7 @@ ANG = {"FM": -100, "SHAPE": -110, "CV1": 0, "CV2": 0, "FREQ": -40, "FINE": 0}
 
 def parts():
     o = [R(x - RACK[0] / 2, y - RACK[1] / 2, *RACK, RACK[1] / 2, "#1d1c1a", "#8d897f", .5) for x, y in SCREW]
-    o.append(C(*LED, .8, "#f4f4f0", "#9b968c", .15))
+    o.append(C(*LED, R_LED, "#f4f4f0", "#9b968c", .15))
     o += [jack(x, y, n.startswith("VOCT"), n.split(".")[0] in ("CV1", "CV2", "SHAPE")) for n, x, y in JACKS]
     o += [knob(x, y, r, ANG[n.split(".")[0]]) for n, x, y, r in POTS]
     return "".join(o)
@@ -302,7 +303,7 @@ def drill():
         o += [L(x, -1, x, -2.5, k, .2), T(x, -3.3 - 2.2 * (i % 2), f"{x:.2f}", 1.6)]
     for y in (3, Y_J, FINE[1], VOCT[1], Y_U, FREQ[1], Y_L, Y_J + DY, Y_U + DY, Y_L + DY, 125.5):
         o += [L(-1, y, -2.5, y, k, .2), T(-3.2, y + .6, f"{y:g}", 1.6, k, "end")]
-    notes = (f"{W:.2f} x {H} (16 HP) · osc 2 = osc 1 + {DY:g} mm · LED pipe Ø1.0 at {LED}",
+    notes = (f"{W:.2f} x {H} (16 HP) · osc 2 = osc 1 + {DY:g} mm · LED pipe Ø{2 * R_LED:.1f} at {LED}",
              "Jacks Ø6.2 (PJ398SM) · pots Ø7.2 (Alpha 9 mm) · caps: 15 mm, FREQ 23 mm, FINE 7 mm (dashed)",
              "Rack slots 5.6 x 3.2 at x 7.50 / 73.54 · panel held by jack and pot nuts",
              "Blue = footprint courtyards, jacks and pots pins down · dashed lines = rail zone limits")
@@ -322,7 +323,7 @@ def save(n, vb, body):
 INK_SVG = ink()
 save("258_panel.svg", (0, 0, W, H), R(0, 0, W, H, 0, AL) + INK_SVG + holes("#fff"))
 CUT = ([("slot", x, y, *RACK) for x, y in SCREW] + [("c", x, y, R_JACK) for _, x, y in JACKS]
-       + [("c", x, y, R_POT) for _, x, y, _ in POTS] + [("c", *LED, .5)])
+       + [("c", x, y, R_POT) for _, x, y, _ in POTS] + [("c", *LED, R_LED)])
 (out / "258_panel_ink.json").write_text(json.dumps({"W": W, "H": H, "glyphs": INKPOLY, "lines": LINES,
                                                     "paths": SHAPES, "fills": FILLS, "cuts": CUT}))
 dv = (-12, -9, W + 16, H + 30)
