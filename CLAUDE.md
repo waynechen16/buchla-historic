@@ -3,6 +3,7 @@
 Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 eurorack-blocks 無關**（不使用 erbb / erbui / Daisy）。
 
 - 系列慣例與模組清單：`README.md`；各模組規格：`<編號>/docs/SPEC.md`
+- 系列面板風格「樂譜」（黑防焊、沉金圖案、白絲印）：規則 `series/PANEL_STYLE.md`，共用程式 `series/panel_art.py`（各模組的 `gen_panel_pcb.py` 匯入；改它等於改整個系列）。258 已套用
 - 206 網表的來源是 `206/tools/gen_netlist.py`；不要手改 `docs/netlist.csv`
 - 改完跑 `python3 -I 206/tools/gen_netlist.py && python3 -I 206/tools/check_206.py`，必須 ALL PASS
 - 206 電路圖由 `206/tools/gen_kicad.py` 產生（會覆蓋 `206/kicad/206.kicad_sch`；使用者手改後不可再跑）；改完跑 `python3 -I 206/tools/check_kicad.py` 和 `check_placement.py`，必須 ALL PASS
