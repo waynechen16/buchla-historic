@@ -1,12 +1,15 @@
 """Build kicad/258-panel.kicad_pcb (own .kicad_pro, beside the other boards): the 258 faceplate made as a PCB
-(2.0 mm FR4, white solder mask, black silkscreen - the same make as the 206 panel).
+in the series panel style "score" (series/PANEL_STYLE.md, chosen 2026-12-02): 2.0 mm FR4, black mask, ENIG, white silk.
 
 Geometry and lettering come from tools/gen_panel.py (run it first: it writes panel/258_panel_ink.json).
   ink            -> F.Silkscreen: filled glyph outlines, rules, waveform symbols, arrows, the (-)/(+) marks
   holes, slots   -> Edge.Cuts: 16 jacks, 12 pots, the 2.0 mm light pipe, 4 rack slots
+  front art      -> F.Cu pour (no net; it grounds through the jack nuts) with tone lines left out, F.Mask openings = gold:
+                    a five-line staff that swells into each oscillator's wave (sine above, square below), rays round
+                    FREQ, a ring round every knob, ripples (tone) from FREQ and the knobs, gold dust, a land under each jack
   back           -> solid copper without a net between the rails (keeps the power LED's light out of the FR4 and
                     gives the board an even look from the front); a small fab note on B.Silkscreen
-No parts, no tracks, no copper on the front.
+No parts, no tracks.
 
 Run with KiCad's own python3. Coordinates are panel mm seen from the front; KiCad = panel + (50, 30), as on the other
 boards. Refuses to overwrite a board edited by hand (use --force)."""
@@ -20,6 +23,8 @@ import sys
 import pcbnew
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent / "series"))
+import panel_art as art_  # noqa: E402
 OUT = ROOT / "kicad"
 PCB, STAMP, PRO = OUT / "258-panel.kicad_pcb", OUT / ".258-panel_pcb.sha256", OUT / "258-panel.kicad_pro"
 if PCB.exists() and "--force" not in sys.argv and (not STAMP.exists() or STAMP.read_text() != hashlib.sha256(PCB.read_bytes()).hexdigest()):
@@ -32,7 +37,7 @@ for line in (ROOT / "tools/gen_panel.py").read_text().splitlines():
         exec(line, g)
 B0, B1 = g["BOARD"]                                         # between the rails
 THICK = 2.0                                                 # as the 206 panel; the mechanical stack assumes it
-REV = "rev 0.1"
+REV = "rev 0.2"                                             # 0.2: series style "score" (black, gold, white)
 GAP = .25                                                   # board left between ink and a hole edge (the nuts hide it)
 OFF = (50.0, 30.0)
 mm = pcbnew.FromMM
@@ -207,27 +212,39 @@ def note(s, x, y, size=1.0):
 
 
 note(f"258 DUAL OSCILLATOR PANEL {REV}", W / 2, 123.9)      # bottom rail strip, between the rack holes
-note(f"FR4 {THICK} mm", W / 2, 126.0)
+note(f"FR4 {THICK} mm, black mask, ENIG", W / 2, 126.0)
+
+# ---- front art: style "score" ----
+DY = 57.0
+FREQ, FINE = (64.4, 49.6), (63.9, 30.2)
+KNOBS = [(22.1, 34.3), (42.9, 34.3), (11.3, 52.3), (32.4, 52.3)]
+RULES = (6.0, 22.8, 64.5, 79.8, 121.6)
+JACKS = [(c[1], c[2]) for c in D["cuts"] if c[0] == "c" and abs(c[3] - 3.1) < .01]
+A = art_.Art()
+for k in (0, 1):
+    d = k * DY
+    fx, fy = FREQ[0], FREQ[1] + d
+    art_.ripples(A, fx, fy, 15.5, 2.6, 22)                  # tone: ripples from FREQ
+    for x, y in KNOBS:
+        for r in (10.9, 12.5, 14.1):
+            A.ring(x, y + d, r, "tone")
+    wave = (lambda u: math.sin(u)) if k == 0 else (lambda u: (1 if math.sin(u) > 0 else -1) * min(1, abs(math.sin(u)) * 3))
+    art_.staff(A, 0, W, 41.5 + d, wave)                     # the staff that becomes this oscillator's wave
+    art_.rays(A, fx, fy, 12.9, 17.4, 15.4)
+    for x, y in KNOBS:
+        A.ring(x, y + d, 9.3)
+    A.ring(FINE[0], FINE[1] + d, 5.2)
+    for x, y, r in ((48.5, 44.0, .75), (51.5, 55.8, .5), (3.8, 31.0, .6), (76.5, 31.5, .45), (46.5, 58.0, .4)):   # notes
+        A.dot(x, y + d, r)
+keep = [(FREQ[0], FREQ[1] + dd, 18.5) for dd in (0, DY)] + [(x, y + dd, 10.6) for x, y in KNOBS for dd in (0, DY)] + [(x, y, 6.2) for x, y in JACKS]
+NDUST = art_.dust(A, W, H, 120, 258, keep, RULES)
+FIG = art_.build(b, W, H, HOLE, SLOT, A, [(RULES[1] + k * DY, RULES[2] + k * DY) for k in (0, 1)], JACKS)
 
 # ---- rules ----
 ds.m_MinClearance = mm(.2); ds.m_TrackMinWidth = mm(.2); ds.m_CopperEdgeClearance = mm(.5); ds.m_HoleClearance = mm(.25); ds.m_HoleToHoleMin = mm(.25)
-INK, MASK = "Black", "White"                                # as the 206 panel: white mask, standard black silkscreen
 pcbnew.SaveBoard(str(PCB), b)
 # the stackup is not reachable from KiCad's python API: write it into (setup) so the 3D view and the fab drawing carry the colours
-stk = f"""\t\t(stackup
-\t\t\t(layer "F.SilkS" (type "Top Silk Screen") (color "{INK}"))
-\t\t\t(layer "F.Paste" (type "Top Solder Paste"))
-\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "{MASK}") (thickness 0.01))
-\t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "dielectric 1" (type "core") (thickness {THICK - .09:.2f}) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
-\t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "{MASK}") (thickness 0.01))
-\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
-\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "Black"))
-\t\t\t(copper_finish "HAL lead-free")
-\t\t\t(dielectric_constraints no)
-\t\t)
-"""
+stk = art_.stackup(THICK)
 t = PCB.read_text()
 assert "(stackup" not in t and "\t(setup\n" in t
 PCB.write_text(t.replace("\t(setup\n", "\t(setup\n" + stk, 1))
@@ -237,4 +254,5 @@ d.setdefault("board", {}).setdefault("design_settings", {})["rules"] = {"min_cle
                                                                       "min_hole_clearance": .25, "min_hole_to_hole": .25}
 PRO.write_text(json.dumps(d, indent=2) + "\n")
 print(f"wrote {PCB.relative_to(ROOT)}: {W} x {H} mm, {THICK} mm, {len(HOLE)} round holes, {len(SLOT)} rack slots, "
-      f"{glyphs} glyphs, {rules} rules, {strokes} stroked shapes, {len(D['fills'])} arrow heads")
+      f"{glyphs} glyphs, {rules} rules, {strokes} stroked shapes, {len(D['fills'])} arrow heads; "
+      f"front copper {FIG['copper_mm2']:.0f} mm2, gold {FIG['gold_mm2']:.0f} mm2, tone {FIG['tone_mm2']:.0f} mm2, {NDUST} dust dots")

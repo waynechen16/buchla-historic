@@ -188,12 +188,13 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 - **面板印刷嚴格照 `258_front.jpg`**：所有文字、波形符號、箭頭、⊖/⊕ 的位置與大小都由照片量出（1 px = 80.90 / 487 mm，誤差約 0.2 mm），墨色取自照片（#0e4eab）。原機沒有的字一律不加，所以 FINE 與灰色插孔都**不標字**。標題字距照原機（字詞間距較寬）。
 - 旋鈕：一般 15 mm、FREQ 23 mm、FINE 7 mm。效果圖中 CV1、CV2、WAVE SHAPE 輸入用黑色螺帽，FM 與輸出用鎳色，照原機照片。電位器 Alpha 9 mm（面板孔 7.2 mm），插孔 PJ398SM（6.2 mm）。
 - 電源燈導光柱孔 2.0 mm（2026-12-02 由 1.0 mm 改大）在 (7.1, 27.0)，原機面板螺絲的位置（照 206）。原機的 4 顆面板螺絲不做，面板由插孔與電位器螺帽固定。
-- **PCB 面板**（2026-12-02 決定，做法同 206）：`tools/gen_panel_pcb.py` 由 `258_panel_ink.json` 產生 `kicad/258-panel.kicad_pcb`（自己的 `.kicad_pro`），`tools/check_panel_pcb.py` 驗證，兩者都用 KiCad 內附 python3。
-  - 2.0 mm FR4、白色防焊、黑色絲印（標準絲印沒有藍色，原機的藍墨 #0e4eab 無法照做）。
-  - 正面：只有絲印，沒有銅。文字是填滿的字形輪廓；橫線、插孔到旋鈕的直線、波形符號、箭頭、⊖／⊕ 都照 `gen_panel.py`。墨線碰到孔時在孔緣外 0.25 mm 截斷（螺帽會蓋住）。
+- **PCB 面板**（2026-12-02 決定）：`tools/gen_panel_pcb.py` 由 `258_panel_ink.json` 產生 `kicad/258-panel.kicad_pcb`（rev 0.2，自己的 `.kicad_pro`），`tools/check_panel_pcb.py` 驗證，兩者都用 KiCad 內附 python3。
+  - **系列風格「樂譜」**（2026-12-02 使用者選定，規則見 [`series/PANEL_STYLE.md`](../../series/PANEL_STYLE.md)，共用程式 `series/panel_art.py`）：2.0 mm FR4、**黑色防焊、沉金、白色絲印**。原機的藍字無法照做；鋁板稿 `gen_panel.py` 仍保留藍字。
+  - 白色絲印：只有原機的功能標示（文字、橫線、插孔到旋鈕的直線、波形符號、箭頭、⊖／⊕），位置照 `gen_panel.py`。墨線碰到孔時在孔緣外 0.25 mm 截斷。
+  - 正面圖案（不接網路的鋪銅 + 防焊開窗）：五線譜由左往右變成該組的波形（上組正弦般、下組方波）、FREQ 周圍 24 條金色放射線、每個旋鈕外的金環、從 FREQ 與各旋鈕向外的漣漪暗紋、音符、金塵、每個插孔下的金環（螺帽壓在上面，正面銅經插孔外殼接地）。
   - 開孔（Edge.Cuts）：16 個插孔 6.2 mm、12 個電位器 7.2 mm、導光柱 2.0 mm、4 個機架長孔 5.6 × 3.2 mm。
-  - 背面：導軌之間鋪一整片不接任何網路的銅（實心圖形，不是鋪銅區），離每個孔 0.5 mm。作用是擋住電源燈的光不要透進 FR4，也讓正面顏色均勻。下緣印 `258 DUAL OSCILLATOR PANEL rev 0.1`、`FR4 2.0 mm`，不印商標。
-  - 沒有零件、沒有走線。效果圖：`panel/258_panel_pcb_front.png`、`258_panel_pcb_back.png`。
+  - 背面：導軌之間一整片不接網路的實心銅（離每個孔 0.5 mm），擋電源燈的光；下緣印 `258 DUAL OSCILLATOR PANEL rev 0.2`、`FR4 2.0 mm, black mask, ENIG`，不印商標。
+  - 沒有零件、沒有走線。效果圖：`panel/258_panel_pcb_front.png`、`258_panel_pcb_back.png`（KiCad 把沉金畫成鮮黃色）。
 - 機構檢查（`gen_panel.py` 執行時自動做）：KiCad 封裝 courtyard 互不重疊、都在導軌區內；旋鈕、螺帽之間至少 0.8 mm。電位器與插孔的腳一律朝下。
 - 文字轉成外框。標題「DUAL OSCILLATOR MODEL 258」，**不放 Buchla 商標**。
 - 所有輸入未插時接地。
@@ -235,6 +236,8 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 | 產生方式 | `tools/oneside/place_sa.py`（擺放最佳化）→ `place_build.py` → `gen_pcb.py vco --one-side --from-board` → `tools/oneside/silk.py` | `gen_pcb.py vco` |
 | 檢查 | `check_pcb.py vco-oneside` ALL PASS（15 項：DRC、網表逐腳比對、零件數、排針對位、尺寸與排線槽、全部貼片在背面等；DRC 只允許「文字高度」警告，因為編號用 0.7 mm 小字） | `check_pcb.py vco` ALL PASS |
 | 發包檔 | `fab/258-vco-oneside_*` | `fab/258-vco_*` |
+
+單面版用系列配色（2026-12-02）：黑色防焊、白色絲印、沉金；背面標題塊上方有一段金色五線譜（系列圖案，`tools/oneside/style.py` 產生：只在背面 AGND 鋪銅上開防焊窗，離絲印、焊盤、過孔 0.3 mm 以上，不改任何銅與連線）。
 
 兩者零件相同（同一份 BOM），排針位置相同，都能插在同一張控制板上。下面「VCO 卡」各條描述的是雙面版；單面版的差異：所有貼片零件在背面、C101 直立在右上角、跳線在下方、±10 V 基準組在左公針旁、標題塊在背面。兩個版本都還沒打樣。
 

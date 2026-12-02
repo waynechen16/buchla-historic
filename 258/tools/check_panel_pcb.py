@@ -2,11 +2,14 @@
 (kicad/258-control.kicad_pcb). Run with KiCad's own python3.
 
   - board as generated (stamp), 2.0 mm, outline 16 HP
-  - no parts, no tracks, no copper on the front; one solid copper area without a net on the back, between the rails
+  - no parts, no tracks; on the back one solid copper area without a net, between the rails
+  - front art in the series style "score" (series/PANEL_STYLE.md): copper shapes without a net, 0.5 mm off every hole,
+    slot and the outline; every gold opening on copper; gold >= 0.2 mm wide; silk 0.3 mm off the gold; a gold land under
+    every jack
   - every round hole and rack slot of gen_panel.py, no more
   - every jack and pot of the control board sits under its hole; the power LED under the light pipe
   - ink kept off the holes and slots; every glyph, rule, symbol there; lines wide enough to print
-  - white mask, black silkscreen; DRC clean"""
+  - black mask, white silkscreen, ENIG; DRC clean"""
 import hashlib
 import json
 import math
@@ -17,6 +20,9 @@ import sys
 import tempfile
 
 import pcbnew
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "series"))
+import panel_art as art_  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
@@ -70,8 +76,8 @@ draw = list(b.GetDrawings())
 tracks = list(b.GetTracks())
 fps = list(b.GetFootprints())
 zones = list(b.Zones())
-fc = [z for z in zones if z.IsOnLayer(pcbnew.F_Cu)] + [d for d in draw if d.GetLayer() == pcbnew.F_Cu]
-ok(not fps and not tracks and not fc, f"no parts, no tracks, no copper on the front ({len(fps)} footprints, {len(tracks)} tracks, {len(fc)} front copper items)")
+fc = [d for d in draw if d.GetLayer() == pcbnew.F_Cu]
+ok(not fps and not tracks and not [z for z in zones if z.IsOnLayer(pcbnew.F_Cu)], f"no parts, no tracks, no zones ({len(fps)} footprints, {len(tracks)} tracks)")
 E = [d for d in draw if d.GetLayer() == pcbnew.Edge_Cuts]
 circ = [(*xy(d.GetCenter()), pcbnew.ToMM(d.GetRadius())) for d in E if d.GetShape() == pcbnew.SHAPE_T_CIRCLE]
 arcs = [(*xy(d.GetCenter()), pcbnew.ToMM(d.GetRadius())) for d in E if d.GetShape() == pcbnew.SHAPE_T_ARC]
@@ -114,6 +120,43 @@ for d in cu:
 edge = min([math.dist(q, c[:2]) - c[2] for q in pts for c in circ if abs(q[0] - c[0]) < 6 and abs(q[1] - c[1]) < 6], default=9)
 ok(len(cu) == 1 and not zones and cu[0].GetShape() == pcbnew.SHAPE_T_POLY and area > 5000 and min(q[1] for q in pts) >= B0 and max(q[1] for q in pts) <= B1
    and edge >= .5, f"back: one solid copper area without a net, {area:.0f} mm2, between the rails (y {B0} - {B1}), >= 0.5 mm from every hole (min {edge:.2f})")
+# ---- front art: style "score" ----
+def polys(layer):
+    p = pcbnew.SHAPE_POLY_SET()
+    for d in draw:
+        if d.GetLayer() == layer:
+            d.TransformShapeToPolygon(p, layer, 0, pcbnew.FromMM(.002), pcbnew.ERROR_INSIDE)
+    p.Simplify()
+    return p
+
+
+fcu, fmask, fsilk = polys(pcbnew.F_Cu), polys(pcbnew.F_Mask), polys(pcbnew.F_SilkS)
+netless = all(d.GetShape() == pcbnew.SHAPE_T_POLY and d.GetNetCode() == 0 for d in fc)
+cut = pcbnew.SHAPE_POLY_SET()
+for x, y, r in circ:
+    cut.BooleanAdd(art_.circle(x, y, r + .5 - .005))
+for x1, y1, x2, y2, r in CAP:
+    cut.BooleanAdd(art_.capsule(x1, y1, x2, y2, r + .5 - .005))
+frame = art_.rect(-5, -5, W + 5, H + 5); frame.BooleanSubtract(art_.rect(.495, .495, W - .495, H - .495)); cut.BooleanAdd(frame)
+hit = pcbnew.SHAPE_POLY_SET(fcu); hit.BooleanIntersection(cut)
+ok(fc and netless and hit.Area() / 1e12 < .01 and fcu.Area() / 1e12 > 5000,
+   f"front copper: {len(fc)} shapes without a net, {fcu.Area() / 1e12:.0f} mm2, >= 0.5 mm off every hole, slot and the outline ({hit.Area() / 1e12:.3f} mm2 too close)")
+bare = pcbnew.SHAPE_POLY_SET(fmask); bare.BooleanSubtract(art_.inflate(fcu, -.05))
+ok(fmask.OutlineCount() and bare.Area() / 1e12 < .01, f"every gold opening lies on copper, 0.05 mm in or more ({fmask.Area() / 1e12:.0f} mm2 of gold, {bare.Area() / 1e12:.3f} mm2 over bare board)")
+def _one(ps, i):
+    q = pcbnew.SHAPE_POLY_SET(); q.AddOutline(ps.Outline(i)); return q
+thin = [i for i in range(fmask.OutlineCount()) if art_.inflate(_one(fmask, i), -(art_.MIN_GOLD / 2 - .005)).OutlineCount() == 0]
+ok(not thin, f"no gold feature narrower than {art_.MIN_GOLD} mm ({fmask.OutlineCount()} gold shapes, {len(thin)} too thin)")
+near = pcbnew.SHAPE_POLY_SET(fsilk); near.BooleanIntersection(art_.inflate(fmask, .3 - .005))
+ok(near.Area() / 1e12 < .001, f"white silkscreen >= 0.3 mm off the gold ({near.Area() / 1e12:.4f} mm2 closer)")
+lands, cov = [], []
+for x, y, r in circ:
+    if abs(r - 3.1) < .01:
+        ring = art_.circle(x, y, 4.6); ring.BooleanSubtract(art_.circle(x, y, 3.9)); got = pcbnew.SHAPE_POLY_SET(ring); got.BooleanIntersection(fmask)
+        cov.append(got.Area() / ring.Area())
+        if cov[-1] < .75:                                   # a silk line may notch a land (the grey jack's, by the CV1 line)
+            lands.append((x, y))
+ok(not lands, f"a gold land under every jack nut, 3.9 - 4.6 mm from the jack's centre, at least 3/4 of it (min {min(cov):.0%}; it grounds the front copper) {lands}")
 # ---- ink ----
 S = [d for d in draw if d.GetLayer() == pcbnew.F_SilkS]
 ink = []
@@ -144,7 +187,8 @@ lw = min((pcbnew.ToMM(d.GetWidth()) for d in S if d.GetShape() in (pcbnew.SHAPE_
 ok(lw >= .15, f"silk lines >= 0.15 mm (min {lw:.2f})")
 bs = [d.GetText() for d in draw if d.GetLayer() == pcbnew.B_SilkS and isinstance(d, pcbnew.PCB_TEXT)]
 ok(len(bs) == 2 and not any("buchla" in s.lower() for s in bs + [""]), f"back: fab note only, no trademark {bs}")
-ok('(layer "F.Mask" (type "Top Solder Mask") (color "White")' in txt and '(layer "F.SilkS" (type "Top Silk Screen") (color "Black")' in txt, "stackup: white mask, black silkscreen")
+ok('(layer "F.Mask" (type "Top Solder Mask") (color "Black")' in txt and '(layer "F.SilkS" (type "Top Silk Screen") (color "White")' in txt
+   and '(copper_finish "ENIG")' in txt, "stackup: black mask, white silkscreen, ENIG (series style)")
 with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d) / "d.json"
     subprocess.run([CLI, "pcb", "drc", "--severity-all", "--format", "json", "-o", str(f), str(PCB)], check=True, capture_output=True)

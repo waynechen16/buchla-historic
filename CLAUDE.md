@@ -3,6 +3,7 @@
 Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 eurorack-blocks 無關**（不使用 erbb / erbui / Daisy）。
 
 - 系列慣例與模組清單：`README.md`；各模組規格：`<編號>/docs/SPEC.md`
+- 系列面板風格「樂譜」（黑防焊、沉金圖案、白絲印）：規則 `series/PANEL_STYLE.md`，共用程式 `series/panel_art.py`（各模組的 `gen_panel_pcb.py` 匯入；改它等於改整個系列）。258 已套用
 - 206 網表的來源是 `206/tools/gen_netlist.py`；不要手改 `docs/netlist.csv`
 - 改完跑 `python3 -I 206/tools/gen_netlist.py && python3 -I 206/tools/check_206.py`，必須 ALL PASS
 - 206 電路圖由 `206/tools/gen_kicad.py` 產生（會覆蓋 `206/kicad/206.kicad_sch`；使用者手改後不可再跑）；改完跑 `python3 -I 206/tools/check_kicad.py` 和 `check_placement.py`，必須 ALL PASS
@@ -15,7 +16,7 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 258 面板由 `258/tools/gen_panel.py` 產生（`258/panel/`；需 fontTools；機構檢查有重疊時結束碼為 1）
 - 258 PCB 面板由 `258/tools/gen_panel_pcb.py` 產生 `258/kicad/258-panel.kicad_pcb`（先跑 `python3 -I 258/tools/gen_panel.py` 匯出 `panel/258_panel_ink.json`；手改後會拒絕覆蓋）；改完跑 `258/tools/check_panel_pcb.py`，必須 ALL PASS（都用 KiCad 內附 python3）
 - 258 PCB 是一張控制板 + 兩張相同的 VCO 卡（都 2 層），由 `258/tools/gen_pcb.py control|vco` 產生（`258/kicad/258-control.kicad_pcb`、`258-vco.kicad_pcb`；Freerouting 1.9 佈線，會開視窗；手改後會拒絕覆蓋）；改完跑 `258/tools/check_pcb.py`，必須 ALL PASS。兩者都用 KiCad 內附 python3；先跑 control（它寫出母座焊盤位置供 VCO 卡對齊）。標題塊（名稱、版本、版權）只更新用 `--title-only`（不動走線）。只看擺放用 `--plot-only`（只出 `docs/pcb/258_*_placement` 圖與重疊檢查，不動板檔；`--place-only` 會把未佈線的板存檔）。小改動用 `gen_pcb.py vco --update`（增量：保留現有走線，只重佈有變動零件的網路）；改之前先 commit。VCO 卡的零件 = 網表中振盪器 1（1xx）不在控制板上的那些
-- 258 VCO 卡有兩版，**單面版為優選**（2026-12-02）：`258/kicad/258-vco-oneside.kicad_pcb`（80 × 44 mm，貼片全在背面；由 `258/tools/oneside/` 的擺放最佳化 + `gen_pcb.py vco --one-side --from-board` + `oneside/silk.py` 產生；手調過，不要整片重新產生；改完跑 `258/tools/check_pcb.py vco-oneside`，必須 ALL PASS）。雙面版 `258-vco.kicad_pcb` 是備案
+- 258 VCO 卡有兩版，**單面版為優選**（2026-12-02）：`258/kicad/258-vco-oneside.kicad_pcb`（80 × 44 mm，貼片全在背面；由 `258/tools/oneside/` 的擺放最佳化 + `gen_pcb.py vco --one-side --from-board` + `oneside/silk.py` 產生，系列配色與金色圖案由 `oneside/style.py` 加上（板子改過要重跑）；手調過，不要整片重新產生；改完跑 `258/tools/check_pcb.py vco-oneside`，必須 ALL PASS）。雙面版 `258-vco.kicad_pcb` 是備案
 - 258 JLCPCB 發包檔：`python3 -I 258/tools/gen_fab.py` → `258/fab/258-control_jlcpcb.zip`、`258-vco_jlcpcb.zip`、`258-vco-oneside_jlcpcb.zip`、`258-panel_jlcpcb.zip`（裸板 Gerber + 鑽孔；板子改過就要重跑；可加 `control`／`vco`／`vco-oneside`／`panel` 只做其中幾個；下單選項見 `258/fab/README_訂單說明.md`）
 - 258 JLCPCB SMT 貼片檔：`258/tools/gen_jlc_smt.py`（KiCad 內附 python3；旋轉修正表 ROT 在腳本裡） → `258/fab/258-*_bom.csv`、`_cpl.csv`、`258_handfit.csv`（料號表在腳本裡；板子改過就要重跑）
 - 292 網表的來源是 `292/tools/gen_netlist.py`；不要手改 `292/docs/netlist.csv`。改完跑 `python3 -I 292/tools/gen_netlist.py && python3 -I 292/tools/check_292.py`，必須 ALL PASS（需要 numpy）
