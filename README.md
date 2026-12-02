@@ -6,7 +6,7 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 |---|---|---|
 | [206](206/README.md) | Dual three-channel mixer (16 HP) | Schematic, main PCB rev C and lit PCB faceplate rev B done; not yet fabricated |
 | [258](258/docs/SPEC.md) | Dual oscillator (16 HP) | Netlist, SPICE, schematic, panel rev 0.1; PCBs rev 0.1 routed (one control board + two identical VCO cards, 2-layer); not yet fabricated |
-| [292](292/docs/SPEC.md) | Quad lopass gate, based on 292C (16 HP) | Netlist and schematic rev 0.1 with review fixes; PCB routed, silkscreen not cleaned up; not yet fabricated |
+| [292](292/docs/SPEC.md) | Quad lopass gate, based on 292C (16 HP) | Netlist and schematic rev 0.1 with review fixes; PCB routed with silkscreen; not yet fabricated |
 
 ## Series conventions
 
