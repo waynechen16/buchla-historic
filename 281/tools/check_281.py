@@ -260,6 +260,10 @@ pk=max(d["v(a_pj)"]); t1=cross(t,d["v(a_pj)"],5); t2=cross(t,d["v(a_pj)"],5,Fals
 ok(t1 is not None and t2 and .7e-3<t2-t1<1.4e-3 and 9<pk<10.8,f"pulse out {pk:.2f} V peak, {((t2 or 0)-(t1 or 0))*1e3:.2f} ms above 5 V")
 td=cross(t,d["v(a_out)"],.75,False,ta)
 ok(td and t1 and abs(t1-td)<2e-3,f"pulse at end of decay (out crosses 0.75 V at {td*1e3 if td else 0:.1f} ms, pulse at {t1*1e3 if t1 else 0:.1f} ms)")
+# pulse into a 10k Eurorack input (the jack model already has 100k; 11.1k in parallel makes 10k)
+t,d=tr(["v(a_pj)"],"10u",.08,"20u",knob={"RV106":.3,"RV110":.3},trim=TR,drive={"A_JTRIG":pulse(5,"2m")},extra=["Rload a_pj 0 11.11k"])
+y=d["v(a_pj)"]; w=lambda lev:(lambda a:((cross(t,y,lev,False,a) or 0)-a) if a else 0)(cross(t,y,lev))
+ok(max(y)>9.5 and w(5)>.5e-3 and w(2.5)>.9e-3,f"pulse into 10k: {max(y):.2f} V peak, {w(5)*1e3:.2f} ms above 5 V, {w(2.5)*1e3:.2f} ms above 2.5 V")
 print("\n--- trigger input (AC coupled) ---")
 for amp,want in((5,True),(10,True),(2.5,False)):
     t,d=tr(["v(a_out)"],"20u",.03,"50u",knob={"RV106":.3,"RV110":.3},trim=TR,drive={"A_JTRIG":pulse(amp,"5m")})
@@ -275,6 +279,9 @@ for x,lo,hi in((0,250,700),(.45,1/(3*ta)*.7,1/(2*ta)*1.3)):
     y=d["v(a_out)"]; c=[t[i] for i in range(1,len(t)) if y[i-1]<5<=y[i]]
     f=(len(c)-2)/(c[-1]-c[1]) if len(c)>3 else 0
     ok(lo<f<hi,f"cycle at knobs {x}: {f:.1f} Hz over {len(c)} periods (vintage unit measured just over 160 Hz)")
+t,d=tr(["v(a_out)"],"10u",.05,"20u",mode={"A":"cycle"},knob={"RV106":0,"RV110":0},trim=TR,drive={"A_JTRIG":pulse(5,"1m")},extra=["Rload a_pj 0 100"])
+y=d["v(a_out)"]; c=[t[i] for i in range(1,len(t)) if y[i-1]<5<=y[i]]
+ok(len(c)>15,f"cycle unaffected by a shorted PULSE jack (100 ohm): {len(c)} periods in 50 ms (feedback taken before the 1k)")
 print("\n--- quadrature A/B (both transient, trigger A once) ---")
 t,d=tr(["v(a_out)","v(b_out)"],"50u",.6,"200u",quad={"AB":True},knob={k:.45 for k in("RV106","RV110","RV114","RV118")},
        trim={"RV14":tt,"RV47":tt},drive={"A_JTRIG":pulse(5,"2m")})
