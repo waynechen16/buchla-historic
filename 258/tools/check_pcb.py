@@ -1,4 +1,4 @@
-"""Check the 258 boards (SPEC 8). Run with KiCad's own python3:  .../python3 258/tools/check_pcb.py [control] [vco]
+"""Check the 258 boards (SPEC 8). Run with KiCad's own python3:  .../python3 258/tools/check_pcb.py [control] [vco] [vco-oneside]
 
 both     DRC clean (all severities, nothing unconnected); 2 layers; no via or track outside the outline; project rules kept; every part and every pad net
          equal to docs/netlist.csv (the boards have no schematic of their own name, so parity is checked here)
@@ -7,6 +7,9 @@ control  every jack / pot on its panel hole (panel/258_panel_ink.json), front si
 vco      ONE card = the oscillator-1 parts of the netlist that are not on the control board; its two headers on the
          front, pin for pin on the control board's sockets (same for card 2, 57 mm lower); the card fits behind its
          half of the panel and leaves the ribbon slot; trimmers and jumpers on the back; one direction per kind of part
+vco-oneside  the preferred VCO card (2026-12-02): the same parts and nets; 80 x 44 mm, stops short of the control
+         board's power header and leaves >= 12 mm for the ribbon; every SMD part on the back, only the two headers on
+         the front; references in the small text chosen for it (DRC's text-height warning is the one finding allowed)
 """
 import csv, json, pathlib, re, subprocess, sys, tempfile
 import pcbnew
@@ -35,7 +38,7 @@ def box(bb):
     return xy(pcbnew.VECTOR2I(bb.GetLeft(), bb.GetTop())) + xy(pcbnew.VECTOR2I(bb.GetRight(), bb.GetBottom()))
 
 
-def common(name, refs):
+def common(name, refs, allow=()):
     pcb = ROOT / f"kicad/258-{name}.kicad_pcb"
     with tempfile.TemporaryDirectory() as d:
         f = pathlib.Path(d) / "d.json"
@@ -43,7 +46,8 @@ def common(name, refs):
         drc = json.loads(f.read_text())
     b = pcbnew.LoadBoard(str(pcb))
     fp = {f.GetReference(): f for f in b.GetFootprints()}
-    ok(not drc["violations"], f"{name}: DRC 0 violations (all severities) {sorted({v['type'] for v in drc['violations']})}")
+    rest = sorted({v["type"] for v in drc["violations"]} - set(allow))
+    ok(not rest, f"{name}: DRC 0 violations (all severities{', but for ' + ', '.join(allow) if allow else ''}) {rest}")
     ok(not drc["unconnected_items"], f"{name}: 0 unconnected ({len(drc['unconnected_items'])})")
     pro = json.loads(pcb.with_suffix(".kicad_pro").read_text())
     ok(pro["board"]["design_settings"]["rules"].get("min_clearance") == .2, f"{name}: project rules present (close KiCad before generating)")
@@ -72,7 +76,7 @@ def common(name, refs):
     return b, fp
 
 
-which = sys.argv[1:] or ["control", "vco"]
+which = sys.argv[1:] or ["control", "vco", "vco-oneside"]
 if "control" in which:
     b, fp = common("control", CTRL)
     ink = json.loads((ROOT / "panel/258_panel_ink.json").read_text())
@@ -131,5 +135,43 @@ if "vco" in which and (ROOT / "kicad/258-vco.kicad_pcb").exists():
         kinds.setdefault(k, set()).add(round(f.GetOrientationDegrees() % (180 if n.startswith(("R_", "C_")) else 360)))
     mixed = {k: sorted(v) for k, v in kinds.items() if len(v) > 1}
     ok(not mixed, f"vco: one direction per kind of part {mixed}")
+if "vco-oneside" in which and (ROOT / "kicad/258-vco-oneside.kicad_pcb").exists():
+    N = "vco-oneside"
+    H1, J301_TOP, SLOT_MIN = 44.0, 54.2, 12.0          # card height; top of the control board's power header outline; least ribbon slot
+    b, fp = common(N, CARD, allow=("text_height",))     # 0.7 mm reference text, chosen for this card (2026-12-02)
+    link = json.loads((ROOT / "kicad/.258_link_pads.json").read_text())
+    for s, h in (("J109", "J110"), ("J112", "J113")):
+        hp = {q.GetNumber(): xy(q.GetPosition()) for q in fp[h].Pads()}
+        err = max(max(abs(hp[n][0] - x), abs(hp[n][1] - y)) for n, (x, y) in link[s].items())
+        ok(err < .01 and not fp[h].IsFlipped(), f"{N}: header {h} pin for pin on socket {s}, front side (worst {err:.3f} mm)")
+    e = box(b.GetBoardEdgesBoundingBox())
+    slot = DY - (e[3] - e[1])
+    ok(abs(e[3] - e[1] - H1) < .3 and e[1] > 9.9 and abs(e[2] - e[0] - 80) < .3 and slot >= SLOT_MIN and e[3] - .05 <= J301_TOP - .1,
+       f"{N}: card {e[2] - e[0]:.1f} x {e[3] - e[1]:.1f} mm; ribbon slot {slot:.1f} mm (>= {SLOT_MIN:g}); ends {J301_TOP - (e[3] - .05):.2f} mm short of the power header")
+    smd = [r for r, f in fp.items() if all(q.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for q in f.Pads())]
+    front = sorted(r for r, f in fp.items() if not f.IsFlipped())
+    ok(front == ["J110", "J113"] and all(fp[r].IsFlipped() for r in smd), f"{N}: all {len(smd)} SMD parts on the back; on the front only the headers {front}")
+    need = [r for r in fp if fp[r].GetFPID().GetLibItemName().wx_str().startswith(("Potentiometer_Bourns", "PinHeader_1x"))]
+    ok(len(need) == 8 and all(fp[r].IsFlipped() for r in need), f"{N}: 5 trimmers and 3 jumpers on the back")
+    off = []
+    for r, f in fp.items():                             # every part inside the board, 0.5 mm from the edge (the headers reach the edge by design)
+        if r in ("J110", "J113"):
+            continue
+        c = box(f.GetCourtyard(pcbnew.B_CrtYd).BBox())
+        if c[0] < e[0] + .5 or c[1] < e[1] + .5 or c[2] > e[2] - .5 or c[3] > e[3] - .5:
+            off.append(r)
+    ok(not off, f"{N}: every part at least 0.5 mm inside the outline {off}")
+    kinds = {}
+    for r, f in fp.items():
+        n = f.GetFPID().GetLibItemName().wx_str()
+        k = "_".join(n.split("_")[:2]) if n.startswith(("R_", "C_", "D_")) else n
+        kinds.setdefault(k, set()).add(round(f.GetOrientationDegrees() % (180 if n.startswith(("R_", "C_", "SOIC")) else 360)))
+    mixed = {k: sorted(v) for k, v in kinds.items() if len(v) > 1}
+    ok(not mixed, f"{N}: one direction per kind of part (resistors, capacitors and ICs may be turned end for end) {mixed}")
+    hidden = sorted(r for r, f in fp.items() if not f.Reference().IsVisible())
+    silk = [d for d in b.GetDrawings() if isinstance(d, pcbnew.PCB_TEXT) and d.GetLayer() == pcbnew.B_SilkS]
+    words = {d.GetText().split("\n")[0] for d in silk}
+    ok(not hidden and {"1V/OCT", "OFFSET", "HF", "SHAPE 0", "SINE", "SAW", "SQ"} <= words and any(w.startswith("258 DUAL OSC") for w in words),
+       f"{N}: every reference printed; trimmer and jumper words and the title block on the back {hidden}")
 print("\nRESULT:", "ALL PASS" if not bad else f"{bad} FAILED")
 sys.exit(bool(bad))
