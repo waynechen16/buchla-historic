@@ -13380,7 +13380,7 @@
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C66"
-			(at -2.25 2.25 90)
+			(at -1.5 2 0)
 			(layer "B.SilkS")
 			(uuid "b15379bf-7cf7-47ee-ab45-94e46149b10c")
 			(effects
@@ -14027,9 +14027,8 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C138"
-			(at 0 0 90)
+			(at -2.75 -1.25 90)
 			(layer "B.SilkS")
-			(hide yes)
 			(uuid "658a0f04-53c7-4134-b72a-182deef54baf")
 			(effects
 				(font
@@ -20019,7 +20018,7 @@
 		(descr "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C64"
-			(at -1.25 5 0)
+			(at -0.5 5.25 90)
 			(layer "B.SilkS")
 			(uuid "068b1420-8f14-4155-9ad0-0e5b396f4c4a")
 			(effects
@@ -21276,7 +21275,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R99"
-			(at -7.25 -1.75 0)
+			(at -1.75 -2 0)
 			(layer "B.SilkS")
 			(uuid "cbe3e1f4-f89a-4d78-9b06-7731bef90382")
 			(effects
@@ -25898,7 +25897,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C150"
-			(at -2.75 -2.25 0)
+			(at 0 -2.5 0)
 			(layer "B.SilkS")
 			(uuid "c4288c87-e2b9-4112-9f14-a2b9ca5743c4")
 			(effects
@@ -29275,7 +29274,7 @@
 		(descr "SOIC, 14 Pin (JEDEC MS-012AB, https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/soic_narrow-r/r_14.pdf)")
 		(tags "SOIC SO")
 		(property "Reference" "U3"
-			(at 6.75 1.25 0)
+			(at -5 -7.5 0)
 			(layer "B.SilkS")
 			(uuid "ea28f068-2543-46b5-9f4e-22d086fab34a")
 			(effects
@@ -33397,7 +33396,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R76"
-			(at 3 -1.75 0)
+			(at -3.5 -3.75 90)
 			(layer "B.SilkS")
 			(uuid "50a2ae54-67d5-45da-a043-15d5791e1e6c")
 			(effects
@@ -34944,7 +34943,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP10"
-			(at 0.000001 -2.501254 0)
+			(at 1.250001 -2.501254 0)
 			(layer "B.SilkS")
 			(uuid "ee1f20e4-0e1b-40a2-a2a1-0f3a6518cfd7")
 			(effects
@@ -45132,7 +45131,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C137"
-			(at 2.75 -1.25 90)
+			(at 1 -2.5 0)
 			(layer "B.SilkS")
 			(uuid "4a83a97c-4980-43fb-8e48-2b9bcda0c071")
 			(effects
@@ -47474,7 +47473,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C151"
-			(at -1.25 -2.5 90)
+			(at -3.25 4.25 0)
 			(layer "B.SilkS")
 			(uuid "24253e10-57bb-4f36-84d4-a38ec6bac3a6")
 			(effects
@@ -49483,7 +49482,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R69"
-			(at -1.5 2 0)
+			(at -2.75 -4.25 0)
 			(layer "B.SilkS")
 			(uuid "d4ab8c1f-b439-4488-91dc-4b30aba3feea")
 			(effects
@@ -51983,7 +51982,7 @@
 	(gr_text "2026-12  recreation of the Buchla 292C\n(c) 2026 Wayne Chen  CERN-OHL-S-2.0"
 		(at 95 121.05 0)
 		(layer "F.SilkS")
-		(uuid "f96b763e-9dd7-47ca-b6f0-4c5e4f0b2d1c")
+		(uuid "d0584634-632e-431c-8960-92564a2c7f68")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51994,7 +51993,7 @@
 	(gr_text "LGND"
 		(at 52.649998 87.999999 0)
 		(layer "B.SilkS")
-		(uuid "c0d8b69f-86e4-4807-ab84-0e90a3ad6ecf")
+		(uuid "1a34be63-a675-4736-bca4-833a93f414b0")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52006,7 +52005,7 @@
 	(gr_text "AGND"
 		(at 52.899998 83.999999 0)
 		(layer "B.SilkS")
-		(uuid "83796098-9c42-4de4-80e0-4465aeaf0226")
+		(uuid "1f9c70c3-ecae-425c-a006-c2d20848af04")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52018,7 +52017,7 @@
 	(gr_text "VL"
 		(at 54.399998 77.999999 0)
 		(layer "B.SilkS")
-		(uuid "70787251-9228-4d3f-8d94-406b699ba730")
+		(uuid "4a0d800b-fb81-4aa5-accf-82f8cfed9694")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52030,7 +52029,7 @@
 	(gr_text "V+"
 		(at 54.649998 69.999999 0)
 		(layer "B.SilkS")
-		(uuid "4b51d4a6-3e3f-4a48-bdc4-42e6616357bf")
+		(uuid "cace5bdd-ee5c-4447-b760-1ebbebf441a5")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52042,7 +52041,7 @@
 	(gr_text "V-"
 		(at 54.649998 73.999999 0)
 		(layer "B.SilkS")
-		(uuid "72480acd-0191-474f-a577-2e322a358c7f")
+		(uuid "e39ef413-7ea2-4dff-94a3-087fd296575e")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52054,7 +52053,7 @@
 	(gr_text "TRIM A"
 		(at 58.25 86.5 0)
 		(layer "B.SilkS")
-		(uuid "64c56bc6-2110-4d84-8b3c-5b452a3d0013")
+		(uuid "260a899e-795e-4a66-9f1f-7753c5f0d4ba")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52066,7 +52065,7 @@
 	(gr_text "PGND"
 		(at 64.75 123.599999 0)
 		(layer "B.SilkS")
-		(uuid "e61e7166-db74-4cc6-a7be-56966e308859")
+		(uuid "0585e468-3e69-4ae5-81e6-b1606166b3b1")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52078,7 +52077,7 @@
 	(gr_text "X_A"
 		(at 68.747492 75.999998 0)
 		(layer "B.SilkS")
-		(uuid "5091864d-cca9-412f-9503-fe502ff10f82")
+		(uuid "ef373f99-f185-4368-8653-202dd70f29e5")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52090,7 +52089,7 @@
 	(gr_text "X_B"
 		(at 75.248745 108.251253 0)
 		(layer "B.SilkS")
-		(uuid "9d7d6b7f-b616-425f-9404-358403f65021")
+		(uuid "634e955e-0edc-429c-98ca-85c1fc856fda")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52102,7 +52101,7 @@
 	(gr_text "TRIM B"
 		(at 84.25 91.75 0)
 		(layer "B.SilkS")
-		(uuid "fafb57ea-dba2-4d2e-96a3-429e35486796")
+		(uuid "8561d233-2ef3-45be-929f-cec43ae00172")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52114,7 +52113,7 @@
 	(gr_text "X_C"
 		(at 88.997492 60.749998 0)
 		(layer "B.SilkS")
-		(uuid "b6180ddc-d585-48d0-8275-ee1a281e3fbb")
+		(uuid "75ffecce-5d5c-4e34-b01f-ed2eeba51ec4")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52126,7 +52125,7 @@
 	(gr_text "X_D"
 		(at 110.248746 61.748745 0)
 		(layer "B.SilkS")
-		(uuid "afec62b3-e3d6-4f33-9b9d-6891b96062a3")
+		(uuid "3365c08e-72eb-4422-aced-ec7f97c3ff8a")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52138,7 +52137,7 @@
 	(gr_text "TRIM D"
 		(at 119.5 68 0)
 		(layer "B.SilkS")
-		(uuid "59b8cac4-3966-49f3-8943-7c58f42d1426")
+		(uuid "349ebf0d-ee79-4bbd-b505-d64d695709c5")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52150,7 +52149,7 @@
 	(gr_text "TRIM C"
 		(at 99 62.5 90)
 		(layer "B.SilkS")
-		(uuid "9e1d2096-e444-424d-8263-3f9b1ddc6a26")
+		(uuid "4d8f6f2f-cb5b-47d9-9748-bbba24311b22")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -52162,7 +52161,7 @@
 	(gr_text "+12V"
 		(at 58.919999 142.15 0)
 		(layer "B.SilkS")
-		(uuid "fd45f2f9-4f81-4fbc-b7fe-75c1e0aafa15")
+		(uuid "80c1663c-5544-42f8-835e-a47b36a736e7")
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -52174,7 +52173,7 @@
 	(gr_text "-12V RED"
 		(at 68.329999 128.4 0)
 		(layer "B.SilkS")
-		(uuid "a6e2fa3d-5ee4-4fe7-b625-a0971fd13524")
+		(uuid "e65f779f-aed1-447e-9ed3-5523aee6df86")
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -52186,7 +52185,7 @@
 	(gr_text "292 QUAD LOPASS GATE  rev 0.1"
 		(at 94.5 141.55 0)
 		(layer "B.SilkS")
-		(uuid "7a70e5e9-13a4-4a26-b53b-91c040f095e4")
+		(uuid "ee771b8c-9094-4517-b55e-7f12ab5637d1")
 		(effects
 			(font
 				(size 1 1)

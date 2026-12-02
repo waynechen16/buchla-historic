@@ -67,7 +67,7 @@ shr=lambda q,m:[q[0]+m,q[1]+m,q[2]-m,q[3]-m]
 hid=[r for r in F if not F[r].Reference().IsVisible()]; wl=[r for r in F if r not in hid and F[r].Reference().GetLayer()!=SL(r)]
 on=[(r,k) for r in F if r not in hid for k in F if SL(k)==SL(r) and hit(shr(box(F[r].Reference().GetBoundingBox()),.02),shr(bodyb[k],.25))]
 ok(not wl and not on,f"silk references on their part's side and beside the parts, not on them; wrong side {wl}, on a part {on[:6]}")
-ok(len(hid)<=3,f"silk references hidden for lack of room (at most 3): {hid}")
+ok(not hid,f"silk references hidden for lack of room: {hid}")
 ttl=[t.GetText() for t in b.GetDrawings() if isinstance(t,pcbnew.PCB_TEXT)]
 ok(any("292 QUAD LOPASS GATE" in t for t in ttl) and any("CERN-OHL-S-2.0" in t for t in ttl) and any(t.startswith("-12V") for t in ttl),"silk carries the title, the licence and the -12V end of the power header")
 print("\nRESULT:","ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

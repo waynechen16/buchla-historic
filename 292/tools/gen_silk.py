@@ -106,23 +106,34 @@ while todo:
     for k in todo:
         if tx[k][1]==tx[r][1] and dist(tx[k][3],q)<LIM+3: cand[k]=[u for u in cand[k] if not hit(u[5],q)]
 # a part left without a place: move one or two neighbours' labels to another of their places to make room
-def clash(r,u,skip=()): return [k for k,v in placed.items() if k!=r and k not in skip and tx[k][1]==tx[r][1] and hit(u[5],v[5])]
-def make_room(r,depth=2,skip=()):
+def clash(r,u): return [k for k,v in placed.items() if k!=r and tx[k][1]==tx[r][1] and hit(u[5],v[5])]
+def relocate(k,chain,frozen):
+    """put the (unplaced) label k at a free place of its own; with chain>0 it may push one more label along"""
+    v=next((v for v in cand0[k] if not clash(k,v)),None)
+    if v is not None: placed[k]=v; return True
+    if chain<=0: return False
+    for v in cand0[k][:200]:
+        ks=clash(k,v)
+        if len(ks)!=1 or ks[0] in frozen: continue
+        m=ks[0]; old=placed.pop(m); placed[k]=v
+        if relocate(m,chain-1,frozen|{k}): return True
+        placed.pop(k); placed[m]=old
+    return False
+def make_room(r,depth=2,chain=0):
+    snap=dict(placed)
     for u in cand0[r][:400]:
-        ks=clash(r,u,skip)
+        ks=clash(r,u)
         if len(ks)>depth: continue
-        old={k:placed.pop(k) for k in ks}; placed[r]=u; done=[]
-        for k in ks:
-            v=next((v for v in cand0[k] if not clash(k,v)),None)
-            if v is None: break
-            placed[k]=v; done.append(k)
-        if len(done)==len(ks):
-            for k in [r]+ks: setat(k,placed[k])
+        for k in ks: placed.pop(k)
+        placed[r]=u
+        if all(relocate(k,chain,{r,*ks}) for k in ks):
+            for k,v in placed.items():
+                if snap.get(k) is not v: setat(k,v)
             return True
-        for k in done: placed.pop(k)
-        placed.pop(r); placed.update(old)
+        placed.clear(); placed.update(snap)
     return False
 left=[r for r in left if not make_room(r)]
+left=[r for r in left if not make_room(r,chain=1)]                    # still none: a neighbour that moves may push one more along
 for r in sorted(placed,key=lambda r:-placed[r][1]):                   # the same for a label that ended far from its part
     if placed[r][1]>1.5:
         old=placed.pop(r); cut=cand0[r]; cand0[r]=[u for u in cut if u[1]<old[1]-.4]
