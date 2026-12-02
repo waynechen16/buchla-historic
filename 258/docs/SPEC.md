@@ -223,6 +223,21 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 
 三片板，都是 2 層 1.6 mm：**一張控制板 + 兩張相同的 VCO 卡**（同一個設計做兩張，跟 1973 原機一樣）。由 `tools/gen_pcb.py control|vco` 產生（擺放、預先連線、Freerouting 佈線、鋪銅、絲印、散熱十字修正、專案規則），`tools/check_pcb.py` 驗證；兩者都用 KiCad 內附 python3，先跑 control（它定出母座焊盤位置，卡的排針要對上）。面板座標 (x, y) = KiCad (x+50, y+30)。
 
+**VCO 卡有兩個版本，單面版為優選**（使用者 2026-12-02 決定）：
+
+| | 單面版（**優選**） | 雙面版（備案） |
+|---|---|---|
+| 板檔 | `kicad/258-vco-oneside.kicad_pcb` | `kicad/258-vco.kicad_pcb` |
+| 尺寸 | 80.00 × 44.00 mm（排線槽 13 mm） | 80.00 × 40.00 mm（排線槽 17 mm） |
+| 貼片 | 全部在背面，95 個位置；正面只有兩組公針 | 正面 40、背面 55 |
+| 過孔／正面走線 | 50／約 600 mm（正面大部分是完整接地銅） | 88／約 890 mm |
+| 敏感節點總長 | 約 320 mm | 未統計 |
+| 產生方式 | `tools/oneside/place_sa.py`（擺放最佳化）→ `place_build.py` → `gen_pcb.py vco --one-side --from-board` → `tools/oneside/silk.py` | `gen_pcb.py vco` |
+| 檢查 | `check_pcb.py vco-oneside` ALL PASS（15 項：DRC、網表逐腳比對、零件數、排針對位、尺寸與排線槽、全部貼片在背面等；DRC 只允許「文字高度」警告，因為編號用 0.7 mm 小字） | `check_pcb.py vco` ALL PASS |
+| 發包檔 | `fab/258-vco-oneside_*` | `fab/258-vco_*` |
+
+兩者零件相同（同一份 BOM），排針位置相同，都能插在同一張控制板上。下面「VCO 卡」各條描述的是雙面版；單面版的差異：所有貼片零件在背面、C101 直立在右上角、跳線在下方、±10 V 基準組在左公針旁、標題塊在背面。兩個版本都還沒打樣。
+
 **疊法**（由前到後）：面板 → 控制板 → 約 11 mm（8.5 mm 母座 + 公針塑膠座）→ 兩張 VCO 卡上下並排。
 
 - **控制板** `kicad/258-control.kicad_pcb`，80.00 × 108.80 mm（x 0.45–80.45、y 10.0–118.8）。
