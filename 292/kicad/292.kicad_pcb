@@ -420,14 +420,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "097808e2-8076-4199-ac05-e4fb8235c4bb")
 		(at 58 65.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J13"
-			(at 6 5.780001 0)
+			(at 6 6 0)
 			(layer "F.SilkS")
 			(uuid "f4f32c4b-4891-4dff-a3a4-ed7290872a95")
 			(effects
@@ -607,43 +607,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "32e14fcc-abc5-419f-aa3e-60ec427db96c")
+			(uuid "94ffa545-6730-450a-a7e8-b622492deca9")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a04c088a-51f0-4b4c-bbe2-9632ddf32265")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "28a4d50a-4b36-41b5-802e-2722d4f632d2")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "2fe01034-a67e-41bb-9222-8c374a0b6f37")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "25e8dddb-b8f1-4a5d-8753-5edf57b21a27")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "096d9280-66cd-40a8-8d68-f98c0621ab3a")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "ce408e23-61fd-4c2c-bb6b-6960534ca8de")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "56a8a2a4-8e6a-4288-bbd7-238591eaf51c")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "4b2be916-0c3f-4796-8743-cdd590e67cb1")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "01e8ce68-e6ab-462f-8b9f-b1cd536ca240")
+			(uuid "5340cbaf-d37f-4767-8d52-f7e0e4b18714")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -1731,14 +1771,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "26a6d8f8-6797-499e-b4f7-ac6930f1c8fd")
 		(at 102.7 147.28 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J7"
-			(at 5.75 5.78 0)
+			(at 5.75 6 0)
 			(layer "F.SilkS")
 			(uuid "eaf128ea-cf5d-4345-b04d-e7a77bd77462")
 			(effects
@@ -1918,43 +1958,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "9e25430b-68ad-4337-b9cc-f6b58db56295")
+			(uuid "ff6bb66a-5d3d-40de-80e9-e85f38df3917")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "d1e86917-dc29-4f14-a93a-f27b4c1ac62d")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a3a0f59c-ed0a-4b09-8401-aa36f8dba038")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "c5ab2f63-3868-4f1d-81e6-5d85722f36eb")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "acb3377c-24c6-4837-9ad8-11030f56a220")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "03af1acd-b5d7-4c10-ac75-56b3a71994b6")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "399fa889-530b-44d7-b0f0-bc82345fc4a3")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "90135767-bcb7-43b6-ad9c-ed61d256de2a")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "7b5e68a4-48e7-4e5e-8142-e94978ed1cad")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "f318dcd4-d382-4afe-8f7a-a830e073b4dc")
+			(uuid "0b682910-c976-4773-8f8f-9881cd60a02e")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -2118,14 +2198,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "2a6bca01-b865-4c82-a703-248b9d154de6")
 		(at 73.9 147.28 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J1"
-			(at 5.75 5.78 0)
+			(at 5.75 6 0)
 			(layer "F.SilkS")
 			(uuid "094ae126-0b6d-41fb-bff5-22ebefa59b6f")
 			(effects
@@ -2305,43 +2385,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "54795d56-7947-4682-9899-581d9818f23f")
+			(uuid "f5034ac7-07be-495d-95aa-70c23a607820")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "54d38dc2-655b-4fae-8edb-844187bee708")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "6b7e879a-db7a-48ca-8de2-cb17e4416b7c")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "36ead6dc-1794-40cd-b9fb-75f227f29b83")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f1e60035-827e-4130-b189-b9281c5eb0fe")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "8b4cac2a-b7a5-4b95-8408-18ac980588bb")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "982343ac-aae3-4522-a907-f21f42a3dee5")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "99c2fc95-913e-442f-b8e9-45b748195552")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "fb830964-07f5-41d8-af76-c2f30f6e6a92")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "33344843-c851-4c58-8fc8-e52569e564d5")
+			(uuid "7783ee27-4500-472b-b23d-c86ddda3ea07")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -2505,14 +2625,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "35cc3a0a-b58a-4854-ab36-0cc18c470398")
 		(at 77.5 65.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J15"
-			(at 6 5.780001 0)
+			(at 6 6 0)
 			(layer "F.SilkS")
 			(uuid "4a256369-0cda-4874-96b9-499cd7c7c962")
 			(effects
@@ -2692,43 +2812,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "4ebcb529-cf8a-4865-bd38-4354053b4f4a")
+			(uuid "27460d5a-c791-4a50-b25d-6b1ef28740fb")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "b4456810-68b5-41b6-9f94-4f56cd3b55b4")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "14fff2c2-1325-4999-a996-4cb894a1de12")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "fdebf097-56fa-4ce0-90c7-52f6b52f6319")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "1f289ea6-381b-45b9-953f-660d862c8ff5")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "cdc38c55-c55f-4392-9b82-104e39a5f9b8")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "e52b627f-cb8e-4a2a-9d38-79d79c0f5a6c")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "ec656f68-00a3-49d1-91bd-7edb8a455fce")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "6df98b40-87d7-4934-a655-e463fd05e81f")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "eb1e13dd-e6c6-41ce-8c70-5d76ae735df0")
+			(uuid "63736801-0a6d-4e94-8b15-cbdd5c6beb46")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -2892,14 +3052,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "42440216-f8a4-4c96-b516-66646c3982db")
 		(at 88.3 147.28 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J4"
-			(at 5.75 5.78 0)
+			(at 5.75 6 0)
 			(layer "F.SilkS")
 			(uuid "dc1e15a0-be23-48cd-86ef-68de72689a3a")
 			(effects
@@ -3079,43 +3239,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "f1c3487e-7021-486e-adb1-fbebe5e1dfcc")
+			(uuid "4f450641-ce63-4214-8e1a-56316b649bde")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "2c375d8c-38bf-40d0-a767-464fc7724d55")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "4fdcbedb-e132-44e5-ac64-0a39bef267eb")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "96b499e5-b259-4754-824d-64b03765b701")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "64929237-e3fb-47f9-ba08-4437a1e40e5e")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "72a9d3e6-ab9a-46a6-aa37-178ee5a5f22a")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "5344a360-537e-4377-a070-3acb44718447")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "48a170f1-b5ce-4cea-a90d-e469664677b5")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "e3eeb3b4-1bdf-4e02-8e35-0081237ce456")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "4fe4d1b0-4c51-4ff5-9808-5f75b2382a76")
+			(uuid "b9049e1b-108e-4e83-af2e-8535f4f45d5d")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -3279,14 +3479,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "4ea5f658-4106-49c5-96d5-b91c220115f4")
 		(at 117.100001 147.28 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J10"
-			(at 6.000001 5.78 0)
+			(at 6.000001 6 0)
 			(layer "F.SilkS")
 			(uuid "e6d8b865-3114-4fa4-9065-578ef8c7d799")
 			(effects
@@ -3466,43 +3666,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "01aed40e-7105-4508-b720-d84d93e12617")
+			(uuid "422a77f5-d6ee-42da-b098-793e164578d8")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "baa46044-3ee8-4db4-adb2-6f19fd46f621")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "d7ffc80b-7c75-4171-8646-be067b24188b")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "3b1c8e1d-8cb2-4d75-894f-1be9f0933afa")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "05c71978-2c88-4524-a1fc-8bf22c28afdb")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "4f5ea86e-69e7-4c23-a039-d1ecfac4b19e")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "ce71a53e-b659-454a-aa1a-cf6f7dd71c76")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "82cbafbc-cb1a-4bd2-b0b6-3d1378249e87")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "8f47a4ac-782e-47df-8387-8b31e0f8b3de")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "7eb61958-d9c2-4643-9ed2-9fe210d45a26")
+			(uuid "3a70d5b5-2868-457e-a223-4f0a916c25e1")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -5167,14 +5407,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "674bca32-ef70-4ae7-b13d-165838028865")
 		(at 91.9 65.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J16"
-			(at 6 5.780001 0)
+			(at 6 6 0)
 			(layer "F.SilkS")
 			(uuid "ef98108e-3517-415f-ae58-56102fb5cfd4")
 			(effects
@@ -5354,43 +5594,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "5e2568c9-669f-462e-96ee-3bcb7995cef4")
+			(uuid "4390601a-3849-420c-a12b-facae76987e7")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "0909d7b2-86cd-4285-a6da-66f36c71131d")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "40ce5def-8863-4bf9-b2f8-b009f888e0a1")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "8c4be1e7-3ed0-4200-9867-1649643967c4")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "1f889147-7db0-4380-9a36-75ac011d9672")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "7cf2912a-184f-4121-8cf1-a09eb2ebe70f")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "85b772d9-b997-4298-83a4-50a85dbc6148")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "dc25391f-d1e9-481c-a603-56653024bcb3")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "f5b44111-5e6f-4cfe-b64a-b3e11dba4a07")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c2bbd6fe-aaab-479d-9b13-3f7ce974417e")
+			(uuid "d276adc0-9e66-4510-a0ea-b3c2f24a6c4f")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -5554,14 +5834,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "677c9aa6-ad74-4c7c-af15-ffb7422809cc")
 		(at 58 110.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J8"
-			(at -5.75 5.780001 0)
+			(at 5.75 6.000001 0)
 			(layer "F.SilkS")
 			(uuid "5fcdc5ca-c783-4039-85d2-f89e274c16a7")
 			(effects
@@ -5741,43 +6021,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "7d822177-7367-45d4-a374-2cfc27bc39ce")
+			(uuid "725604f3-cde7-4008-bbfc-6e48c46622f3")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "0039f185-3d09-4738-bee1-65aaa1793745")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "1440a099-8f76-456f-84c0-fd07fd2c7b6e")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a7986999-b39b-4b04-8335-6bd72587131f")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "1e3bacd5-4904-4445-ba60-8e4002dfd922")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "89f44d95-1c77-440a-96d3-42abac72119f")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "6de4543c-fc2b-4977-860d-be5c8b334cfd")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "cff1459f-8af4-47cc-b819-7a137b6ffcb1")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "428f36ee-e592-4037-bf41-6be4f16985ee")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "f4249c98-1f46-4d0a-b326-5ad6d2f310f0")
+			(uuid "ca147c9d-85e0-4a75-9c18-37037cae26d1")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -6241,14 +6561,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "6a2cab92-8f60-47a1-b464-67d14e0ca7b7")
 		(at 113.500001 52.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J12"
-			(at 6 5.78 0)
+			(at 6 6 0)
 			(layer "F.SilkS")
 			(uuid "ad81df22-8d88-4a7c-b382-1f724943ce83")
 			(effects
@@ -6428,43 +6748,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "72949c37-e344-410a-80f7-2adb4577278c")
+			(uuid "e03c1efc-a5fd-434f-b863-277d953c063e")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "8f49268d-f629-498e-85d2-ee9b72fd89ef")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "34c0a729-1f2f-4545-b13b-f0506050e969")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "15f89e57-9b92-438f-ac33-f8530da3a68c")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "3da7515e-c489-49f4-92b5-083de2e29d72")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "ed15a72c-0611-4793-99fa-4a7eb9f0ed78")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "498cfe5d-630f-44fe-a80e-4c3c31faea6b")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "5bf172fe-2219-4390-b457-552c8da060a6")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "7cd4fa6e-dda8-4107-adc7-4c36b5d73652")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "b6e89019-05ae-4819-ae62-99040c0df842")
+			(uuid "3ce21b5c-e04b-4c29-8888-1b3a2a8875f9")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -6873,14 +7233,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "80b4eb03-6580-4b26-a6d4-887fb1fedd66")
 		(at 58 79.980001 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J2"
-			(at 5.75 5.78 0)
+			(at 5.75 6.000001 0)
 			(layer "F.SilkS")
 			(uuid "581f4410-3a7d-482e-a273-7919c504e203")
 			(effects
@@ -7060,43 +7420,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "1c193d61-3e4c-40ae-86d9-668b4aeb97d8")
+			(uuid "4d72ff95-78de-4702-8ba2-c647d3577360")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "97378b9c-f812-45b4-b855-8c8a16cc2a0a")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f3f6bf31-01fa-4d2a-b98e-627f610316de")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "4e85b124-69d1-48ec-9811-d3349bc1e140")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "bb232983-588c-4f64-8489-5e444c6a7eb6")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "062a82e7-a12d-4feb-83d7-e4bfb0178fea")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "84d1ab77-c7fc-4895-93a0-bd60d999c03b")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "4fc3eb24-ae7a-40b3-b4a3-7213fe363ebf")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "ebc9ccd6-55d8-4553-815a-8be8de6184fd")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c20ed41a-8b30-4f1d-afd1-edb51906522f")
+			(uuid "2e9c2f36-4854-4eff-9344-abf7f2cf45f0")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -7260,14 +7660,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "8b5ddbda-8e36-4b8f-bf47-103e6331926a")
 		(at 58 93.980001 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J5"
-			(at 5.75 5.78 0)
+			(at 5.75 6.000001 0)
 			(layer "F.SilkS")
 			(uuid "5e68e862-9d87-48e2-916e-c04d0e531d5b")
 			(effects
@@ -7447,43 +7847,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "72963665-e0bb-46b2-b375-f0f9be21526e")
+			(uuid "90d73cf1-9bb9-4bef-9083-a36b6248cc08")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f1254bc7-a6bb-4930-bbac-a18dc4ab7d85")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "c27dc826-822f-4a35-83c5-1967fcb222a4")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "426759fb-32a4-4559-a854-3a26b0f0a2c8")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "9374d850-6eb8-4179-95cf-a4b00aba64dc")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a031f94a-7499-4b1e-8d3d-2714d43486ba")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "7c769e12-ad04-47bc-b8a1-dcb167f99c63")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "7696c12a-ccb8-4658-992f-ce0fc6554cf8")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "5d8100cb-4a70-4af4-ab9f-8dc00529d3bc")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "12a1bc7e-8d90-4787-bab3-48bf4bab5568")
+			(uuid "4650889a-7acb-4eea-b0a9-fbd3caef4f69")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -7947,14 +8387,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "ab9eedd1-0653-41ef-9af5-be2d67bfc904")
 		(at 99.1 52.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J9"
-			(at 5.75 5.78 0)
+			(at 5.75 6 0)
 			(layer "F.SilkS")
 			(uuid "2ed472e1-f062-4771-8bf1-763749710feb")
 			(effects
@@ -8134,43 +8574,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "d4845cfc-6177-4dd7-bdfa-8c1cb82d9986")
+			(uuid "abd37189-fa75-4715-84d1-80b3d611e3d9")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "3066c4fd-9c4a-426e-a551-9976a1cb5374")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a9af8e45-cfac-4e1d-8951-e17ad72592e5")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "c94913d9-6f78-400b-af01-1ca51c6d9955")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "c5a92afe-0468-4763-972d-20a5ac10ca53")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "0cf5ed8a-40ac-4099-b6d1-1067259ddc1a")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "12e8ae90-9fa7-4d3d-bff6-430ff76021ef")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "0c7cca8d-64d7-42f4-943b-48e1093278eb")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "03a930aa-f4ed-4e44-bf4e-f784802792fc")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "629d25b2-f4c9-437b-85f4-397b70effa4b")
+			(uuid "5a7e785f-42fc-4d59-b723-fec1ea170e1a")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -8911,14 +9391,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "bd67c562-9976-42f0-9a14-1183d5eec89b")
 		(at 58 124.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J11"
-			(at 6 5.780001 0)
+			(at 6 6.000001 0)
 			(layer "F.SilkS")
 			(uuid "9f7f6b41-2446-470e-a82b-af9f02bd3ffa")
 			(effects
@@ -9098,43 +9578,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "378e4355-fd9e-4a16-809a-6991e73f8328")
+			(uuid "83b6c765-8b18-4e42-b726-7965e2d03025")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f2571e51-40dd-43e4-98fd-e25d7daec5e8")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "c26a4f46-0d9f-4293-a352-228744e81ade")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "278f136f-fb21-4b3e-bb2f-1420e9efdfb7")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "3e55deb4-7f4f-4195-abd8-5ac90b1d0d2d")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "ea751dce-dcc5-4a95-82fb-999400deae18")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "910bfb79-76b0-4d6c-ae63-9b950d7a60c7")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "85251a59-9c77-461d-88fe-c1a6ed2f3d39")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "ae06503a-d1e1-4475-a635-7f9ed7841d43")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "b87fecb3-0e6d-4b09-9cd8-ea0b28cf22e8")
+			(uuid "dbe524de-890e-427f-8997-a6b04cf0b7b0")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -9300,14 +9820,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "bde6adb7-196f-46b9-81cd-9ca72b4d347e")
 		(at 106.3 65.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J17"
-			(at -6 5.780001 0)
+			(at 6 6 0)
 			(layer "F.SilkS")
 			(uuid "aaf9c5fb-8bae-421a-b6a3-1aece7001474")
 			(effects
@@ -9487,43 +10007,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "8051b973-4c9f-4c55-b353-aa62b5012f00")
+			(uuid "6a5e68fd-7735-45fb-90e0-9f352a83c498")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "413d9b52-9498-4320-b79e-06bdb09c3a5e")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "05937d95-6377-47fa-98bf-f3c875674019")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "bfa70023-2200-45f9-812b-24656d39251a")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "234a6172-5471-4ab6-9be5-262689eecf70")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "409371c1-a2f4-461e-86bf-340f683b9eef")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "077e1d48-4bbc-4cce-8f3e-5bc65b688b1f")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "47ad1ca4-2d3f-489b-84aa-9dab119652e9")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "78eeef7b-9e7f-4bf1-94be-f5cac921a250")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "77c61523-c213-4ca4-922e-37628a5da5ca")
+			(uuid "fb9f19bc-d28f-492e-8aa1-33204d50a73c")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -10123,14 +10683,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "d5861752-a86b-40c3-a1cc-469e30f67f2b")
 		(at 120.699999 65.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J18"
-			(at 6 5.780001 0)
+			(at 6 6 0)
 			(layer "F.SilkS")
 			(uuid "c2b04011-3e07-409c-af7c-f594de5f1a1a")
 			(effects
@@ -10310,43 +10870,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "8262d0fb-fe7e-4c9c-8295-8f3a012afec8")
+			(uuid "cb59890f-d16b-4530-909b-7d89e183e421")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "543a0f6b-4974-4b32-a832-77781db36fb3")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "57f82b92-2bb9-41f1-a440-ca57b3914744")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "0d0cdf51-10ca-4954-9b28-dcff86fe1fcc")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "d318dde1-1f3f-4fe2-be26-6ad803e980f6")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "4bf1c185-c8d3-4e73-8e99-9c0b3cb4d0e2")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "beec2f29-1cdd-4d73-93ce-b502c6c0f9c4")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "919aa8ef-4b14-47f3-a207-2e79afb6f4dc")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "0dd70dad-b45a-4292-828f-5ca9d6b449d2")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c0254c89-ddaf-42e6-91b5-915d470776e1")
+			(uuid "2f887e65-2f6c-4b05-a8e9-548a419f3d8f")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -10510,14 +11110,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "d9558636-236b-4b96-ba47-f2017a5e4c28")
 		(at 70.300001 52.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J3"
-			(at 5.75 5.78 0)
+			(at 5.75 6 0)
 			(layer "F.SilkS")
 			(uuid "2a4a34c1-4c25-4abf-87fb-e91bf6837db5")
 			(effects
@@ -10697,43 +11297,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "7c032925-f632-46a5-945c-286d96fe5384")
+			(uuid "fde7546c-fc71-47f9-b53f-f60502609cb7")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "28e617ae-5136-4895-a96d-9d7060dc6cb1")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "1ae44d45-f586-48ee-8b28-4e530b43dba4")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a00bc82e-c6e6-4344-bcab-9b3f2a326641")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "5b4099ca-ec66-4ffc-a3c2-ddd4c58fee89")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f3688b35-a991-46b5-8de8-6fd062bfc60b")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "4abf7f6a-26a5-4149-9297-978f1720ada9")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "8043064c-6477-4c91-a1af-2158e6bd4306")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "cd10037f-6ebb-48df-9110-19806ebdbe06")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "e58327ab-32f5-4ff5-ae7a-00dbc9e55fdb")
+			(uuid "6802b5dc-249e-4daf-8321-97c9b2989bd2")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -11331,14 +11971,14 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles"
+	(footprint "292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard"
 		(layer "F.Cu")
 		(uuid "e0be0079-118b-45f3-b3e0-b3874d3bacef")
 		(at 84.699999 52.98 180)
-		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html)")
+		(descr "TRS 3.5mm, vertical, Thonkiconn, PCB mount, (http://www.qingpu-electronics.com/en/products/WQP-PJ398SM-362.html) -- 292: courtyard follows the body and the sleeve pin (body + 0.5 mm, pin + 0.07 mm at its end) so jacks at 14 mm pitch do not overlap")
 		(tags "WQP-PJ398SM WQP-PJ301M-12 TRS 3.5mm mono vertical jack thonkiconn qingpu")
 		(property "Reference" "J6"
-			(at -5.75 5.78 0)
+			(at -5.75 6 0)
 			(layer "F.SilkS")
 			(uuid "892fb35e-cffa-4e29-b062-0baf063bc98b")
 			(effects
@@ -11518,43 +12158,83 @@
 		)
 		(fp_line
 			(start 5 12.98)
-			(end 5 -1.42)
+			(end 5 1.58)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "7c395a84-2117-470a-aee6-8f7978adaadc")
+			(uuid "1394aeb2-76be-419d-a5c2-557ab3520560")
 		)
 		(fp_line
-			(start 5 12.98)
+			(start 5 1.58)
+			(end 1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "aaf86302-3246-4599-b181-685921630c35")
+		)
+		(fp_line
+			(start 1.25 1.58)
+			(end 1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "452ce545-e147-418c-b617-665886a09b79")
+		)
+		(fp_line
+			(start 1.25 -0.98)
+			(end -1.25 -0.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "3f71e32e-b59f-49da-991c-0d78b542ca14")
+		)
+		(fp_line
+			(start -1.25 1.58)
+			(end -5 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "00f4c721-ad2b-499e-a9cb-7008405409c5")
+		)
+		(fp_line
+			(start -1.25 -0.98)
+			(end -1.25 1.58)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "d9bb306f-6cac-416b-8126-8cb071dac1c2")
+		)
+		(fp_line
+			(start -5 12.98)
+			(end 5 12.98)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "01e114a5-f561-4b7c-9571-69037702d2b4")
+		)
+		(fp_line
+			(start -5 1.58)
 			(end -5 12.98)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "5a62a6f6-0c87-4d55-b0c5-b83a6f0d89aa")
-		)
-		(fp_line
-			(start 5 -1.42)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "44e23dcd-650e-4dd4-8016-e14b2031d1f4")
-		)
-		(fp_line
-			(start -5 12.98)
-			(end -5 -1.42)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "ccc792a7-c774-4df5-b3d5-b873e5f06d15")
+			(uuid "5a65f2f0-8c72-47b2-bd06-7d6d489c797e")
 		)
 		(fp_line
 			(start 4.5 12.48)
@@ -51303,7 +51983,7 @@
 	(gr_text "2026-12  recreation of the Buchla 292C\n(c) 2026 Wayne Chen  CERN-OHL-S-2.0"
 		(at 95 121.05 0)
 		(layer "F.SilkS")
-		(uuid "dc681612-37ca-4161-912e-3bb0ca5c5a0d")
+		(uuid "f96b763e-9dd7-47ca-b6f0-4c5e4f0b2d1c")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51314,7 +51994,7 @@
 	(gr_text "LGND"
 		(at 52.649998 87.999999 0)
 		(layer "B.SilkS")
-		(uuid "ee674e3a-602a-42f6-8522-b83cbf19e384")
+		(uuid "c0d8b69f-86e4-4807-ab84-0e90a3ad6ecf")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51326,7 +52006,7 @@
 	(gr_text "AGND"
 		(at 52.899998 83.999999 0)
 		(layer "B.SilkS")
-		(uuid "658b40b3-618b-4c7e-9a5f-ba7327624419")
+		(uuid "83796098-9c42-4de4-80e0-4465aeaf0226")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51338,7 +52018,7 @@
 	(gr_text "VL"
 		(at 54.399998 77.999999 0)
 		(layer "B.SilkS")
-		(uuid "219d353f-4a53-4a71-ab0c-6b9ee7960ac7")
+		(uuid "70787251-9228-4d3f-8d94-406b699ba730")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51350,7 +52030,7 @@
 	(gr_text "V+"
 		(at 54.649998 69.999999 0)
 		(layer "B.SilkS")
-		(uuid "d82b6261-940c-4191-b219-6a5b9ffa8c60")
+		(uuid "4b51d4a6-3e3f-4a48-bdc4-42e6616357bf")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51362,7 +52042,7 @@
 	(gr_text "V-"
 		(at 54.649998 73.999999 0)
 		(layer "B.SilkS")
-		(uuid "c5f72d57-f860-48ef-bbe1-947781e9ff62")
+		(uuid "72480acd-0191-474f-a577-2e322a358c7f")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51374,7 +52054,7 @@
 	(gr_text "TRIM A"
 		(at 58.25 86.5 0)
 		(layer "B.SilkS")
-		(uuid "1a35a83c-30a9-4c2d-8f7e-a9b03627e196")
+		(uuid "64c56bc6-2110-4d84-8b3c-5b452a3d0013")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51386,7 +52066,7 @@
 	(gr_text "PGND"
 		(at 64.75 123.599999 0)
 		(layer "B.SilkS")
-		(uuid "be27aa59-af0e-43d1-8a3d-ef33dcebc2b2")
+		(uuid "e61e7166-db74-4cc6-a7be-56966e308859")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51398,7 +52078,7 @@
 	(gr_text "X_A"
 		(at 68.747492 75.999998 0)
 		(layer "B.SilkS")
-		(uuid "67b1cb16-fda7-4c38-bb4b-f076fb70d0aa")
+		(uuid "5091864d-cca9-412f-9503-fe502ff10f82")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51410,7 +52090,7 @@
 	(gr_text "X_B"
 		(at 75.248745 108.251253 0)
 		(layer "B.SilkS")
-		(uuid "069d3fd1-0882-4369-8f2e-e1fb4c2c9120")
+		(uuid "9d7d6b7f-b616-425f-9404-358403f65021")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51422,7 +52102,7 @@
 	(gr_text "TRIM B"
 		(at 84.25 91.75 0)
 		(layer "B.SilkS")
-		(uuid "377d986c-225a-4e48-a70b-e2e2bd3d0fc9")
+		(uuid "fafb57ea-dba2-4d2e-96a3-429e35486796")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51434,7 +52114,7 @@
 	(gr_text "X_C"
 		(at 88.997492 60.749998 0)
 		(layer "B.SilkS")
-		(uuid "0f3416b0-2d23-4bef-a909-748342ca24c6")
+		(uuid "b6180ddc-d585-48d0-8275-ee1a281e3fbb")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51446,7 +52126,7 @@
 	(gr_text "X_D"
 		(at 110.248746 61.748745 0)
 		(layer "B.SilkS")
-		(uuid "fb094a88-90f1-47b2-a2d1-c783c2dcf877")
+		(uuid "afec62b3-e3d6-4f33-9b9d-6891b96062a3")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51458,7 +52138,7 @@
 	(gr_text "TRIM D"
 		(at 119.5 68 0)
 		(layer "B.SilkS")
-		(uuid "54e5764d-9b7d-400b-a353-537706210462")
+		(uuid "59b8cac4-3966-49f3-8943-7c58f42d1426")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51470,7 +52150,7 @@
 	(gr_text "TRIM C"
 		(at 99 62.5 90)
 		(layer "B.SilkS")
-		(uuid "f2ef95e2-f133-48f6-a463-cc146212340d")
+		(uuid "9e1d2096-e444-424d-8263-3f9b1ddc6a26")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -51482,7 +52162,7 @@
 	(gr_text "+12V"
 		(at 58.919999 142.15 0)
 		(layer "B.SilkS")
-		(uuid "eca3e069-c38c-48b6-9c01-26283fdc6ca1")
+		(uuid "fd45f2f9-4f81-4fbc-b7fe-75c1e0aafa15")
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -51494,7 +52174,7 @@
 	(gr_text "-12V RED"
 		(at 68.329999 128.4 0)
 		(layer "B.SilkS")
-		(uuid "d5bd0a2b-7a6c-449b-9728-f27a8485c3dd")
+		(uuid "a6e2fa3d-5ee4-4fe7-b625-a0971fd13524")
 		(effects
 			(font
 				(size 0.9 0.9)
@@ -51506,7 +52186,7 @@
 	(gr_text "292 QUAD LOPASS GATE  rev 0.1"
 		(at 94.5 141.55 0)
 		(layer "B.SilkS")
-		(uuid "4009017f-406f-4194-968f-6a19f771989a")
+		(uuid "7a70e5e9-13a4-4a26-b53b-91c040f095e4")
 		(effects
 			(font
 				(size 1 1)

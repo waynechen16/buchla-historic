@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as d:
     j=pathlib.Path(d)/"d.json"; subprocess.run([CLI,"pcb","drc","--schematic-parity","--severity-all","--format","json","-o",str(j),str(PCB)],check=True,capture_output=True); D=json.loads(j.read_text())
 ok(not D["unconnected_items"],f"unconnected {len(D['unconnected_items'])}"); ok(not D["schematic_parity"],f"schematic parity issues {len(D['schematic_parity'])}")
 from collections import Counter
-vt=Counter(v["type"] for v in D["violations"]); print("  DRC findings by type:",dict(vt))
+vt=Counter(v["type"] for v in D["violations"]); ok(not vt,f"DRC findings (all severities) {dict(vt)}")
 ok(not any(k.startswith("silk") or k.startswith("text") for k in vt),f"silkscreen: nothing over pads, other silk or too small { {k:n for k,n in vt.items() if k.startswith(('silk','text'))} }")
 b=pcbnew.LoadBoard(str(PCB)); F={f.GetReference():f for f in b.GetFootprints()}
 xy=lambda q:(pcbnew.ToMM(q.x)-OFF[0],pcbnew.ToMM(q.y)-OFF[1])

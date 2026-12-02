@@ -124,7 +124,7 @@ FP={"R":"Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","R1206":"Resi
     "film":"Capacitor_THT:C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2","CP":"Capacitor_SMD:CP_Elec_5x5.4",
     "D":"Diode_SMD:D_SOD-123","LED":"LED_THT:LED_D3.0mm","TL074H":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
     "DG412":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","78L05":"Package_TO_SOT_SMD:SOT-89-3",
-    "J":"Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles","J14":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
+    "J":"292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard","J14":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "SW":"292:SW_Toggle_Dailywell_2MS1_SPDT","RV":"292:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",
     "TRIM":"Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical","VC":"OptoDevice:PerkinElmer_VTL5Cx2","TP":"TestPoint:TestPoint_Pad_D1.5mm"}
 DS={"TL074H":"https://www.ti.com/lit/gpn/TL074H","DG412":"https://www.renesas.com/us/en/document/dst/dg411-dg412-dg413-datasheet"}
