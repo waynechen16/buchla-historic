@@ -137,7 +137,7 @@ if "vco" in which and (ROOT / "kicad/258-vco.kicad_pcb").exists():
     ok(not mixed, f"vco: one direction per kind of part {mixed}")
 if "vco-oneside" in which and (ROOT / "kicad/258-vco-oneside.kicad_pcb").exists():
     N = "vco-oneside"
-    H1, J301_TOP, SLOT_MIN = 44.0, 54.2, 12.0          # card height; top of the control board's power header outline; least ribbon slot
+    H1, J301_TOP, J301_BODY, SLOT_MIN = 44.0, 54.2, 54.7, 12.0   # card height; top of the power header's courtyard and of its plastic body (SPEC 8); least ribbon slot
     b, fp = common(N, CARD, allow=("text_height",))     # 0.7 mm reference text, chosen for this card (2026-12-02)
     link = json.loads((ROOT / "kicad/.258_link_pads.json").read_text())
     for s, h in (("J109", "J110"), ("J112", "J113")):
@@ -147,7 +147,8 @@ if "vco-oneside" in which and (ROOT / "kicad/258-vco-oneside.kicad_pcb").exists(
     e = box(b.GetBoardEdgesBoundingBox())
     slot = DY - (e[3] - e[1])
     ok(abs(e[3] - e[1] - H1) < .3 and e[1] > 9.9 and abs(e[2] - e[0] - 80) < .3 and slot >= SLOT_MIN and e[3] - .05 <= J301_TOP - .1,
-       f"{N}: card {e[2] - e[0]:.1f} x {e[3] - e[1]:.1f} mm; ribbon slot {slot:.1f} mm (>= {SLOT_MIN:g}); ends {J301_TOP - (e[3] - .05):.2f} mm short of the power header")
+       f"{N}: card {e[2] - e[0]:.1f} x {e[3] - e[1]:.1f} mm; ribbon slot {slot:.1f} mm (>= {SLOT_MIN:g}); ends {J301_BODY - (e[3] - .05):.2f} mm short of the power header's body "
+       f"({J301_TOP - (e[3] - .05):.2f} mm short of its courtyard; the header is lower than the card, SPEC 8)")
     smd = [r for r, f in fp.items() if all(q.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for q in f.Pads())]
     front = sorted(r for r, f in fp.items() if not f.IsFlipped())
     ok(front == ["J110", "J113"] and all(fp[r].IsFlipped() for r in smd), f"{N}: all {len(smd)} SMD parts on the back; on the front only the headers {front}")
