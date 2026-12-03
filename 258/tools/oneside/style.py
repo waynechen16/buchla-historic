@@ -1,5 +1,5 @@
-"""Series colours for the one-side VCO card (kicad/258-vco-oneside.kicad_pcb): black mask, white silkscreen, ENIG, and
-the series motif in gold on the back (the side seen once the module is built), next to the title block.
+"""Colours for the one-side VCO card (kicad/258-vco-oneside.kicad_pcb): blue mask (MASK below), white silkscreen, OSP
+(FINISH below), and the series motif on the back (bare copper under OSP; gold only with ENIG) (the side seen once the module is built), next to the title block.
 
 The motif is series/panel_art.staff(): five lines that swell into the oscillator's wave. It is made of solder-mask
 openings over the back AGND pour only - never over a track, a pad or a via of another net, never under the silkscreen -
@@ -22,6 +22,8 @@ PRO = PCB.with_suffix(".kicad_pro")
 KEEP = .25                   # opening this far inside the AGND fill
 CLEAR = .3                   # and this far from the silkscreen, from every pad and every via
 L, HGT = 17.0, 3.6           # motif length and height, mm
+MASK = "Blue"                # this card's mask colour (2026-12-03; the series panels stay black); silk white
+FINISH = "OSP"               # 2026-12-03 (was ENIG, too dear): the motif shows as bare copper under OSP, darkening with age
 pro = PRO.read_bytes()       # SaveBoard rewrites the project file: put it back afterwards
 b = pcbnew.LoadBoard(str(PCB))
 ZONES, FPS, TRACKS, DRAW = list(b.Zones()), list(b.GetFootprints()), list(b.GetTracks()), list(b.GetDrawings())   # read once: KiCad's lists go stale
@@ -95,7 +97,7 @@ for i in range(m.OutlineCount()):
 pcbnew.SaveBoard(str(PCB), b)
 PRO.write_bytes(pro)
 t = PCB.read_text()
-stk = art_.stackup(1.6)
+stk = art_.stackup(1.6).replace(f'(color "{art_.MASK}")', f'(color "{MASK}")').replace(f'(copper_finish "{art_.FINISH}")', f'(copper_finish "{FINISH}")')
 if "(stackup" in t:                                      # replace an earlier block
     a = t.index("\t\t(stackup"); z = t.index("\n\t\t)\n", a) + 5
     t = t[:a] + stk + t[z:]
@@ -103,4 +105,4 @@ else:
     t = t.replace("\t(setup\n", "\t(setup\n" + stk, 1)
 PCB.write_text(t)
 print(f"motif {L:g} mm long at x {x0:.1f} - {x0 + L:.1f}, y {yc:.1f} (front view), {m.Area() / 1e12:.1f} mm2 of gold in {m.OutlineCount()} shapes; "
-      f"stackup: {art_.MASK} mask, {art_.SILK} silk, {art_.FINISH}")
+      f"stackup: {MASK} mask, {art_.SILK} silk, {FINISH}")
