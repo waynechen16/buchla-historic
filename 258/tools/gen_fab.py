@@ -4,7 +4,7 @@
   fab/258-control_jlcpcb.zip   control board, 1 per module
   fab/258-vco_jlcpcb.zip       VCO card, 2 per module (the same board twice)
   fab/258-vco-oneside_jlcpcb.zip  the one-side trial of the VCO card (80 x 44 mm), 2 per module instead of the VCO card
-  fab/258-panel_jlcpcb.zip     faceplate, 1 per module: 2.0 mm, white mask, black silkscreen; every hole and slot is on
+  fab/258-panel_jlcpcb.zip     faceplate, 1 per module: 1.6 mm, black mask, white silkscreen, ENIG; every hole and slot is on
                                Edge.Cuts (milled), so its drill files are empty; order with "Remove Order Number"
 
 Gerbers with Protel extensions, no X2 / netlist attributes, soldermask subtracted from silk; drill in mm, absolute

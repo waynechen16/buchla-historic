@@ -1,5 +1,5 @@
 """Build kicad/258-panel.kicad_pcb (own .kicad_pro, beside the other boards): the 258 faceplate made as a PCB
-in the series panel style "score" (series/PANEL_STYLE.md, chosen 2026-12-02): 2.0 mm FR4, black mask, ENIG, white silk.
+in the series panel style "score" (series/PANEL_STYLE.md, chosen 2026-12-02): 1.6 mm FR4, black mask, ENIG, white silk.
 
 Geometry and lettering come from tools/gen_panel.py (run it first: it writes panel/258_panel_ink.json).
   ink            -> F.Silkscreen: filled glyph outlines, rules, waveform symbols, arrows, the (-)/(+) marks
@@ -36,7 +36,7 @@ for line in (ROOT / "tools/gen_panel.py").read_text().splitlines():
     if line.startswith("BOARD ="):
         exec(line, g)
 B0, B1 = g["BOARD"]                                         # between the rails
-THICK = 2.0                                                 # as the 206 panel; the mechanical stack assumes it
+THICK = 1.6                                                 # 2026-12-03 (was 2.0): the standard JLCPCB thickness
 REV = "rev 0.2"                                             # 0.2: series style "score" (black, gold, white)
 GAP = .25                                                   # board left between ink and a hole edge (the nuts hide it)
 OFF = (50.0, 30.0)

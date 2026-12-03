@@ -1,6 +1,0 @@
-Comment,Designator,Footprint,JLCPCB Part #,Quantity,Note
-10uF 25V 5x5.4 electrolytic,"C301,C302",CP_Elec_5x5.4,C47023108,2,
-B5819W SL,"D301,D302",D_SOD-123,C8598,2,
-KT-0805W white LED,D303,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,C34499,1,
-10R 1% 1206,"R301,R302",R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,C17903,2,
-10k 1% 0805,R305,R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17414,1,

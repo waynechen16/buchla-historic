@@ -1,7 +1,7 @@
 """Check kicad/258-panel.kicad_pcb against gen_panel.py (panel/258_panel_ink.json) and against the control board
 (kicad/258-control.kicad_pcb). Run with KiCad's own python3.
 
-  - board as generated (stamp), 2.0 mm, outline 16 HP
+  - board as generated (stamp), 1.6 mm, outline 16 HP
   - no parts, no tracks; on the back one solid copper area without a net, between the rails
   - front art in the series style "score" (series/PANEL_STYLE.md): copper shapes without a net, 0.5 mm off every hole,
     slot and the outline; every gold opening on copper; gold >= 0.2 mm wide; silk 0.3 mm off the gold; a gold land under
@@ -68,7 +68,7 @@ del m
 b = pcbnew.LoadBoard(str(PCB))
 ds = b.GetDesignSettings()
 th = pcbnew.ToMM(ds.GetBoardThickness())
-ok(abs(th - 2.0) < 1e-3, f"thickness {th:.2f} mm (as the 206 panel)")
+ok(abs(th - 1.6) < 1e-3, f"thickness {th:.2f} mm (1.6 mm since 2026-12-03)")
 bb = b.GetBoardEdgesBoundingBox()
 w_, h_ = pcbnew.ToMM(bb.GetWidth()) - .1, pcbnew.ToMM(bb.GetHeight()) - .1
 ok(abs(w_ - W) < .02 and abs(h_ - H) < .02, f"outline {w_:.2f} x {h_:.2f} mm (16 HP {W} x {H})")
