@@ -7,5 +7,5 @@ control,R305,10k,0805,control board is not assembled by JLCPCB (2026-12-03): fit
 control,D301,B5819W,SOD-123,control board is not assembled by JLCPCB (2026-12-03): fit by hand
 control,D302,B5819W,SOD-123,control board is not assembled by JLCPCB (2026-12-03): fit by hand
 control,C301,10u,D5,control board is not assembled by JLCPCB (2026-12-03): fit by hand
-vco-oneside,Q110,MMBFJ201,SOT-23,sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201
 vco-oneside,R118,1k,0603,"PTC 1k Vishay TFPT0603L1001F 0603 (SPEC 4.4; Taobao), not stocked by JLCPCB; fit by hand against IC103"
+vco-oneside,Q110,MMBFJ201,SOT-23,sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201
