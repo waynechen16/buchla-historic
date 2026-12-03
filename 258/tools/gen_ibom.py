@@ -51,9 +51,13 @@ CSS = """
 .dark #erb-bar { background: #2a3038; color: #ddd; border-color: #444; }
 #erb-save { white-space: nowrap; flex: none; padding: 3px 14px; font-size: 13px; cursor: pointer; }
 #erb-status.erb-dirty { color: #c33; font-weight: bold; }
-.erb-webcell { white-space: nowrap; }
-input.erb-web { width: 16em; font-size: 12px; background: transparent; color: inherit; border: 1px solid #9997; }
-a.erb-link { margin-left: 4px; text-decoration: none; }
+.erb-webcell { min-width: 10em; }
+a.erb-link { display: block; overflow-wrap: anywhere; word-break: break-all; }
+button.erb-edit { width: auto; height: auto; min-width: 0; background-image: none; font-size: 11px; line-height: 1.4;
+                  padding: 0 5px; margin: 2px 0 0; cursor: pointer; opacity: .6; }
+button.erb-edit:hover { opacity: 1; }
+textarea.erb-web { width: 100%; box-sizing: border-box; font-size: 12px; resize: vertical; background: transparent; color: inherit; border: 1px solid #9997; }
+.bom td { user-select: text; -webkit-user-select: text; }
 """
 
 

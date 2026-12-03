@@ -57,23 +57,53 @@
     document.querySelectorAll("#bombody tr").forEach(function (tr) {
       var td = tr.children[wi], refs = tr.children[ri].textContent.split(",").map(function (s) { return s.trim(); });
       var vals = Array.from(new Set(refs.map(function (r) { return w[r] || ""; }))).filter(Boolean);
-      td.textContent = "";
       td.classList.add("erb-webcell");
-      var inp = document.createElement("input");
-      inp.type = "text"; inp.className = "erb-web"; inp.placeholder = "https://…"; inp.value = vals.join(" | ");
+      show(td, refs, vals.join("\n"));
+    });
+  }
+
+  // A cell shows its websites as links that wrap and open in a new tab, plus a ✎ button to edit them.
+  // Several websites: one per line (or separated by spaces).
+  function show(td, refs, value) {
+    td.textContent = "";
+    value.split(/\s+/).filter(Boolean).forEach(function (u) {
       var a = document.createElement("a");
-      a.className = "erb-link"; a.target = "_blank"; a.textContent = "↗";
-      function link() { var v = inp.value.trim(); a.style.visibility = /^https?:\/\//.test(v) ? "visible" : "hidden"; a.href = v; }
-      link();
-      inp.onclick = function (e) { e.stopPropagation(); };
-      inp.onchange = function () {
-        var cur = websites(), v = inp.value.trim();
+      a.className = "erb-link"; a.target = "_blank"; a.rel = "noopener"; a.textContent = u;
+      a.href = /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : "https://" + u;
+      a.onclick = function (e) { e.stopPropagation(); };
+      td.appendChild(a);
+    });
+    var b = document.createElement("button");
+    b.className = "erb-edit"; b.textContent = value ? "✎" : "＋"; b.title = value ? "編輯網址" : "加入網址";
+    b.onclick = function (e) { e.stopPropagation(); edit(td, refs, value); };
+    td.appendChild(b);
+  }
+
+  function edit(td, refs, value) {
+    td.textContent = "";
+    var t = document.createElement("textarea");
+    t.className = "erb-web"; t.rows = 2; t.placeholder = "https://…（多個網址請換行）"; t.value = value;
+    var done = false;
+    function finish(keep) {
+      if (done) return; done = true;
+      var v = keep ? t.value.trim() : value;
+      if (keep && v !== value) {
+        var cur = websites();
         refs.forEach(function (r) { if (v) cur[r] = v; else delete cur[r]; });
         wr("erb_website", JSON.stringify(cur));
-        link(); changed();
-      };
-      td.appendChild(inp); td.appendChild(a);
-    });
+        changed();
+      }
+      show(td, refs, v);
+    }
+    t.onclick = function (e) { e.stopPropagation(); };
+    t.onkeydown = function (e) {
+      e.stopPropagation();                                   // keep iBOM's shortcuts (n, arrows) out of the text
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); finish(true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    };
+    t.onblur = function () { finish(true); };
+    td.appendChild(t);
+    t.focus();
   }
 
   function save() {
