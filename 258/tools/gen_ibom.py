@@ -77,6 +77,12 @@ with tempfile.TemporaryDirectory() as d:
             sys.exit(f"InteractiveHtmlBom changed, patch point missing: {a[:50]}")
         s = s.replace(a, b, 1)
     k.write_text(s)
+    # a reference with a letter suffix (R120B, from the original drawing) gets no unit and lands in its own row: allow it
+    u = p / "core/units.py"; s = u.read_text()
+    a = 'REFERENCE_REGEX = re.compile("^(r|rv|c|l)(\\\\d+)$")'
+    if a not in s:
+        sys.exit("InteractiveHtmlBom changed, patch point missing: REFERENCE_REGEX")
+    u.write_text(s.replace(a, 'REFERENCE_REGEX = re.compile("^(r|rv|c|l)(\\\\d+[a-z]?)$")', 1))
     raw = d / "258.xml"
     subprocess.run([CLI, "sch", "export", "netlist", "--format", "kicadxml", "-o", str(raw), str(ROOT / "kicad/258.kicad_sch")], check=True, capture_output=True)
     web = p / "web"
