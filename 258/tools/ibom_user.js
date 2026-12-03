@@ -1,10 +1,9 @@
 // 258 iBOM additions (inserted by tools/gen_ibom.py as the plugin's user.js):
-//  - "JLCPCB placed?" checkbox, ticked by default for the parts JLCPCB fits (erb-defaults)
 //  - an editable "Sourced website" column
 //  - a Save button that downloads this same page with the ticks and the websites written into it (erb-edits),
 //    so the saved file carries them to any browser. Between saves they are kept in the browser's localStorage.
 (function () {
-  var CB = "JLCPCB placed?", WEB = "Sourced website";
+  var GONE = "JLCPCB placed?", WEB = "Sourced website";   // GONE: a checkbox of earlier pages (removed 2026-12-03)
   var pristine = null;
 
   function rd(k) { try { return localStorage.getItem(storagePrefix + k); } catch (e) { return null; } }
@@ -12,11 +11,6 @@
   function block(id) {
     var e = document.getElementById(id);
     try { return e ? JSON.parse(e.textContent) : null; } catch (x) { return null; }
-  }
-  function indices(names) {
-    var m = {};
-    pcbdata.footprints.forEach(function (f, i) { m[f.ref] = i; });
-    return names.filter(function (n) { return n in m; }).map(function (n) { return m[n]; });
   }
   function websites() { try { return JSON.parse(rd("erb_website") || "{}"); } catch (e) { return {}; } }
   function status(text, dirty) {
@@ -28,16 +22,13 @@
   // Runs before iBOM's window.onload reads its settings.
   document.addEventListener("DOMContentLoaded", function () {
     pristine = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-    var defs = block("erb-defaults") || {}, saved = block("erb-edits");
-    var cbs = rd("bomCheckboxes");
-    if (cbs !== null && cbs.split(",").indexOf(CB) < 0) wr("bomCheckboxes", config.checkboxes);
+    var saved = block("erb-edits");
+    var cbs = rd("bomCheckboxes");                             // the browser remembers the checkbox list: drop the old one
+    if (cbs !== null && cbs.split(",").indexOf(GONE) >= 0) wr("bomCheckboxes", config.checkboxes);
     if (saved && rd("erb_loadedFrom") !== saved.savedAt) {      // a saved copy opened for the first time: it wins
-      for (var k in saved.checkboxes) wr("checkbox_" + k, saved.checkboxes[k]);
+      for (var k in saved.checkboxes) if (k !== GONE) wr("checkbox_" + k, saved.checkboxes[k]);
       wr("erb_website", JSON.stringify(saved.website || {}));
       wr("erb_loadedFrom", saved.savedAt);
-    } else if (!saved && rd("erb_init") === null) {             // a freshly generated page: JLCPCB parts ticked
-      wr("checkbox_" + CB, indices(defs.jlcPlaced || []).join(","));
-      wr("erb_init", "1");
     }
     var bar = document.getElementById("erb-bar"), top = document.getElementById("topmostdiv");
     if (bar && top) top.insertBefore(bar, top.firstChild);   // inside iBOM's flex column: dark mode and height follow
