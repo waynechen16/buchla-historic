@@ -1,6 +1,7 @@
 // 258 iBOM additions (inserted by tools/gen_ibom.py as the plugin's user.js):
 //  - an editable "Sourced website" column
-//  - an editable "Unit price" for the parts without a JLCPCB price (cells the generator left empty)
+//  - an editable "Unit price" for the parts without a JLCPCB price (cells the generator left empty),
+//    and "Total" = Unit price x Quantity worked out from it
 //  - a Save button that downloads this same page with the ticks, the prices and the websites written into it (erb-edits),
 //    so the saved file carries them to any browser. Between saves they are kept in the browser's localStorage.
 (function () {
@@ -74,6 +75,23 @@
         show(col, td, refs, vals.join("\n"));
       });
     });
+    document.querySelectorAll("#bombody tr").forEach(total);
+  }
+
+  // Total = Unit price x Quantity (the parts in this row): the first number in the price times the row's references,
+  // with the currency written before it ("$", "NT$") kept. Empty when the price has no number.
+  function total(tr) {
+    var pi = columnIndex(COLS[0].name), ti = columnIndex("Total"), ri = columnIndex("References");
+    if (pi < 0 || ti < 0 || ri < 0 || !tr.children[ti]) return;
+    var text = Array.from(tr.children[pi].childNodes)
+      .filter(function (n) { return n.nodeName !== "BUTTON" && n.nodeName !== "TEXTAREA"; })
+      .map(function (n) { return n.textContent; }).join(" ").trim();
+    var m = text.match(/^([^\d]*?)(\d[\d,]*(?:\.\d+)?)/), td = tr.children[ti];
+    td.classList.add("erb-total");
+    if (!m) { td.textContent = ""; return; }
+    var n = parseFloat(m[2].replace(/,/g, "")), q = tr.children[ri].textContent.split(",").length;
+    var dec = Math.min(4, Math.max(2, (m[2].split(".")[1] || "").length));
+    td.textContent = m[1].trim() + (n * q).toFixed(dec);
   }
 
   // A website cell shows links that wrap and open in a new tab (several: one per line, or separated by spaces);
@@ -114,6 +132,7 @@
         changed();
       }
       show(col, td, refs, v);
+      if (td.parentElement) total(td.parentElement);
     }
     t.onclick = function (e) { e.stopPropagation(); };
     t.onkeydown = function (e) {

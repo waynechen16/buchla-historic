@@ -6,8 +6,9 @@ Uses the InteractiveHtmlBom plugin installed for KiCad 7 (v2.8), patched in a te
 fits each part: on the one-side VCO card "JLCPCB" for what the JLCPCB files place and is selected in the order, "hand" for the rest
 (fab/258_handfit.csv, the parts left unselected on purpose below, and every through-hole part); the control board is all by hand.
 Checkboxes Sourced and Placed. "JLCPCB Quote" is each JLCPCB line's
-extended price for the order as the cart showed it (docs/bom/258_vco_oneside_jlc_quote.csv, CART below); "Unit price" is that
-line's price per piece (extended price / quantity ordered) and, for every other part, a price filled in on the page.
+extended price for the order as the cart showed it (docs/bom/258_vco_oneside_jlc_quote.csv, CART below); "Unit price" is what one
+fitted part costs (extended price / boards ordered / parts on one board) and, for every other part, a price filled in on the
+page; "Total" is worked out on the page as Unit price x Quantity (the parts in that row, on one board).
 "Sourced website" is filled in on the page; its Save button (tools/ibom_user.js) downloads the page with the ticks, the prices
 and the websites written into it.
 Run it again whenever a board or fab/258-vco-oneside_bom.csv changes (a regenerated page starts again with no websites)."""
@@ -42,7 +43,8 @@ with open(ROOT / "docs/bom/258_vco_oneside_jlc_quote.csv", newline="") as f:
 for r in q:
     for ref in lines[r["LCSC"]]:
         quote[ref] = f'${r["Ext. Price USD"]} / {r["Qty ordered"]} pcs'
-        unit[ref] = f'${float(r["Ext. Price USD"]) / int(r["Qty ordered"]):.4f} (JLCPCB)'
+        # what one fitted part costs: the line's total over the boards ordered and the parts one board uses
+        unit[ref] = f'${float(r["Ext. Price USD"]) / CART["boards"] / len(lines[r["LCSC"]]):.4f} (JLCPCB)'
 parts_total = sum(float(r["Ext. Price USD"]) for r in q)
 if missing := sorted(jlc - set(quote)):
     sys.exit(f"no cart price for {missing}: read the cart again into docs/bom/258_vco_oneside_jlc_quote.csv")
@@ -56,6 +58,7 @@ CSS = """
 #erb-status.erb-dirty { color: #c33; font-weight: bold; }
 .erb-webcell { min-width: 10em; }
 .erb-pricecell { min-width: 6em; }
+td.erb-total { white-space: nowrap; text-align: right; }
 span.erb-text { display: block; white-space: pre-line; }
 a.erb-link { display: block; overflow-wrap: anywhere; word-break: break-all; }
 button.erb-edit { width: auto; height: auto; min-width: 0; background-image: none; font-size: 11px; line-height: 1.4;
@@ -111,12 +114,13 @@ with tempfile.TemporaryDirectory() as d:
             j = fit(board, c.get("ref")) == "JLCPCB"
             ET.SubElement(fields, "field", name="JLCPCB Quote").text = quote.get(c.get("ref"), "") if j else ""
             ET.SubElement(fields, "field", name="Unit price").text = unit.get(c.get("ref"), "") if j else ""
+            ET.SubElement(fields, "field", name="Total").text = ""          # filled on the page: Unit price x Quantity
             ET.SubElement(fields, "field", name="Sourced website").text = ""
         xml = d / f"{board}.xml"; tree.write(xml, encoding="utf-8", xml_declaration=True)
         name = f"258_{board.replace('-', '_')}_ibom"
         r = subprocess.run([sys.executable, str(p / "generate_interactive_bom.py"), "--no-browser", "--dest-dir", str(out), "--name-format", name,
                             "--include-tracks", "--include-nets", "--highlight-pin1", "all", "--extra-data-file", str(xml),
-                            "--show-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price,Sourced website,Note",
+                            "--show-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price,Total,Sourced website,Note",
                             "--group-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price", "--checkboxes", "Sourced,Placed", "--blacklist", "TP*", str(ROOT / f"kicad/{BOARDS[board]}.kicad_pcb")],
                            env={**os.environ, "INTERACTIVE_HTML_BOM_NO_DISPLAY": "1"}, capture_output=True, text=True)
         if r.returncode or not (out / f"{name}.html").exists():
