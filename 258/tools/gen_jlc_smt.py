@@ -59,6 +59,9 @@ LCSC = {
     ("BAS416", "SOD-323"): ("C89953", "BAS416,115 (Nexperia)", ""), ("MMSZ5233B", "SOD-123"): ("C151381", "MMSZ5233B-7-F (Diodes)", ""),
     ("B5819W", "SOD-123"): ("C8598", "B5819W SL", ""), ("LED", "0805"): ("C34499", "KT-0805W white LED", ""),
     ("LM4040AIM3-10.0", "SOT-23"): ("C129965", "LM4040AIM3-10.0/NOPB (TI)", ""),
+    # matched pairs in place of the THAT340 (2026-12-03): Nexperia's own parts (others under the same name list no matching)
+    ("BCM847BS", "SOT-363"): ("C396099", "BCM847BS,115 (Nexperia)", ""),
+    ("BCM857BS", "SOT-363"): ("C105887", "BCM857BS,115 (Nexperia)", ""),
     ("OPA2172IDR", "SOIC-8"): ("C545167", "OPA2172IDR (TI)", ""),
     ("TL072IDR", "SOIC-8"): ("C6962", "TL072IDR (TI)", ""),
     # trimmers
@@ -69,13 +72,13 @@ LCSC = {
 ROT = {
     "SOT-23": 180,               # LCSC SOT-23 has pin 1 where KiCad's (v6+) has pin 3 side: 180. (Old tables: -90, KiCad 5)
     "SOIC-8_3.9x4.9mm_P1.27mm": 270,                       # LCSC SOIC: pin 1 bottom-left vs KiCad top-left
+    "SOT-363_SC-70-6": 180,      # as SOT-23 in the usual JLCPCB rotation tables; NOT measured here: check the preview (2026-12-03)
     "Potentiometer_Bourns_3224W_Vertical": 180,            # LCSC 3224W: wiper pad on the other side
     # 0: R / C 0603 0805 1206, CP_Elec_5x5.4 (pad 1 = + on both), SOD-123 / SOD-323 (pad 1 = cathode bar on both),
     # LED_0805 (LCSC numbers its pads the other way round, but its cathode mark is on KiCad's pad 1 = K side)
 }
 # parts kept off the assembly files on purpose (bought and fitted by hand)
-HAND = {"THAT340S14-U": "THAT Corporation part, not stocked by JLCPCB; SOIC-14, fit by hand (or consign)",
-        "1k PTC": "PTC 1k Vishay TFPT0603L1001F 0603 (SPEC 4.4; Taobao), not stocked by JLCPCB; fit by hand against IC103",
+HAND = {"1k PTC": "PTC 1k Vishay TFPT0603L1001F 0603 (SPEC 4.4; Taobao), not stocked by JLCPCB; fit by hand against IC103",
         "Q110": "sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201"}
 # boards JLCPCB does not assemble at all: every SMD part goes to the hand-fit list, no BOM / CPL is written
 HAND_BOARD = {"control": "control board is not assembled by JLCPCB (2026-12-03): fit by hand"}

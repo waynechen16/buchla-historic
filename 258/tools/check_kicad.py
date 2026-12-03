@@ -83,7 +83,7 @@ fld = lambda c, n: next((x.text or "" for x in c.iter("field") if x.get("name") 
 sb = [k for k, r in rows.items() if k in comps and (fld(comps[k], "Part"), fld(comps[k], "Origin"), fld(comps[k], "Package"))
       != (r["part"], r["tag"], r["package"])]
 ok(not sb, f"Part, Origin and Package fields match {sb}")
-pk = {"0805": "0805", "1206": "1206", "0603": "0603", "SOT-23": "SOT-23", "SOIC-8": "SOIC-8", "SOIC-14": "SOIC-14",
+pk = {"0805": "0805", "1206": "1206", "0603": "0603", "SOT-23": "SOT-23", "SOIC-8": "SOIC-8", "SOT-363": "SOT-363",
       "SOD-123": "SOD-123", "SOD-323": "SOD-323", "D5": "CP_Elec_5x5", "Bourns 3224W": "3224W",
       "Alpha 9mm vertical": "RD901F", "Thonkiconn": "PJ398SM", "2.54 mm header": "1x03", "2x5 2.54 mm shrouded": "2x05",
       "2x6 2.54 mm socket": "PinSocket_2x06", "film 5 mm": "C_Rect_L7.2mm_W11.0mm_P5.00mm", "2x6 2.54 mm header": "PinHeader_2x06"}

@@ -36,13 +36,15 @@ PART = {
     "D": ("BAS416 (low leakage, matched pair)", "SOD-323", ("2", "1")),
 }
 
-# THAT340: one per cell.  cell element -> pins (c, b, e)
-THAT340 = {
-    "Q3A": ("1", "2", "3"),     # NPN Q1: reference transistor (uA726 9/1/11)
-    "Q3B": ("14", "13", "12"),  # NPN Q2: output transistor (uA726 4/2/3)
-    "Q4A": ("7", "6", "5"),     # PNP Q3: mirror output -> C3
-    "Q4B": ("8", "9", "10"),    # PNP Q4: mirror diode side
+# matched pairs, one of each per cell (2026-12-03; was one THAT340, too dear): Nexperia SOT-363 matched doubles,
+# TR1 = E 1, B 2, C 6; TR2 = C 3, E 4, B 5 (Nexperia BCM847BS / BCM857BS data sheet, verify).  element -> (package, c, b, e)
+PAIR = {
+    "Q3A": ("IC3", "6", "2", "1"),   # NPN TR1: reference transistor (uA726 9/1/11)
+    "Q3B": ("IC3", "3", "5", "4"),   # NPN TR2: output transistor (uA726 4/2/3)
+    "Q4A": ("IC6", "6", "2", "1"),   # PNP TR1: mirror output -> C3
+    "Q4B": ("IC6", "3", "5", "4"),   # PNP TR2: mirror diode side
 }
+PAIR_PART = {"IC3": "BCM847BS", "IC6": "BCM857BS"}
 
 # dual op-amps: IC1+IC2 -> OPA2172 (A/B); IC4+IC5 -> TL072 (A/B; TL072H not stocked, same pins); pins (+, -, out)
 OPAMP = {
@@ -124,8 +126,8 @@ def rows_for_cell(n):
             rows.append((ref(r), fmt(val) + ("B" if panel else ""), "", pkg, tag,
                          {"1": net(e1), "2": net(nodes[2]), "3": net(e3)}, note))
         elif kind in ("NPN_X", "PNP_X"):
-            c, b, e = THAT340[r]
-            d = ic_pins.setdefault(("IC3", "THAT340S14-U"), {})
+            pk, c, b, e = PAIR[r]
+            d = ic_pins.setdefault((pk, PAIR_PART[pk]), {})
             d.update({c: net(nodes[0]), b: net(nodes[1]), e: net(nodes[2])})
         elif kind == "U":
             pkgref, part, pins = OPAMP[r]
@@ -140,10 +142,12 @@ def rows_for_cell(n):
             raise ValueError(kind)
 
     for (pkgref, part), d in ic_pins.items():
-        if part.startswith("THAT"):
-            d["4"] = d["11"] = "AGND"  # substrate: AC ground (datasheet)
-            rows.append((ref(pkgref), part, "THAT340: NPN Q1/Q2 expo (was uA726C), PNP Q3/Q4 mirror (was ITE3802)",
-                         "SOIC-14", NEW, d, "keep PTC R%d18 in thermal contact" % n))
+        if pkgref == "IC3":
+            rows.append((ref(pkgref), part, "matched NPN pair, Nexperia BCM847BS,115: expo (was uA726C; then THAT340)",
+                         "SOT-363", NEW, d, "keep PTC R%d18 in thermal contact" % n))
+        elif pkgref == "IC6":
+            rows.append((ref(pkgref), part, "matched PNP pair, Nexperia BCM857BS,115: core mirror (was ITE3802; then THAT340)",
+                         "SOT-363", NEW, d, "TR2 diode side (B2 = C2)"))
         else:
             d["4"] = "-12V"
             d["8"] = "+12V"

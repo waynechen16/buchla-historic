@@ -21,7 +21,7 @@ python3 -I 258/tools/gen_netlist.py && python3 -I 258/tools/check_258.py
 | `258_v1m.jpg` 等三張照片 | Roman 的 258 **V1 復刻品，加了 MEMS 改裝**（灰色插孔 = 加裝的 V/oct 輸入，背面 20 圈刻度微調）。來源：modularsynthesis.com/roman/buchla258/258_do.htm |
 | 同網站 `258_front.jpg`、`258_v3_reference.pdf` | Roman 的 V2/V3 面板正面（未改裝：灰色插孔位置是**小黑旋鈕**），與 V3 主板絲印（Rev 3.0）。**面板配置依據**（只在本機看，不放進 repo） |
 | `258D_*.pdf` | DunningtonAudio 258D（GPL-3.0），只參考替代料與校正流程 |
-| THAT 300 系列資料表（Document 600041 Rev 04） | THAT340 腳位：NPN Q1 = C1/B2/E3、Q2 = C14/B13/E12；PNP Q3 = E5/B6/C7、Q4 = E10/B9/C8；4/11 為基板 |
+| Nexperia BCM847BS／BCM857BS 資料表 | SOT-363 配對雙電晶體腳位：TR1 = E1/B2/C6、TR2 = C3/E4/B5（2026-12-03 取代 THAT340；腳位待對照資料表確認） |
 
 ## 2. 判讀結果與資料差異
 
@@ -63,8 +63,8 @@ B2580C 掃描約 1600 × 2338 px，部分線條與數值難讀。判讀方法：
 | 功能 | 零件 |
 |---|---|
 | CV 加總 | IC1 = OPA2172（A = 原 IC1 反相器，B = 原 IC2 加總）；RV1／RV2 正負衰減器（兩端都接虛地）；RV3 FREQ（10kB，接 +10 V 基準）；RV4 FINE（50k 可變電阻，接 −10 V）；R10 偏移微調；**R69 97.6k + R70 20k 微調 = 1 V/oct**（灰色插孔 J5） |
-| 指數轉換 | IC3 = THAT340 的 NPN 對；**R18 = 1k PTC**（Vishay TFPT0603L1001F，約 +4110 ppm/K；2026-12-03 起，原定 Panasonic ERA-V33J102V 3300 ppm 淘寶買不到），R17 = 30.9k（分壓比 0.0313，與原機 4.99k‖68k : 150Ω 相同）；HF 補償 R68 2.7M + R19 1M 微調；C11／C12 1 nF 穩定電容（MEMS） |
-| 三角波核心 | THAT340 的 PNP 對（原 Q4，電流鏡）、Q2/Q3 換向對、C3 4.7 nF C0G、Q5 JFET 緩衝、Q6、比較器 Q7/Q8/Q9 |
+| 指數轉換 | IC3 = BCM847BS 配對 NPN 對（2026-12-03 起；原為 THAT340 的 NPN 對，太貴）；**R18 = 1k PTC**（Vishay TFPT0603L1001F，約 +4110 ppm/K；2026-12-03 起，原定 Panasonic ERA-V33J102V 3300 ppm 淘寶買不到），R17 = 30.9k（分壓比 0.0313，與原機 4.99k‖68k : 150Ω 相同）；HF 補償 R68 2.7M + R19 1M 微調；C11／C12 1 nF 穩定電容（MEMS） |
+| 三角波核心 | IC6 = BCM857BS 配對 PNP 對（原 Q4，電流鏡；原為 THAT340 的 PNP 對）、Q2/Q3 換向對、C3 4.7 nF C0G、Q5 JFET 緩衝、Q6、比較器 Q7/Q8/Q9 |
 | 正弦整形 | Q10（MMBFJ201，須挑選）、D2/D3、R54–R57、R61 微調 |
 | 波形混合 | IC4 = TL072（A = 原 IC4，B = 原 IC5；TL072H 沒庫存，用同腳位的 TL072IDR）；Q11（MMBF5485）；R45 shape-zero 微調；R50 SHAPE 旋鈕 |
 | 鋸齒／方波 | JP1–JP3 三組 3 腳跳線，選 R34/R40、R44/R43、R58/R71。第 1 組預設 SAW，第 2 組預設 SQUARE |
@@ -84,7 +84,7 @@ B2580C 掃描約 1600 × 2338 px，部分線條與數值難讀。判讀方法：
 - `258.kicad_sch`（根頁）：電源排針、保護濾波、電源燈，以及兩個子頁 OSC1／OSC2（±10 V 基準在子頁裡，每張卡一組）。
 - `osc1.kicad_sch`、`osc2.kicad_sch`：每個振盪器一頁，依 B2580C 分成 CV 加總、指數轉換、基準電流與 FM、三角波核心、比較器、正弦整形、波形混合、輸出、電源等區塊。
 - 以標籤連線：每支腳接短線 + 頁內標籤（名稱即 B2580C 節點名，如 TRI、SQ、H），共用電源用電源符號（AGND、+12V_F、−12V_F）。
-- `258.kicad_sym`：專案符號。SOT-23 電晶體（1 = B、2 = E、3 = C）、THAT340（4 顆電晶體 + 基板，依資料表腳位）、LM4040（3 腳接陽極）。
+- `258.kicad_sym`：專案符號。SOT-23 電晶體（1 = B、2 = E、3 = C）、BCM847BS／BCM857BS 配對雙電晶體（SOT-363，各 2 個 unit）、LM4040（3 腳接陽極）。
 - 每個零件帶 Part、Package、Origin（1973／new）、Note 欄位。
 - `tools/check_kicad.py`：ERC 0 項，249 個位號、698 支腳、142 個網路名稱、值、封裝、欄位都與網表相同。
 - 產生器記錄檔案雜湊（`kicad/.gen_kicad.sha256`）。在 KiCad 手改後就拒絕覆蓋，之後改圖以手動為準，`check_kicad.py` 仍須 ALL PASS。
@@ -157,9 +157,9 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 | 頻率基準 | FREQ、FINE、偏移直接接 ±15V | ±10.000 V（LM4040）。R3 100k → 86.6k（上限 21.7 kHz，§2 第 15 項）、R11 330k → 220k、R4 650k → 442k、FINE 100k → 50k（範圍為原機 3/4） | 音高不隨電源飄 |
 | 比較器 | R27 6.81k、R39 15.0k | 4.99k、11.5k | ±12V 下門檻不變（§4.1） |
 | 波形偏壓 | R46 230k（−15）、面板 R5 680k（+15） | 374k、549k | ×12/15，以原圖「470k」為準 |
-| 指數轉換 | µA726C 加熱對管、R17 4.99k‖選配、R18 150Ω | THAT340、R17 30.9k、R18 1k PTC（TFPT） | µA726 停產。PTC 補償 VT（§4.4）；TFPT 的溫度係數比理想值高，會補償過頭 |
+| 指數轉換 | µA726C 加熱對管、R17 4.99k‖選配、R18 150Ω | BCM847BS 配對 NPN 對（IC3）、R17 30.9k、R18 1k PTC（TFPT） | µA726 停產。PTC 補償 VT（§4.4）；TFPT 的溫度係數比理想值高，會補償過頭。原定 THAT340（單晶片，熱耦合較好），2026-12-03 因價格改用 Nexperia 配對雙電晶體（VBE 差 ≤ 2 mV，兩顆晶粒同封裝），R18 要貼緊 IC3 |
 | HF 補償 | R68 470k、R19 1M‖56k | R68 2.7M、R19 1M | 隨分壓阻抗放大；調整範圍置中 |
-| Q4 | ITE3802 雙 PNP | THAT340 的 PNP 對 | 停產、假貨多 |
+| Q4 | ITE3802 雙 PNP | BCM857BS 配對 PNP 對（IC6；原定 THAT340 的 PNP 對） | 停產、假貨多；射極有 2.49k 退化電阻，配對要求低 |
 | 1 V/oct | 沒有 | 灰色插孔：R69 97.6k 0.1% 25 ppm（0603，0805 沒有庫存）+ R70 20k 微調 | 2026-11-29 決定 |
 | 運放 | 741 ×4 | OPA2172（CV）、TL072IDR（聲音） | 741 在 20 kHz 轉換率不足。原選 TL072H，JLCPCB 沒庫存；同腳位、同轉換率，偏移較大（輸出直流最多約 50 mV，SHAPE 0 微調吸收） |
 | 分立件 | 2N3565／2N4248／2N4339／2N4341／1N457／1N5233 | BC847C／BC857C／MMBFJ201／MMBF5485／BAS416／MMSZ5233B | 停產 |
@@ -262,7 +262,7 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 - **VCO 卡** `kicad/258-vco.kicad_pcb`，80.00 × 40.00 mm，一個完整的振盪器。板子檔畫的是卡 1 的位置（y 10.0–50.0）與 1xx 位號；卡 2 是同一片板，位置低 57 mm，絲印位號相同。
   - 正面（朝控制板）：兩組 2×6 公針 J110（左緣）、J113（右緣），與母座逐腳對齊；其餘只放電阻與陶瓷電容（矮零件）。
   - 背面：IC、電晶體、二極體、電解電容、5 顆微調（Bourns 3224W，排成一線在上緣）、3 個跳線。模組裝好後，微調與跳線都朝背面，可以直接調；也可以只插一張卡單獨調。
-  - 由左到右：加總 → 指數轉換 → 核心 → 波形整形與輸出。小零件直立成列（列距 5 mm），同類零件同方向；只有電阻與陶瓷電容可以頭尾對調（取連線短的）。PTC R118 貼在 THAT340 的 B1 腳旁。
+  - 由左到右：加總 → 指數轉換 → 核心 → 波形整形與輸出。小零件直立成列（列距 5 mm），同類零件同方向；只有電阻與陶瓷電容可以頭尾對調（取連線短的）。PTC R118 貼在 NPN 對 IC103 旁（原 THAT340 的 B1 腳旁）。
   - 背面絲印：每顆微調下方印功能（1V/OCT、OFFSET、HF、SHAPE 0、SINE）；3 個跳線橫躺在下緣（由背面看 JP101、JP102、JP103 由左到右），SAW 電阻立在 pin 1 正上方、SQUARE 電阻立在 pin 3 正上方，旁邊印 SAW／SQ。
   - 兩張卡唯一的差別是跳線（上面那張插 SAW、下面那張插 SQ）。
 - **標題塊（絲印）**：名稱、版本（rev 0.2，2026-12）、「recreation of the Buchla 258 (B2580C, 1973-09-03)」、© 2026 Wayne Chen 與 CERN-OHL-S-2.0。控制板印在背面下緣（卡 2 下方，組裝後看得到）；VCO 卡背面沒有足夠空位，印在正面（朝控制板，拔下卡才看得到）。由 `gen_pcb.py` 的 `title_block()` 放置；已佈線的板子用 `--title-only` 只更新標題塊，不動走線。「Buchla」只用來指明復刻對象（見 README 授權段落）。
@@ -280,7 +280,7 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 - **3D 模型**：3224W 用 Bourns 官方 STEP（`kicad/258.3dshapes/Bourns_3224W.stp`，KiCad 內建庫沒有），繞 X 轉 180°、偏移 (0.32, 0.26, 0) mm，對準到滑臂端子落在 pad 2、本體置中於焊盤。插孔沿用 206 的 `PJ398SM_WQP518MA.step` 與對位參數（同一個封裝）。9 mm 電位器用 Alpha RD901F-40-15R1 的 STEP（`kicad/258.3dshapes/Alpha_RD901F-40-15R1.step`），繞 Z 轉 90°、偏移 (7.5, −2.5, 0) mm，三支腳與兩個固定腳都落在孔裡。
 - 校正程序：[CALIBRATION.md](CALIBRATION.md)。
 - **發包檔**：`python3 -I 258/tools/gen_fab.py` 產生 `fab/258-control_jlcpcb.zip`、`fab/258-vco-oneside_jlcpcb.zip`、`fab/258-panel_jlcpcb.zip`（雙面版 VCO 卡只在明寫 `vco` 時產生，放 `fallback/`；Gerber + Excellon，JLCPCB 的 KiCad 設定：Protel 副檔名、無 X2、鑽孔 mm／絕對座標／PTH 與 NPTH 分開、橢圓孔 G85）。下單參數：2 層、FR-4、1.6 mm、1 oz、最小孔 0.30 mm（過孔 0.6/0.3）、最小線寬／間距 0.25／0.2 mm。每個模組需要控制板 1 片、VCO 卡 2 片。SMT 貼片檔：`python3 -I 258/tools/gen_jlc_smt.py` 產生每片板的 `fab/258-<板>_bom.csv`（Comment／Designator／Footprint／JLCPCB Part #）與 `_cpl.csv`（Designator／Mid X／Mid Y／Layer／Rotation，只含 SMD），料號挑自 JLCPCB 型錄（2026-11-30，有庫存、Basic／Preferred 優先）。網表的值就是買的料（替代記錄在 §5）。
-  - 不貼、手焊（`fab/258_handfit.csv`）：IC103 THAT340、R118 PTC（JLCPCB 沒有）、Q110（要先挑 Vgs(off)，§7 第 4 項）。所有穿孔件（插孔、電位器、排針／母座、跳線、J301、C101 薄膜電容）也是手焊；C101 為 WIMA MKS2 4.7 µF 63 V（淘寶）。
+  - 不貼、手焊（`fab/258_handfit.csv`）：R118 PTC（JLCPCB 沒有）、Q110（要先挑 Vgs(off)，§7 第 4 項）。所有穿孔件（插孔、電位器、排針／母座、跳線、J301、C101 薄膜電容）也是手焊；C101 為 WIMA MKS2 4.7 µF 63 V（淘寶）。
   - VCO 卡兩面都有 SMD（正面 40、背面 56），要選 Standard PCBA 雙面貼片；控制板只有 LED 在正面。**控制板不貼片**（2026-12-03）：不出 BOM／CPL，8 個貼片零件列在 `258_handfit.csv`，自己焊。
   - 旋轉角度（2026-11-30 校正）：寫法照 KiCad 的 JLCPCB 外掛（Bouni/kicad-jlcpcb-tools）：位置取焊盤中心、Y 取負；背面零件先鏡像（180° − 角度）再加修正。修正量是拿每顆 LCSC 料號自己的 EasyEDA 封裝（JLCPCB 貼片預覽疊上去的那個）跟 KiCad 封裝比對 pin 1／極性記號量出來的：SOT-23 +180°、SOIC-8 +270°、3224W 微調 +180°，其餘 0°。舊的公開表 SOT-23 寫 −90°，那是 KiCad 5 的封裝方向，不適用。LED 0805：LCSC 的焊盤編號跟 KiCad 相反（pin 1 = 陽極），但陰極記號在 KiCad pad 1（K）同一側，所以 0°。
   - 驗證：把 EasyEDA 封裝依 CPL 的角度旋轉、背面再鏡像，96 顆中 96 顆逐腳落在板子的焊盤上；另 7 顆（無極性的 0805／1206 被動件）沒抓到 EasyEDA 資料，幾何同其他 0805／1206。背面的換算慣例是照上述外掛，沒有在 JLCPCB 實際下單驗證過，**付款前仍要看一遍貼片預覽**。

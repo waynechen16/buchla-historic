@@ -206,9 +206,11 @@ else:
     lay("summing", R[3], 24.0, "C108 R109 R114 R117")
     if not ONE_SIDE:
         lay("summing", R[2], 24.0, "R104 R103 R111 R169 R102 R101", "F")
-    # expo: THAT340, the PTC at its pin 2, the integrator cluster right below it
+    # expo: the matched pairs (NPN IC103 next to the PTC, PNP IC106 below it; one THAT340 until 2026-12-03), the PTC at
+    # IC103's base pin, the integrator cluster right below it
     D1 = .6 if ONE_SIDE else 0
-    put("expo", "IC103", 37.0, 26.7 + D1)
+    put("expo", "IC103", 38.0, 25.0 + D1)
+    put("expo", "IC106", 37.0, 29.0 + D1)
     put("expo", "R118", 42.0, 25.0 + D1); put("expo", "C111", 44.2, 25.0 + D1)
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 43.6, "C103 Q105 Q102 Q103")
@@ -272,7 +274,8 @@ if WHICH == "vco" and ONE_SIDE:
     lay("summing", R[1], 24.0, "R112 R113 R115 C107")
     lay("summing", R[3], 21.7, "C108 R109 R114 R117")                       # centred under IC101
     lay("summing", R[4], 21.7, "R104 R103 R111 R169 R102 R101")
-    put("expo", "IC103", 37.0, 27.7)
+    put("expo", "IC103", 32.7, 29.6)                  # the two pairs where the THAT340 sat on the hand-placed card
+    put("expo", "IC106", 32.7, 33.6)
     put("expo", "R118", 42.0, R[2]); put("expo", "C111", 44.5, R[2])
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 41.0, "C103 Q105 Q102 Q103")      # C103 is tall: clear of the core row above it
@@ -367,8 +370,14 @@ print(f"ratsnest {sum(math.hypot(a[0] - c[0], a[1] - c[1]) for _, a, c in ratsne
 if FROM:                                               # the hand-placed board decides: side, turn and position of every part
     OLDB = pcbnew.LoadBoard(str(PCB))
     OLDF = {f.GetReference(): f for f in OLDB.GetFootprints()}
-    assert set(OLDF) == set(FP), sorted(set(OLDF) ^ set(FP))
+    # parts new to the board, or with another footprint (IC103 THAT340 -> two SOT-363 pairs, 2026-12-03): placed as P says
+    NEWP = {r for r in FP if r not in OLDF or OLDF[r].GetFPID().GetLibItemName().wx_str() != FP[r].GetFPID().GetLibItemName().wx_str()}
+    assert set(OLDF) - set(FP) == set() and set(FP) - set(OLDF) <= NEWP, sorted(set(OLDF) ^ set(FP))
+    if NEWP:
+        print(f"--from-board: placed by this script (new or other footprint): {sorted(NEWP)}")
     for ref, fp in FP.items():
+        if ref in NEWP:
+            continue
         o_ = OLDF[ref]
         assert o_.GetFPID().GetLibItemName().wx_str() == fp.GetFPID().GetLibItemName().wx_str(), ref
         if fp.IsFlipped() != o_.IsFlipped():
@@ -387,6 +396,11 @@ def texts_from_board():
     """--from-board: every reference and every free text exactly as in the hand-placed board"""
     for ref, fp in FP.items():
         fp.Value().SetVisible(False)
+        if ref in NEWP:                                # no text of its own on the old board: beside the part, to be checked
+            t = fp.Reference(); t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
+            t.SetTextSize(pcbnew.VECTOR2I(mm(REFTXT[1]), mm(REFTXT[0]))); t.SetTextThickness(mm(REFTXT[2]))
+            t.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T)); t.SetPosition(fp.GetPosition() + pcbnew.VECTOR2I(mm(-2.3), 0))
+            continue
         t, o_ = fp.Reference(), OLDF[ref].Reference()
         t.SetLayer(o_.GetLayer()); t.SetMirrored(o_.IsMirrored()); t.SetKeepUpright(o_.IsKeepUpright())
         t.SetTextSize(o_.GetTextSize()); t.SetTextThickness(o_.GetTextThickness()); t.SetVisible(o_.IsVisible())
@@ -745,9 +759,18 @@ def bridge(only=None):
     n_ = 0
     for ref in sorted(r for r in FP if only is None or r in only):
         pads = [q for q in FP[ref].Pads() if q.GetNetname() not in ("", "AGND")]
+        others = list(FP[ref].Pads())
+
+        def clear(a, c):                               # the straight line keeps 0.2 mm + half its width from every other-net pad
+            for k in range(41):                        # (a SOT-363's diagonal pins would cut across the middle pair)
+                pa, pc = a.GetPosition(), c.GetPosition()
+                p_ = pcbnew.VECTOR2I(int(pa.x + (pc.x - pa.x) * k / 40), int(pa.y + (pc.y - pa.y) * k / 40))
+                if any(o.GetNetname() != a.GetNetname() and o.HitTest(p_, mm(.36)) for o in others):
+                    return False
+            return True
         for i, a in enumerate(pads):
             for c in pads[i + 1:]:
-                if a.GetNetname() == c.GetNetname() and (a.GetPosition() - c.GetPosition()).EuclideanNorm() < mm(3.2):
+                if a.GetNetname() == c.GetNetname() and (a.GetPosition() - c.GetPosition()).EuclideanNorm() < mm(3.2) and clear(a, c):
                     t_ = pcbnew.PCB_TRACK(b); t_.SetStart(a.GetPosition()); t_.SetEnd(c.GetPosition()); t_.SetWidth(mm(.3))
                     t_.SetLayer(pcbnew.B_Cu if FP[ref].IsFlipped() else pcbnew.F_Cu); t_.SetNet(a.GetNet()); b.Add(t_); n_ += 1; KEEP.add(keyof(t_))
     print("same-net pin bridges:", n_)
