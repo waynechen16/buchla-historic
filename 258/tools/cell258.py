@@ -65,7 +65,7 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     # scale divider to expo reference base
     if e:
         add("R17", "R", 30.9e3, ("N2", "B1"), NEW, "1%; divider ratio = original 4.99k||68k / 150R")
-        add("R18", "PTC", 1e3, ("B1", "0"), NEW, "1k PTC (TFPT, ~4110 ppm/K) on THAT340")
+        add("R18", "PTC", 1e3, ("B1", "0"), NEW, "1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3")
     else:
         add("R17", "R", 4.99e3, ("N2", "B1"), note="1%")
         add("R17A", "R", 68e3, ("N2", "B1"), note="62k or 68k as necessary")
@@ -78,12 +78,12 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     if not e:  # euro: dropped, R19 alone gives the trim range (sim, SPEC 4)
         add("R19A", "R", 56e3, ("N68", "M"), note="56k in parallel with R19 (reading uncertain)")
 
-    # ---------------- expo converter (IC3 = uA726 -> THAT340) -------------
+    # ---------------- expo converter (IC3 = uA726 -> BCM847BS matched NPN pair) -------------
     # reference transistor A: base B1, collector RC (pin 9), emitter EE
     add("Q3A", "NPN_X", "", ("RC", "B1", "EE"), NEW if e else ORIGINAL,
-        "THAT340 NPN a (uA726 pins 9/1/11)")
+        "IC3 BCM847BS TR1 (uA726 pins 9/1/11)")
     add("Q3B", "NPN_X", "", ("IX", "0", "EE"), NEW if e else ORIGINAL,
-        "THAT340 NPN b (uA726 pins 4/2/3)")
+        "IC3 BCM847BS TR2 (uA726 pins 4/2/3)")
     add("R21", "R", 330e3, ("VP", "RC"), note="Iref = (Vz - Veb)/R21")
     add("D1", "Z6V", "1N5233", ("NZ", "VP"), note="anode NZ, cathode VP")
     add("Q1", "PNP", "", ("NQ1", "RC", "NZ"), note="2N4248 (c,b,e)")
@@ -102,9 +102,9 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     add("R25", "R", 2.49e3, ("M", "E4A"), note="1%")
     add("R28", "R", 2.49e3, ("M", "E4B"), note="1%")
     add("Q4A", "PNP_X", "", ("T0", "K4", "E4A"), NEW if e else ORIGINAL,
-        "THAT340 PNP a (ITE3802)")
+        "IC6 BCM857BS TR1 (ITE3802)")
     add("Q4B", "PNP_X", "", ("K4", "K4", "E4B"), NEW if e else ORIGINAL,
-        "THAT340 PNP b, diode side")
+        "IC6 BCM857BS TR2, diode side")
     add("Q2", "NPN", "", ("T0", "B2", "IX"))
     add("Q3", "NPN", "", ("K4", "B3", "IX"))
     add("C3", "C", 4.7e-9, ("T0", "0"), note="timing; poly-carb -> C0G")

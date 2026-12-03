@@ -45,11 +45,11 @@ B2580C = {
     "Q1": None, "Q2": None, "Q3": None, "Q5": None, "Q6": None, "Q7": None, "Q8": None,
     "Q9": None, "Q10": None, "Q11": None, "Q12": None,
 }
-DROPPED = {"R22": "uA726 heater set (no heater on THAT340)",
+DROPPED = {"R22": "uA726 heater set (no heater on the BCM847BS pair)",
            "R17A": "62k/68k select across R17: fixed by the new R17 value",
            "R19A": "56k across R19 (reading uncertain): euro HF trim needs the full 0-1M range",
-           "Q4": "ITE3802 dual PNP -> THAT340 PNP pair (IC3)",
-           "IC2_726": "uA726C -> THAT340 NPN pair (IC3)"}
+           "Q4": "ITE3802 dual PNP -> BCM857BS matched PNP pair (IC6)",
+           "IC2_726": "uA726C -> BCM847BS matched NPN pair (IC3)"}
 # Intentional value changes (SPEC section 5): ref -> reason
 CHANGED = {
     "R3": "FREQ pot from +10 V reference; sized for 21.7 kHz at full CW",
@@ -109,9 +109,10 @@ def netlist_checks():
                 wrong.append("%s %s != %g" % (nr, by[nr]["value"], val))
         check(not missing, "cell %d: every B2580C part present%s" % (n, (" (missing " + ", ".join(missing) + ")") if missing else ""))
         check(not wrong, "cell %d: B2580C values kept unless listed as changed%s" % (n, (": " + "; ".join(wrong)) if wrong else ""))
-        th = by["IC%d" % (100 * n + 3)]["pins"]
-        check("4=AGND" in th and "11=AGND" in th and "13=AGND" in th,
-              "cell %d: THAT340 substrate (4, 11) and output base (13) on AGND" % n)
+        th = dict(x.split("=") for x in by["IC%d" % (100 * n + 3)]["pins"].split())
+        mi = dict(x.split("=") for x in by["IC%d" % (100 * n + 6)]["pins"].split())
+        check(th["5"] == "AGND" and th["1"] == th["4"] and mi["2"] == mi["3"] == mi["5"],
+              "cell %d: NPN pair IC3 emitters joined, output base (5) on AGND; PNP pair IC6 TR2 a diode, TR1 base on it" % n)
         jp = [by["JP%d" % (100 * n + k)]["part"] for k in (1, 2, 3)]
         want = "SAW" if n == 1 else "SQUARE"
         check(all(want in p for p in jp), "cell %d: jumpers default to %s (as B2580C)" % (n, want))

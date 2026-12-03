@@ -3,7 +3,7 @@
   kicad/258.kicad_sch   root: Eurorack power, +-10 V references, power LED, two sheet symbols
   kicad/osc1.kicad_sch  oscillator 1 (upper card, SAW), parts 1xx
   kicad/osc2.kicad_sch  oscillator 2 (lower card, SQUARE), parts 2xx
-  kicad/258.kicad_sym   project symbols: SOT-23 BJTs (1=B 2=E 3=C), THAT340 (4 transistors + substrate), LM4040
+  kicad/258.kicad_sym   project symbols: SOT-23 BJTs (1=B 2=E 3=C), BCM847BS / BCM857BS matched pairs (SOT-363, 2 units), LM4040
 
 Connectivity is by labels: every pin gets a short stub and its net label (local nets, sheet-local)
 or a power symbol (AGND, +12V_F, -12V_F, +10VREF, -10VREF). Parts sit in function blocks that follow
@@ -130,33 +130,27 @@ def bjt(kind):
     return s
 
 
-def that340():
-    """THAT340 (SOIC-14): units 1/2 NPN, 3/4 PNP, 5 substrate. Pinout per THAT340 datasheet."""
-    n, p = flat("Device", "Q_NPN"), flat("Device", "Q_PNP")
-    hdr = [x for x in n if not (isinstance(x, list) and x[0] in ("symbol", "embedded_fonts"))]
-    hdr[1] = q("THAT340")
+def dual(kind, part, desc):
+    """Matched double transistor, SOT-363 (Nexperia BCM847BS / BCM857BS): unit 1 = TR1 (E 1, B 2, C 6), unit 2 = TR2
+    (C 3, E 4, B 5). Pinout per the Nexperia data sheet (verify)."""
+    src = flat("Device", f"Q_{kind}")
+    name = f"DUAL_{kind}_SOT363"
+    hdr = [x for x in src if not (isinstance(x, list) and x[0] in ("symbol", "embedded_fonts"))]
+    hdr[1] = q(name)
     s = deep(hdr)
     setprop(s, "Reference", "IC")
-    setprop(s, "Value", "THAT340")
-    setprop(s, "Footprint", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm")
-    setprop(s, "Datasheet", "https://thatcorp.com/datashts/THAT_300-Series_Datasheet.pdf")
-    setprop(s, "Description", "THAT340 matched transistor array, 2 NPN + 2 PNP")
-    units = {1: (n, {"C": "1", "B": "2", "E": "3"}), 2: (n, {"C": "14", "B": "13", "E": "12"}),
-             3: (p, {"E": "5", "B": "6", "C": "7"}), 4: (p, {"E": "10", "B": "9", "C": "8"})}
-    for k, (src, m) in units.items():
+    setprop(s, "Value", part)
+    setprop(s, "Footprint", "Package_TO_SOT_SMD:SOT-363_SC-70-6")
+    setprop(s, "Description", desc)
+    units = {1: {"E": "1", "B": "2", "C": "6"}, 2: {"C": "3", "E": "4", "B": "5"}}
+    for k, m in units.items():
         body = [deep(x) for u in subs(src) for x in u[2:]]
-        u = ["symbol", q(f"THAT340_{k}_1")] + body
+        u = ["symbol", q(f"{name}_{k}_1")] + body
         tmp = ["symbol", "x", u]
         renumber(tmp, m)
         s.append(u)
-    pin = lambda num, x, a: parse(  # noqa: E731
-        f'(pin passive line (at {x} 0 {a}) (length 2.54) (name "SUB" (effects (font (size 1.27 1.27)))) '
-        f'(number "{num}" (effects (font (size 1.27 1.27)))))')
-    rect = parse('(rectangle (start -2.54 1.27) (end 2.54 -1.27) (stroke (width 0.254) (type default)) (fill (type background)))')
-    txt = parse('(text "SUB" (at 0 0 0) (effects (font (size 1 1))))')
-    s.append(["symbol", q("THAT340_5_1"), rect, txt, pin("4", "-5.08", "0"), pin("11", "5.08", "180")])
     s.append(["embedded_fonts", "no"])
-    for x in s:  # show pin numbers so the SOIC pins can be read off the sheet
+    for x in s:  # show pin numbers so the SOT-363 pins can be read off the sheet
         if isinstance(x, list) and x[0] == "pin_numbers":
             s.remove(x)
             break
@@ -181,7 +175,8 @@ def lm4040():
     return s
 
 
-PROJ = {"Q_NPN_BEC": bjt("NPN"), "Q_PNP_BEC": bjt("PNP"), "THAT340": that340(), "LM4040_SOT23": lm4040()}
+PROJ = {"Q_NPN_BEC": bjt("NPN"), "Q_PNP_BEC": bjt("PNP"), "DUAL_NPN_SOT363": dual("NPN", "BCM847BS", "BCM847BS matched NPN double transistor, SOT-363"),
+        "DUAL_PNP_SOT363": dual("PNP", "BCM857BS", "BCM857BS matched PNP double transistor, SOT-363"), "LM4040_SOT23": lm4040()}
 
 USED, PINS = {}, {}
 
@@ -331,7 +326,7 @@ FP = {"0805R": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
       "SOD-123": "Diode_SMD:D_SOD-123", "SOD-323": "Diode_SMD:D_SOD-323_HandSoldering",
       "0805D": "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder",
       "SOT-23": "Package_TO_SOT_SMD:SOT-23", "SOIC-8": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-      "SOIC-14": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+      "SOT-363": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
       "Thonkiconn": "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles",
       "Bourns 3224W": "Potentiometer_SMD:Potentiometer_Bourns_3224W_Vertical",
       "Alpha 9mm vertical": "Potentiometer_THT:Potentiometer_Alpha_RD901F-40-00D_Single_Vertical",
@@ -376,8 +371,10 @@ def symbol_for(ref):
             return "258:Q_NPN_BEC", 0, FP[pk]
         return "Device:Q_NJFET_DSG", 0, FP[pk]
     if c == "IC":
-        if r["value"].startswith("THAT340"):
-            return "258:THAT340", 0, FP[pk]
+        if r["value"].startswith("BCM847"):
+            return "258:DUAL_NPN_SOT363", 0, FP[pk]
+        if r["value"].startswith("BCM857"):
+            return "258:DUAL_PNP_SOT363", 0, FP[pk]
         return "Amplifier_Operational:TL072", 0, FP[pk]
     if c == "U":
         return "258:LM4040_SOT23", 0, FP[pk]
@@ -450,8 +447,8 @@ SLOT = {"two": (27.94, 10.16), "q": (27.94, 22.86), "that": (35.56, 22.86), "pot
 
 def kind(ref, unit):
     lid, rot, _ = symbol_for(ref)
-    if lid == "258:THAT340":
-        return "sub" if unit == 5 else "that"
+    if lid.startswith("258:DUAL_"):
+        return "q"
     if lid.startswith("Amplifier"):
         return "opp" if unit == 3 else "op"
     if "Q_" in lid:
@@ -526,12 +523,12 @@ def draw_cell(n):
     yA = block(sh, "CV INPUTS AND SUMMING (IC1 inverter, IC2 summer)", X[0], 20.32, W,
                c("J1", "J3", "J5", "|", "RV1", "RV2", "RV3", "RV4", "R10", "R70", "|", "IC1:1", "IC1:2",
                  "R1", "R2", "R3", "R4", "R9", "R11", "R12", "R13", "R14", "R15", "R69"), n)
-    yB = block(sh, "EXPO CONVERTER (THAT340 NPN pair) AND HF COMPENSATION", X[0], yA + 5.08, W,
+    yB = block(sh, "EXPO CONVERTER (IC3 BCM847BS matched NPN pair) AND HF COMPENSATION", X[0], yA + 5.08, W,
                c("IC3:1", "IC3:2", "R19", "|", "R17", "R18", "R68", "C11"), n)
     yC = block(sh, "REFERENCE CURRENT AND LINEAR FM", X[0], yB + 5.08, W,
                c("Q1", "Q12", "J2", "RV6", "|", "R21", "C12", "D1", "R20B", "R20", "C1", "R16"), n)
-    yD = block(sh, "TRIANGLE CORE (Q2/Q3 steering, THAT340 PNP mirror, C3)", X[1], 20.32, W,
-               c("IC3:3", "IC3:4", "Q2", "Q3", "Q5", "Q6", "IC3:5", "|",
+    yD = block(sh, "TRIANGLE CORE (Q2/Q3 steering, IC6 BCM857BS PNP mirror, C3)", X[1], 20.32, W,
+               c("IC6:1", "IC6:2", "Q2", "Q3", "Q5", "Q6", "|",
                  "C3", "R26", "C2", "R25", "R28", "R24", "R23", "R29", "R30", "R31", "R32", "R33"), n)
     yE = block(sh, "COMPARATOR (thresholds +1.96 / -2.09 V at node H)", X[1], yD + 5.08, W,
                c("Q7", "Q8", "Q9", "|", "R35", "R36", "R27", "R38", "R39"), n)
@@ -562,7 +559,7 @@ def draw_cell(n):
              "Value, Part, Origin (1973 / new) and Note fields come from docs/netlist.csv.",
              "Starred parts (B2580C table), all fitted, JP1-JP3 select:",
              "  SAW = R34, R44, R58     SQUARE = R40, R43, R71 (square value of R58)",
-             "Keep the PTC R18 in thermal contact with the THAT340 (IC3). C3: C0G 1 %."]
+             "Keep the PTC R18 in thermal contact with the NPN pair IC3. C3: C0G 1 %."]
     y = yL + 6.35
     for i, t in enumerate(notes):
         sh.text(t, X[0], y + 4.45 * i, 1.4)

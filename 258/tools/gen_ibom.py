@@ -47,8 +47,11 @@ for r in q:
         # what one fitted part costs: the line's total over the boards ordered and the parts one board uses
         unit[ref] = f'${float(r["Ext. Price USD"]) / CART["boards"] / len(lines[r["LCSC"]]):.4f}'
 parts_total = sum(float(r["Ext. Price USD"]) for r in q)
-if missing := sorted(jlc - set(quote)):
-    sys.exit(f"no cart price for {missing}: read the cart again into docs/bom/258_vco_oneside_jlc_quote.csv")
+# placed by JLCPCB but not in the cart that was read (a part changed since): no price yet, the page lets one be typed in;
+# read the cart again into docs/bom/258_vco_oneside_jlc_quote.csv once the new BOM / CPL are uploaded
+missing = sorted(jlc - set(quote))
+for ref in missing:
+    quote[ref] = "不在購物車（重新上傳 BOM／CPL 後再報價）"
 
 
 CSS = """
@@ -101,7 +104,8 @@ with tempfile.TemporaryDirectory() as d:
     for board in which:
         if board == "vco-oneside":
             info = (f"JLCPCB 報價（購物車 {CART['date']}，{CART['boards']} 片）：已選零件 {len(q)} 種 ${parts_total:.2f}；"
-                    f"PCBA 小計 ${CART['pcba']:.2f}（含零件、貼片與工程費）；PCB ${CART['pcb']:.2f}")
+                    f"PCBA 小計 ${CART['pcba']:.2f}（含零件、貼片與工程費）；PCB ${CART['pcb']:.2f}"
+                    + (f"；不在這次購物車：{', '.join(missing)}" if missing else ""))
         else:
             info = "控制板不由 JLCPCB 貼片，全部手焊"
         (web / "userheader.html").write_text(
