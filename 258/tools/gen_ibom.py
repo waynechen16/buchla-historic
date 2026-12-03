@@ -8,7 +8,8 @@ fits each part: on the one-side VCO card "JLCPCB" for what the JLCPCB files plac
 Checkboxes Sourced and Placed. "JLCPCB Quote" is each JLCPCB line's
 extended price for the order as the cart showed it (docs/bom/258_vco_oneside_jlc_quote.csv, CART below); "Unit price" is what one
 fitted part costs (extended price / boards ordered / parts on one board) and, for every other part, a price filled in on the
-page; "Total" is worked out on the page as Unit price x Quantity (the parts in that row, on one board).
+page; "Total" is worked out on the page as Unit price x Quantity (the parts in that row, on one board), and the header
+bar adds them up into a price per board (one sum per currency, with the count of parts that have no price yet).
 "Sourced website" is filled in on the page; its Save button (tools/ibom_user.js) downloads the page with the ticks, the prices
 and the websites written into it.
 Run it again whenever a board or fab/258-vco-oneside_bom.csv changes (a regenerated page starts again with no websites)."""
@@ -44,7 +45,7 @@ for r in q:
     for ref in lines[r["LCSC"]]:
         quote[ref] = f'${r["Ext. Price USD"]} / {r["Qty ordered"]} pcs'
         # what one fitted part costs: the line's total over the boards ordered and the parts one board uses
-        unit[ref] = f'${float(r["Ext. Price USD"]) / CART["boards"] / len(lines[r["LCSC"]]):.4f} (JLCPCB)'
+        unit[ref] = f'${float(r["Ext. Price USD"]) / CART["boards"] / len(lines[r["LCSC"]]):.4f}'
 parts_total = sum(float(r["Ext. Price USD"]) for r in q)
 if missing := sorted(jlc - set(quote)):
     sys.exit(f"no cart price for {missing}: read the cart again into docs/bom/258_vco_oneside_jlc_quote.csv")
@@ -55,6 +56,7 @@ CSS = """
            background: #eef3f8; color: #222; border-bottom: 1px solid #ccd; }
 .dark #erb-bar { background: #2a3038; color: #ddd; border-color: #444; }
 #erb-save { white-space: nowrap; flex: none; padding: 3px 14px; font-size: 13px; cursor: pointer; }
+#erb-board-total { font-weight: bold; }
 #erb-status.erb-dirty { color: #c33; font-weight: bold; }
 .erb-webcell { min-width: 10em; }
 .erb-pricecell { min-width: 6em; }
@@ -103,7 +105,8 @@ with tempfile.TemporaryDirectory() as d:
         else:
             info = "控制板不由 JLCPCB 貼片，全部手焊"
         (web / "userheader.html").write_text(
-            f'<div id="erb-bar"><span>{html.escape(info)}</span><button id="erb-save">存檔</button><span id="erb-status"></span></div>\n'
+            f'<div id="erb-bar"><span>{html.escape(info)}</span><span id="erb-board-total"></span>'
+            '<button id="erb-save">存檔</button><span id="erb-status"></span></div>\n'
             '<script id="erb-edits" type="application/json">null</script>\n')
         tree = ET.parse(raw)
         for c in tree.iter("comp"):
