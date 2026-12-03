@@ -367,6 +367,8 @@ for _ in range(3):                                     # R / C: the end-for-end 
 print(f"ratsnest {sum(math.hypot(a[0] - c[0], a[1] - c[1]) for _, a, c in ratsnest()):.0f} mm")
 
 
+# --from-board: parts moved on purpose from where the hand-placed board has them (panel mm, angle)
+MOVED = {"R118": (34.95, 30.45, 90)}                   # PTC next to the NPN pair IC103 (2026-12-03; was 10.7 mm away)
 if FROM:                                               # the hand-placed board decides: side, turn and position of every part
     OLDB = pcbnew.LoadBoard(str(PCB))
     OLDF = {f.GetReference(): f for f in OLDB.GetFootprints()}
@@ -379,6 +381,11 @@ if FROM:                                               # the hand-placed board d
         if ref in NEWP:
             continue
         o_ = OLDF[ref]
+        if ref in MOVED:                               # moved on purpose: side and turn as on the board, the place below
+            if fp.IsFlipped() != o_.IsFlipped():
+                fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+            fp.SetOrientationDegrees(MOVED[ref][2]); fp.SetPosition(V(*MOVED[ref][:2]))
+            continue
         assert o_.GetFPID().GetLibItemName().wx_str() == fp.GetFPID().GetLibItemName().wx_str(), ref
         if fp.IsFlipped() != o_.IsFlipped():
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
@@ -402,10 +409,11 @@ def texts_from_board():
             t.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T)); t.SetPosition(fp.GetPosition() + pcbnew.VECTOR2I(mm(-2.3), 0))
             continue
         t, o_ = fp.Reference(), OLDF[ref].Reference()
+        shift = fp.GetPosition() - OLDF[ref].GetPosition() if ref in MOVED else pcbnew.VECTOR2I(0, 0)   # its text moves along
         t.SetLayer(o_.GetLayer()); t.SetMirrored(o_.IsMirrored()); t.SetKeepUpright(o_.IsKeepUpright())
         t.SetTextSize(o_.GetTextSize()); t.SetTextThickness(o_.GetTextThickness()); t.SetVisible(o_.IsVisible())
         t.SetHorizJustify(o_.GetHorizJustify()); t.SetVertJustify(o_.GetVertJustify())
-        t.SetTextAngle(o_.GetTextAngle()); t.SetPosition(o_.GetPosition())
+        t.SetTextAngle(o_.GetTextAngle()); t.SetPosition(o_.GetPosition() + shift)
     n_ = 0
     for o_ in OLDB.GetDrawings():
         if isinstance(o_, pcbnew.PCB_TEXT):
