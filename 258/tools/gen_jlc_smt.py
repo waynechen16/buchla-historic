@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """JLCPCB SMT assembly files for the 258 boards: BOM + placement (CPL) per board, next to the Gerber zips.
 
-  fab/258-control_bom.csv, fab/258-control_cpl.csv
-  fab/258-vco_bom.csv,     fab/258-vco_cpl.csv        (one card; order 2 per module)
-  fab/258-vco-oneside_bom.csv, _cpl.csv               (the one-side trial card, 80 x 44 mm: every SMD part on the bottom)
+  (the control board is not assembled: its SMD parts are on the hand-fit list, 2026-12-03)
+  fab/258-vco-oneside_bom.csv, _cpl.csv               (the VCO card, one-side, 80 x 44 mm: every SMD part on the bottom)
   fab/258_handfit.csv     parts JLCPCB does not stock or should not fit: they stay off the BOM and CPL
+  fallback/258-vco_bom.csv, _cpl.csv                  (the two-sided card, not ordered: kept out of fab/, 2026-12-03)
 
 BOM columns as JLCPCB asks: Comment, Designator, Footprint, JLCPCB Part #. CPL: Designator, Mid X, Mid Y, Layer,
 Rotation (SMD parts only, board coordinates, the same origin as the Gerbers). Written as the KiCad JLCPCB plugin
@@ -77,6 +77,8 @@ ROT = {
 HAND = {"THAT340S14-U": "THAT Corporation part, not stocked by JLCPCB; SOIC-14, fit by hand (or consign)",
         "1k PTC": "PTC 1k 3300 ppm/K 0603 (SPEC 7.3), not stocked by JLCPCB; fit by hand against IC103",
         "Q110": "sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201"}
+# boards JLCPCB does not assemble at all: every SMD part goes to the hand-fit list, no BOM / CPL is written
+HAND_BOARD = {"control": "control board is not assembled by JLCPCB (2026-12-03): fit by hand"}
 
 
 def netlist():
@@ -95,7 +97,7 @@ def main():
             if ref not in net or not pads or len(pads) != len([q for q in f.Pads() if q.GetNumber()]):
                 continue                               # through-hole parts are fitted by hand
             r = net[ref]
-            why = HAND.get(r["value"]) or HAND.get(ref) or (HAND["1k PTC"] if "PTC" in r["part"] else None)
+            why = HAND_BOARD.get(board) or HAND.get(r["value"]) or HAND.get(ref) or (HAND["1k PTC"] if "PTC" in r["part"] else None)
             key = (r["value"], r["package"])
             if not why and LCSC.get(key, (None,))[0] is None:
                 why = LCSC[key][2] if key in LCSC else "no JLCPCB part chosen"
@@ -117,24 +119,31 @@ def main():
             cpl.append([ref, f"{pcbnew.ToMM(c.x):.4f}mm", f"{-pcbnew.ToMM(c.y):.4f}mm",
                         "Bottom" if f.IsFlipped() else "Top", f"{rot:g}"])
         key = lambda s: (re.sub(r"\d.*", "", s), int(re.sub(r"\D", "", s) or 0), s)  # noqa: E731
-        with open(OUT / f"258-{board}_bom.csv", "w", newline="") as fh:
+        if board in HAND_BOARD:
+            for p in (OUT / f"258-{board}_bom.csv", OUT / f"258-{board}_cpl.csv"):
+                p.unlink(missing_ok=True)              # no assembly files for this board: remove stale ones
+            print(f"{board}: not assembled, {sum(h[0] == board for h in hand)} SMD parts on the hand-fit list")
+            continue
+        out = OUT if board != "vco" else ROOT / "fallback"
+        out.mkdir(exist_ok=True)
+        with open(out / f"258-{board}_bom.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #", "Quantity", "Note"])
             for buy, refs, fpn, lcsc, note in sorted(groups.values(), key=lambda g: key(sorted(g[1], key=key)[0])):
                 refs = sorted(refs, key=key)
                 w.writerow([buy, ",".join(refs), fpn, lcsc, len(refs), note])
-        with open(OUT / f"258-{board}_cpl.csv", "w", newline="") as fh:
+        with open(out / f"258-{board}_cpl.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
             for row in sorted(cpl, key=lambda r: key(r[0])):
                 w.writerow(row)
         sides = {sd: sum(r[3] == sd for r in cpl) for sd in ("Top", "Bottom")}
-        print(f"fab/258-{board}_bom.csv: {len(groups)} lines, {len(cpl)} placements (top {sides['Top']}, bottom {sides['Bottom']})")
+        print(f"{out.name}/258-{board}_bom.csv: {len(groups)} lines, {len(cpl)} placements (top {sides['Top']}, bottom {sides['Bottom']})")
     with open(OUT / "258_handfit.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Board", "Designator", "Value", "Package", "Why it is not on the JLCPCB files"])
-        w.writerows(hand)
-    print("fab/258_handfit.csv:", [h[1] for h in hand])
+        w.writerows(h for h in hand if h[0] != "vco")         # the boards ordered from fab/ only
+    print("fab/258_handfit.csv:", [h[1] for h in hand if h[0] != "vco"])
 
 
 if __name__ == "__main__":

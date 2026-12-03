@@ -14,7 +14,7 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 - **Power:** ±12 V on a 2×5 Eurorack header (pins 1/2 = −12 V, red stripe side). Each rail has a series Schottky + 10 Ω + 10 µF.
 - **Interface:** 3.5 mm jacks. Reference designators start from the original schematic's; new parts are numbered after the original's highest number.
 - **Traceability:** every part in the netlist is tagged with the original drawing's year (`1970` for 206, `1977` for 292; 292 also uses `alt` for parts from a later copy of the drawing) or `new` (added).
-- **Panel:** the original's proportions and lettering are reproduced at 3U, without Buchla or MEMS trademarks. Panels are 2.0 mm PCBs in the series style "score" (black mask, ENIG gold art, white silkscreen; see [series/PANEL_STYLE.md](series/PANEL_STYLE.md)): the white silkscreen carries only the original's functional marks; the decoration is copper and gold.
+- **Panel:** the original's proportions and lettering are reproduced at 3U, without Buchla or MEMS trademarks. Panels are 1.6 mm PCBs (the 206 panel: 2.0 mm) in the series style "score" (black mask, ENIG gold art, white silkscreen; see [series/PANEL_STYLE.md](series/PANEL_STYLE.md)): the white silkscreen carries only the original's functional marks; the decoration is copper and gold.
 - **reference/:** original scans and other people's build documents. They are for local reference only, are not distributed with the project, and are never edited.
 
 ## Adding a module

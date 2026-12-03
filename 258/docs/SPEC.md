@@ -189,11 +189,11 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 - 旋鈕：一般 15 mm、FREQ 23 mm、FINE 7 mm。效果圖中 CV1、CV2、WAVE SHAPE 輸入用黑色螺帽，FM 與輸出用鎳色，照原機照片。電位器 Alpha 9 mm（面板孔 7.2 mm），插孔 PJ398SM（6.2 mm）。
 - 電源燈導光柱孔 2.0 mm（2026-12-02 由 1.0 mm 改大）在 (7.1, 27.0)，原機面板螺絲的位置（照 206）。原機的 4 顆面板螺絲不做，面板由插孔與電位器螺帽固定。
 - **PCB 面板**（2026-12-02 決定）：`tools/gen_panel_pcb.py` 由 `258_panel_ink.json` 產生 `kicad/258-panel.kicad_pcb`（rev 0.2，自己的 `.kicad_pro`），`tools/check_panel_pcb.py` 驗證，兩者都用 KiCad 內附 python3。
-  - **系列風格「樂譜」**（2026-12-02 使用者選定，規則見 [`series/PANEL_STYLE.md`](../../series/PANEL_STYLE.md)，共用程式 `series/panel_art.py`）：2.0 mm FR4、**黑色防焊、沉金、白色絲印**。原機的藍字無法照做；鋁板稿 `gen_panel.py` 仍保留藍字。
+  - **系列風格「樂譜」**（2026-12-02 使用者選定，規則見 [`series/PANEL_STYLE.md`](../../series/PANEL_STYLE.md)，共用程式 `series/panel_art.py`）：1.6 mm FR4（2026-12-03 由 2.0 mm 改）、**黑色防焊、沉金、白色絲印**。原機的藍字無法照做；鋁板稿 `gen_panel.py` 仍保留藍字。
   - 白色絲印：只有原機的功能標示（文字、橫線、插孔到旋鈕的直線、波形符號、箭頭、⊖／⊕），位置照 `gen_panel.py`。墨線碰到孔時在孔緣外 0.25 mm 截斷。
   - 正面圖案（不接網路的鋪銅 + 防焊開窗）：五線譜由左往右變成該組的波形（上組正弦般、下組方波）、FREQ 周圍 24 條金色放射線、每個旋鈕外的金環、從 FREQ 與各旋鈕向外的漣漪暗紋、音符、金塵、每個插孔下的金環（螺帽壓在上面，正面銅經插孔外殼接地）。
   - 開孔（Edge.Cuts）：16 個插孔 6.2 mm、12 個電位器 7.2 mm、導光柱 2.0 mm、4 個機架長孔 5.6 × 3.2 mm。
-  - 背面：導軌之間一整片不接網路的實心銅（離每個孔 0.5 mm），擋電源燈的光；下緣印 `258 DUAL OSCILLATOR PANEL rev 0.2`、`FR4 2.0 mm, black mask, ENIG`，不印商標。
+  - 背面：導軌之間一整片不接網路的實心銅（離每個孔 0.5 mm），擋電源燈的光；下緣印 `258 DUAL OSCILLATOR PANEL rev 0.2`、`FR4 1.6 mm, black mask, ENIG`，不印商標。
   - 沒有零件、沒有走線。效果圖：`panel/258_panel_pcb_front.png`、`258_panel_pcb_back.png`（KiCad 把沉金畫成鮮黃色）。
 - 機構檢查（`gen_panel.py` 執行時自動做）：KiCad 封裝 courtyard 互不重疊、都在導軌區內；旋鈕、螺帽之間至少 0.8 mm。電位器與插孔的腳一律朝下。
 - 文字轉成外框。標題「DUAL OSCILLATOR MODEL 258」，**不放 Buchla 商標**。
@@ -235,9 +235,9 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 | 敏感節點總長 | 約 320 mm | 未統計 |
 | 產生方式 | `tools/oneside/place_sa.py`（擺放最佳化）→ `place_build.py` → `gen_pcb.py vco --one-side --from-board` → `tools/oneside/silk.py` | `gen_pcb.py vco` |
 | 檢查 | `check_pcb.py vco-oneside` ALL PASS（15 項：DRC、網表逐腳比對、零件數、排針對位、尺寸與排線槽、全部貼片在背面等；DRC 只允許「文字高度」警告，因為編號用 0.7 mm 小字） | `check_pcb.py vco` ALL PASS |
-| 發包檔 | `fab/258-vco-oneside_*` | `fab/258-vco_*` |
+| 發包檔 | `fab/258-vco-oneside_*` | `fallback/258-vco_*`（不下單，2026-12-03 移出 fab） |
 
-單面版用系列配色（2026-12-02）：黑色防焊、白色絲印、沉金；背面標題塊上方有一段金色五線譜（系列圖案，`tools/oneside/style.py` 產生：只在背面 AGND 鋪銅上開防焊窗，離絲印、焊盤、過孔 0.3 mm 以上，不改任何銅與連線）。
+單面版配色：藍色防焊（2026-12-03 由黑色改；面板維持系列的黑色）、白色絲印、OSP（2026-12-03 由沉金改，省錢；五線譜因此是露銅的銅色，會慢慢氧化變暗，不影響電氣）；控制板也是藍色防焊、白色絲印；背面標題塊上方有一段金色五線譜（系列圖案，`tools/oneside/style.py` 產生：只在背面 AGND 鋪銅上開防焊窗，離絲印、焊盤、過孔 0.3 mm 以上，不改任何銅與連線）。
 
 兩者零件相同（同一份 BOM），排針位置相同，都能插在同一張控制板上。下面「VCO 卡」各條描述的是雙面版；單面版的差異：所有貼片零件在背面、C101 直立在右上角、跳線在下方、±10 V 基準組在左公針旁、標題塊在背面。兩個版本都還沒打樣。
 
@@ -275,8 +275,8 @@ R74 270Ω 的依據：每張卡的 +10 V 負載是 FREQ 電位器 10k（1.05 mA�
 - **試過但放棄的做法**（2026-11-30）：(1) 控制板 + 一片主板、4 層、3296W 微調；(2) 全部併成一片 4 層板，零件排在插孔與電位器針腳之間，Freerouting 每次都剩一兩條連不上。改用 3224W SMD 微調後才有現在的三片 2 層方案；使用者選它是因為便宜、兩張卡相同、接近原機。
 - **3D 模型**：3224W 用 Bourns 官方 STEP（`kicad/258.3dshapes/Bourns_3224W.stp`，KiCad 內建庫沒有），繞 X 轉 180°、偏移 (0.32, 0.26, 0) mm，對準到滑臂端子落在 pad 2、本體置中於焊盤。插孔沿用 206 的 `PJ398SM_WQP518MA.step` 與對位參數（同一個封裝）。9 mm 電位器用 Alpha RD901F-40-15R1 的 STEP（`kicad/258.3dshapes/Alpha_RD901F-40-15R1.step`），繞 Z 轉 90°、偏移 (7.5, −2.5, 0) mm，三支腳與兩個固定腳都落在孔裡。
 - 校正程序：[CALIBRATION.md](CALIBRATION.md)。
-- **發包檔**：`python3 -I 258/tools/gen_fab.py` 產生 `fab/258-control_jlcpcb.zip`、`fab/258-vco_jlcpcb.zip`（Gerber + Excellon，JLCPCB 的 KiCad 設定：Protel 副檔名、無 X2、鑽孔 mm／絕對座標／PTH 與 NPTH 分開、橢圓孔 G85）。下單參數：2 層、FR-4、1.6 mm、1 oz、最小孔 0.30 mm（過孔 0.6/0.3）、最小線寬／間距 0.25／0.2 mm。每個模組需要控制板 1 片、VCO 卡 2 片。SMT 貼片檔：`python3 -I 258/tools/gen_jlc_smt.py` 產生每片板的 `fab/258-<板>_bom.csv`（Comment／Designator／Footprint／JLCPCB Part #）與 `_cpl.csv`（Designator／Mid X／Mid Y／Layer／Rotation，只含 SMD），料號挑自 JLCPCB 型錄（2026-11-30，有庫存、Basic／Preferred 優先）。網表的值就是買的料（替代記錄在 §5）。
+- **發包檔**：`python3 -I 258/tools/gen_fab.py` 產生 `fab/258-control_jlcpcb.zip`、`fab/258-vco-oneside_jlcpcb.zip`、`fab/258-panel_jlcpcb.zip`（雙面版 VCO 卡只在明寫 `vco` 時產生，放 `fallback/`；Gerber + Excellon，JLCPCB 的 KiCad 設定：Protel 副檔名、無 X2、鑽孔 mm／絕對座標／PTH 與 NPTH 分開、橢圓孔 G85）。下單參數：2 層、FR-4、1.6 mm、1 oz、最小孔 0.30 mm（過孔 0.6/0.3）、最小線寬／間距 0.25／0.2 mm。每個模組需要控制板 1 片、VCO 卡 2 片。SMT 貼片檔：`python3 -I 258/tools/gen_jlc_smt.py` 產生每片板的 `fab/258-<板>_bom.csv`（Comment／Designator／Footprint／JLCPCB Part #）與 `_cpl.csv`（Designator／Mid X／Mid Y／Layer／Rotation，只含 SMD），料號挑自 JLCPCB 型錄（2026-11-30，有庫存、Basic／Preferred 優先）。網表的值就是買的料（替代記錄在 §5）。
   - 不貼、手焊（`fab/258_handfit.csv`）：IC103 THAT340、R118 PTC（JLCPCB 沒有）、Q110（要先挑 Vgs(off)，§7 第 4 項）。所有穿孔件（插孔、電位器、排針／母座、跳線、J301、C101 薄膜電容）也是手焊；C101 為 WIMA MKS2 4.7 µF 63 V（淘寶）。
-  - VCO 卡兩面都有 SMD（正面 40、背面 56），要選 Standard PCBA 雙面貼片；控制板只有 LED 在正面。
+  - VCO 卡兩面都有 SMD（正面 40、背面 56），要選 Standard PCBA 雙面貼片；控制板只有 LED 在正面。**控制板不貼片**（2026-12-03）：不出 BOM／CPL，8 個貼片零件列在 `258_handfit.csv`，自己焊。
   - 旋轉角度（2026-11-30 校正）：寫法照 KiCad 的 JLCPCB 外掛（Bouni/kicad-jlcpcb-tools）：位置取焊盤中心、Y 取負；背面零件先鏡像（180° − 角度）再加修正。修正量是拿每顆 LCSC 料號自己的 EasyEDA 封裝（JLCPCB 貼片預覽疊上去的那個）跟 KiCad 封裝比對 pin 1／極性記號量出來的：SOT-23 +180°、SOIC-8 +270°、3224W 微調 +180°，其餘 0°。舊的公開表 SOT-23 寫 −90°，那是 KiCad 5 的封裝方向，不適用。LED 0805：LCSC 的焊盤編號跟 KiCad 相反（pin 1 = 陽極），但陰極記號在 KiCad pad 1（K）同一側，所以 0°。
   - 驗證：把 EasyEDA 封裝依 CPL 的角度旋轉、背面再鏡像，96 顆中 96 顆逐腳落在板子的焊盤上；另 7 顆（無極性的 0805／1206 被動件）沒抓到 EasyEDA 資料，幾何同其他 0805／1206。背面的換算慣例是照上述外掛，沒有在 JLCPCB 實際下單驗證過，**付款前仍要看一遍貼片預覽**。
