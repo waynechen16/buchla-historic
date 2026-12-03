@@ -2,15 +2,16 @@
 """JLCPCB fabrication packages for the 258 boards (bare PCB: Gerbers + Excellon drill).
 
   fab/258-control_jlcpcb.zip   control board, 1 per module
-  fab/258-vco_jlcpcb.zip       VCO card, 2 per module (the same board twice)
-  fab/258-vco-oneside_jlcpcb.zip  the one-side trial of the VCO card (80 x 44 mm), 2 per module instead of the VCO card
+  fab/258-vco-oneside_jlcpcb.zip  the VCO card (one-side, 80 x 44 mm), 2 per module (the same board twice)
   fab/258-panel_jlcpcb.zip     faceplate, 1 per module: 1.6 mm, black mask, white silkscreen, ENIG; every hole and slot is on
                                Edge.Cuts (milled), so its drill files are empty; order with "Remove Order Number"
 
 Gerbers with Protel extensions, no X2 / netlist attributes, soldermask subtracted from silk; drill in mm, absolute
 origin, PTH and NPTH separate, oval holes as G85 slots (all as JLCPCB asks for KiCad). Also prints the board size,
 smallest drill and hole counts read back from the files, for the order form.
-Run:  python3 -I 258/tools/gen_fab.py [control] [vco] [vco-oneside] [panel]      (no name = all)
+Run:  python3 -I 258/tools/gen_fab.py [control] [vco-oneside] [panel]      (no name = these three)
+The two-sided VCO card (the fallback) is made only when named, into fallback/ (not fab/: 2026-12-03, not ordered):
+      python3 -I 258/tools/gen_fab.py vco   -> fallback/258-vco_jlcpcb.zip
 """
 import pathlib, re, subprocess, sys, tempfile, zipfile
 
@@ -21,7 +22,7 @@ OUT = ROOT / "fab"
 OUT.mkdir(exist_ok=True)
 
 ALL = ("control", "vco", "vco-oneside", "panel")
-which = [a for a in sys.argv[1:] if not a.startswith("-")] or ALL
+which = [a for a in sys.argv[1:] if not a.startswith("-")] or [a for a in ALL if a != "vco"]
 assert set(which) <= set(ALL), f"boards: {ALL}"
 for name in which:
     pcb = ROOT / f"kicad/258-{name}.kicad_pcb"
@@ -32,7 +33,8 @@ for name in which:
                         "--excellon-units", "mm", "--excellon-zeros-format", "decimal", "--excellon-oval-format", "alternate",
                         "--excellon-separate-th", str(pcb)], check=True, capture_output=True)
         files = sorted(pathlib.Path(d).iterdir())
-        z = OUT / f"258-{name}_jlcpcb.zip"
+        z = (OUT if name != "vco" else ROOT / "fallback") / f"258-{name}_jlcpcb.zip"
+        z.parent.mkdir(exist_ok=True)
         with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
             for f in files:
                 zf.write(f, f.name)

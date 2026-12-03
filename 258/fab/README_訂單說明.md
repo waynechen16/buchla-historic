@@ -1,15 +1,14 @@
 # 258 Dual Oscillator：JLCPCB 發包檔
 
-由 `python3 -I 258/tools/gen_fab.py [control] [vco] [vco-oneside] [panel]` 產生（不加名稱 = 全部都做）。板子改過就要重跑。
+由 `python3 -I 258/tools/gen_fab.py [control] [vco-oneside] [panel]` 產生（不加名稱 = 這三片）。板子改過就要重跑。這個資料夾只放要下單的檔案；雙面版 VCO 卡（備案，不下單）的檔案在 `258/fallback/`（2026-12-03 移出）。
 
 | 檔案 | 板子 | 每套數量 |
 |---|---|---|
 | `258-control_jlcpcb.zip` | 控制板 | 1 |
-| `258-vco-oneside_jlcpcb.zip` | VCO 卡（單面版，80 × 44 mm，**優選**，2026-12-02 決定） | 2 |
-| `258-vco_jlcpcb.zip` | VCO 卡（雙面版，80 × 40 mm，備案）。和單面版二選一，不要兩種都下 | 2 |
+| `258-vco-oneside_jlcpcb.zip` | VCO 卡（單面版，80 × 44 mm） | 2 |
 | `258-panel_jlcpcb.zip` | 面板 | 1 |
 
-SMT 貼片檔（`258-*_bom.csv`、`_cpl.csv`、`258_handfit.csv`）由 `tools/gen_jlc_smt.py` 產生，有 VCO 卡（雙面版）和 VCO 卡（單面版）兩組。**控制板不貼片**（2026-12-03）：它的 8 個貼片零件列在 `258_handfit.csv`，自己焊。面板沒有零件。
+SMT 貼片檔（`258-*_bom.csv`、`_cpl.csv`、`258_handfit.csv`）由 `tools/gen_jlc_smt.py` 產生，只有 VCO 卡（單面版）一組。**控制板不貼片**（2026-12-03）：它的 8 個貼片零件列在 `258_handfit.csv`，自己焊。面板沒有零件。
 
 **每張訂單都選 Mark on PCB =「Remove Mark」**（不印 JLCPCB 訂單編號）。
 
@@ -44,7 +43,7 @@ SMT 貼片檔（`258-*_bom.csv`、`_cpl.csv`、`258_handfit.csv`）由 `tools/ge
 | 尺寸 | 80.0 × 44.0 mm，2 層、1.6 mm |
 | **防焊／絲印** | **藍色防焊、白色絲印**（2026-12-03 由黑色改；面板維持黑色） |
 | **表面處理** | **OSP**（2026-12-03 由 ENIG 改，省錢）。背面標題旁的五線譜是防焊開窗露出的接地銅：OSP 下是銅色，過爐後會慢慢氧化變暗，電氣上沒有影響 |
-| SMT 組裝 | **只有背面（Bottom）**，95 個位置、52 種零件（和雙面版是同一批零件） |
+| SMT 組裝 | **只有背面（Bottom）**，95 個位置、52 種零件。其中 OPA2172（IC101）、LM4040 ×2（U101、U102）、MMBF5485（Q111）、33k ×4（R116、R120B、R124、R132）、微調電阻 ×5（R110、R119、R145、R161、R170）較貴，下單時在 BOM 裡**刻意不選**，自己手焊 |
 | 手焊 | IC103、R118、Q110（見 `258_handfit.csv`），以及插件：J110、J113、JP101–JP103、C101 |
 
 注意：還沒打樣驗證過。底面零件的旋轉方向沒有在實際訂單上確認過，下單時把「Confirm Parts Placement」選 Yes，並在預覽裡核對 IC、電晶體、二極體、電解電容的方向。
