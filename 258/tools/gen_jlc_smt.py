@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """JLCPCB SMT assembly files for the 258 boards: BOM + placement (CPL) per board, next to the Gerber zips.
 
-  fab/258-control_bom.csv, fab/258-control_cpl.csv
-  fab/258-vco_bom.csv,     fab/258-vco_cpl.csv        (one card; order 2 per module)
+  (the control board is not assembled: its SMD parts are on the hand-fit list, 2026-12-03)
+  fab/258-vco_bom.csv,    fab/258-vco_cpl.csv        (one card; order 2 per module)
   fab/258-vco-oneside_bom.csv, _cpl.csv               (the one-side trial card, 80 x 44 mm: every SMD part on the bottom)
   fab/258_handfit.csv     parts JLCPCB does not stock or should not fit: they stay off the BOM and CPL
 
@@ -77,6 +77,8 @@ ROT = {
 HAND = {"THAT340S14-U": "THAT Corporation part, not stocked by JLCPCB; SOIC-14, fit by hand (or consign)",
         "1k PTC": "PTC 1k 3300 ppm/K 0603 (SPEC 7.3), not stocked by JLCPCB; fit by hand against IC103",
         "Q110": "sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201"}
+# boards JLCPCB does not assemble at all: every SMD part goes to the hand-fit list, no BOM / CPL is written
+HAND_BOARD = {"control": "control board is not assembled by JLCPCB (2026-12-03): fit by hand"}
 
 
 def netlist():
@@ -95,7 +97,7 @@ def main():
             if ref not in net or not pads or len(pads) != len([q for q in f.Pads() if q.GetNumber()]):
                 continue                               # through-hole parts are fitted by hand
             r = net[ref]
-            why = HAND.get(r["value"]) or HAND.get(ref) or (HAND["1k PTC"] if "PTC" in r["part"] else None)
+            why = HAND_BOARD.get(board) or HAND.get(r["value"]) or HAND.get(ref) or (HAND["1k PTC"] if "PTC" in r["part"] else None)
             key = (r["value"], r["package"])
             if not why and LCSC.get(key, (None,))[0] is None:
                 why = LCSC[key][2] if key in LCSC else "no JLCPCB part chosen"
@@ -117,6 +119,11 @@ def main():
             cpl.append([ref, f"{pcbnew.ToMM(c.x):.4f}mm", f"{-pcbnew.ToMM(c.y):.4f}mm",
                         "Bottom" if f.IsFlipped() else "Top", f"{rot:g}"])
         key = lambda s: (re.sub(r"\d.*", "", s), int(re.sub(r"\D", "", s) or 0), s)  # noqa: E731
+        if board in HAND_BOARD:
+            for p in (OUT / f"258-{board}_bom.csv", OUT / f"258-{board}_cpl.csv"):
+                p.unlink(missing_ok=True)              # no assembly files for this board: remove stale ones
+            print(f"{board}: not assembled, {sum(h[0] == board for h in hand)} SMD parts on the hand-fit list")
+            continue
         with open(OUT / f"258-{board}_bom.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #", "Quantity", "Note"])

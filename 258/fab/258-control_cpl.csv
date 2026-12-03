@@ -1,9 +1,0 @@
-Designator,Mid X,Mid Y,Layer,Rotation
-C301,76.9650mm,-93.9000mm,Bottom,180
-C302,62.3350mm,-93.9000mm,Bottom,180
-D301,85.1050mm,-93.9000mm,Bottom,90
-D302,70.4750mm,-93.9000mm,Bottom,90
-D303,57.1000mm,-57.0000mm,Top,90
-R301,82.4350mm,-93.9000mm,Bottom,90
-R302,67.8050mm,-93.9000mm,Bottom,270
-R305,60.0000mm,-59.0000mm,Bottom,90
