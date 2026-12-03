@@ -22,8 +22,10 @@ PLUGIN = pathlib.Path.home() / "Documents/KiCad/7.0/3rdparty/plugins/org_opensco
 BOARDS = {"control": "258-control", "vco-oneside": "258-vco-oneside"}
 # the JLCPCB cart (read 2026-12-03): one-side VCO card, 5 boards; parts per line in docs/bom/258_vco_oneside_jlc_quote.csv
 CART = {"date": "2026-12-03", "boards": 5, "pcb": 4.00, "pcba": 117.69}
-# on the JLCPCB BOM but left unselected in the order on purpose (2026-12-03): too dear there, fitted by hand
-UNSELECTED = {"IC101", "U101", "U102", "Q111", "R116", "R120B", "R124", "R132", "R110", "R119", "R145", "R161", "R170"}
+# on the JLCPCB BOM but left unselected in the order on purpose (2026-12-03): too dear there, fitted by hand;
+# IC103 / IC106 (the matched pairs) bought on Taobao and fitted by hand as well (2026-12-03)
+UNSELECTED = {"IC101", "U101", "U102", "Q111", "R116", "R120B", "R124", "R132", "R110", "R119", "R145", "R161", "R170",
+              "IC103", "IC106"}
 
 which = sys.argv[1:] or list(BOARDS)
 if bad := [w for w in which if w not in BOARDS]:
