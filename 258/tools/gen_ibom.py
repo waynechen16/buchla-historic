@@ -6,8 +6,10 @@ Uses the InteractiveHtmlBom plugin installed for KiCad 7 (v2.8), patched in a te
 fits each part: on the one-side VCO card "JLCPCB" for what the JLCPCB files place and is selected in the order, "hand" for the rest
 (fab/258_handfit.csv, the parts left unselected on purpose below, and every through-hole part); the control board is all by hand.
 Checkboxes Sourced and Placed. "JLCPCB Quote" is each JLCPCB line's
-extended price for the order as the cart showed it (docs/bom/258_vco_oneside_jlc_quote.csv, CART below). "Sourced website" is
-filled in on the page; its Save button (tools/ibom_user.js) downloads the page with the ticks and the websites written into it.
+extended price for the order as the cart showed it (docs/bom/258_vco_oneside_jlc_quote.csv, CART below); "Unit price" is that
+line's price per piece (extended price / quantity ordered) and, for every other part, a price filled in on the page.
+"Sourced website" is filled in on the page; its Save button (tools/ibom_user.js) downloads the page with the ticks, the prices
+and the websites written into it.
 Run it again whenever a board or fab/258-vco-oneside_bom.csv changes (a regenerated page starts again with no websites)."""
 import csv, html, os, pathlib, shutil, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
@@ -32,7 +34,7 @@ with open(ROOT / "fab/258-vco-oneside_bom.csv", newline="") as f:
     for row in csv.DictReader(f):
         jlc |= {d.strip() for d in row["Designator"].split(",")}
 jlc -= UNSELECTED
-quote = {}                                  # ref -> "$ext / qty pcs" of its JLCPCB line
+quote, unit = {}, {}                        # ref -> "$ext / qty pcs" of its JLCPCB line, and ext / qty
 with open(ROOT / "fab/258-vco-oneside_bom.csv", newline="") as f:
     lines = {r["JLCPCB Part #"]: [d.strip() for d in r["Designator"].split(",")] for r in csv.DictReader(f)}
 with open(ROOT / "docs/bom/258_vco_oneside_jlc_quote.csv", newline="") as f:
@@ -40,6 +42,7 @@ with open(ROOT / "docs/bom/258_vco_oneside_jlc_quote.csv", newline="") as f:
 for r in q:
     for ref in lines[r["LCSC"]]:
         quote[ref] = f'${r["Ext. Price USD"]} / {r["Qty ordered"]} pcs'
+        unit[ref] = f'${float(r["Ext. Price USD"]) / int(r["Qty ordered"]):.4f} (JLCPCB)'
 parts_total = sum(float(r["Ext. Price USD"]) for r in q)
 if missing := sorted(jlc - set(quote)):
     sys.exit(f"no cart price for {missing}: read the cart again into docs/bom/258_vco_oneside_jlc_quote.csv")
@@ -52,6 +55,8 @@ CSS = """
 #erb-save { white-space: nowrap; flex: none; padding: 3px 14px; font-size: 13px; cursor: pointer; }
 #erb-status.erb-dirty { color: #c33; font-weight: bold; }
 .erb-webcell { min-width: 10em; }
+.erb-pricecell { min-width: 6em; }
+span.erb-text { display: block; white-space: pre-line; }
 a.erb-link { display: block; overflow-wrap: anywhere; word-break: break-all; }
 button.erb-edit { width: auto; height: auto; min-width: 0; background-image: none; font-size: 11px; line-height: 1.4;
                   padding: 0 5px; margin: 2px 0 0; cursor: pointer; opacity: .6; }
@@ -103,14 +108,16 @@ with tempfile.TemporaryDirectory() as d:
             if fields is None:
                 fields = ET.SubElement(c, "fields")
             ET.SubElement(fields, "field", name="Fit").text = fit(board, c.get("ref"))
-            ET.SubElement(fields, "field", name="JLCPCB Quote").text = quote.get(c.get("ref"), "") if fit(board, c.get("ref")) == "JLCPCB" else ""
+            j = fit(board, c.get("ref")) == "JLCPCB"
+            ET.SubElement(fields, "field", name="JLCPCB Quote").text = quote.get(c.get("ref"), "") if j else ""
+            ET.SubElement(fields, "field", name="Unit price").text = unit.get(c.get("ref"), "") if j else ""
             ET.SubElement(fields, "field", name="Sourced website").text = ""
         xml = d / f"{board}.xml"; tree.write(xml, encoding="utf-8", xml_declaration=True)
         name = f"258_{board.replace('-', '_')}_ibom"
         r = subprocess.run([sys.executable, str(p / "generate_interactive_bom.py"), "--no-browser", "--dest-dir", str(out), "--name-format", name,
                             "--include-tracks", "--include-nets", "--highlight-pin1", "all", "--extra-data-file", str(xml),
-                            "--show-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Sourced website,Note",
-                            "--group-fields", "Value,Footprint,Part,Fit,JLCPCB Quote", "--checkboxes", "Sourced,Placed", "--blacklist", "TP*", str(ROOT / f"kicad/{BOARDS[board]}.kicad_pcb")],
+                            "--show-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price,Sourced website,Note",
+                            "--group-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price", "--checkboxes", "Sourced,Placed", "--blacklist", "TP*", str(ROOT / f"kicad/{BOARDS[board]}.kicad_pcb")],
                            env={**os.environ, "INTERACTIVE_HTML_BOM_NO_DISPLAY": "1"}, capture_output=True, text=True)
         if r.returncode or not (out / f"{name}.html").exists():
             sys.exit(r.stdout[-2000:] + r.stderr[-2000:])
