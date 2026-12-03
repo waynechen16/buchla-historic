@@ -76,6 +76,35 @@
       });
     });
     document.querySelectorAll("#bombody tr").forEach(total);
+    boardTotal();
+  }
+
+  // "$0.0207" / "NT$3.5 (Taobao)" -> {cur: "$" / "NT$", n: 0.0207 / 3.5, dec}; null when there is no number
+  function price(text) {
+    var m = String(text || "").trim().match(/^([^\d]*?)(\d[\d,]*(?:\.\d+)?)/);
+    if (!m) return null;
+    return { cur: m[1].trim(), n: parseFloat(m[2].replace(/,/g, "")),
+             dec: Math.min(4, Math.max(2, (m[2].split(".")[1] || "").length)) };
+  }
+
+  // Header bar: the price of one board = every part's unit price added up, whatever the BOM filter shows;
+  // one sum per currency, and how many parts have no price yet.
+  function boardTotal() {
+    var el = document.getElementById("erb-board-total");
+    if (!el || !window.pcbdata || !pcbdata.bom) return;
+    var fi = config.fields.indexOf(COLS[0].name), typed = values(COLS[0]), sums = {}, order = [], none = 0, n = 0;
+    pcbdata.bom.both.forEach(function (group) {
+      group.forEach(function (r) {
+        n++;
+        var p = price((fi >= 0 && pcbdata.bom.fields[r[1]][fi]) || typed[r[0]]);
+        if (!p) { none++; return; }
+        if (!(p.cur in sums)) { sums[p.cur] = 0; order.push(p.cur); }
+        sums[p.cur] += p.n;
+      });
+    });
+    var parts = order.map(function (c) { return c + sums[c].toFixed(2); });
+    el.textContent = "每片總價：" + (parts.length ? parts.join(" + ") : "—") +
+      (none ? "（" + none + " / " + n + " 顆未填單價）" : "（全部 " + n + " 顆已填單價）");
   }
 
   // Total = Unit price x Quantity (the parts in this row): the first number in the price times the row's references,
@@ -86,12 +115,10 @@
     var text = Array.from(tr.children[pi].childNodes)
       .filter(function (n) { return n.nodeName !== "BUTTON" && n.nodeName !== "TEXTAREA"; })
       .map(function (n) { return n.textContent; }).join(" ").trim();
-    var m = text.match(/^([^\d]*?)(\d[\d,]*(?:\.\d+)?)/), td = tr.children[ti];
+    var p = price(text), td = tr.children[ti];
     td.classList.add("erb-total");
-    if (!m) { td.textContent = ""; return; }
-    var n = parseFloat(m[2].replace(/,/g, "")), q = tr.children[ri].textContent.split(",").length;
-    var dec = Math.min(4, Math.max(2, (m[2].split(".")[1] || "").length));
-    td.textContent = m[1].trim() + (n * q).toFixed(dec);
+    if (!p) { td.textContent = ""; return; }
+    td.textContent = p.cur + (p.n * tr.children[ri].textContent.split(",").length).toFixed(p.dec);
   }
 
   // A website cell shows links that wrap and open in a new tab (several: one per line, or separated by spaces);
@@ -133,6 +160,7 @@
       }
       show(col, td, refs, v);
       if (td.parentElement) total(td.parentElement);
+      boardTotal();
     }
     t.onclick = function (e) { e.stopPropagation(); };
     t.onkeydown = function (e) {
