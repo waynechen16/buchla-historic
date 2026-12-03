@@ -206,13 +206,13 @@ def rows_for_cell(n):
 
     # every card has its own +-10 V references, fed from the module's filtered +-12 V (control board, right link)
     rows += [
-        (ref("U1"), "LM4040AIM3-10.0", "shunt reference +10.000 V, 0.1%", "SOT-23", NEW,
-         {"1": N("REFP"), "2": "AGND", "3": "AGND"}, "pin 1 cathode, 2 anode (verify)"),
+        (ref("U1"), "LM4040AIM3-10.0", "shunt reference 10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": N("REFP"), "2": "AGND", "3": "AGND"}, "+10 V reference (cathode to REFP); pin 1 cathode, 2 anode (verify)"),
         (ref("R74"), "270R", "", "0805", NEW, {"1": "+12V_F", "2": N("REFP")},
          "load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference"),
         (ref("C15"), "1u", "X7R", "0805", NEW, {"1": N("REFP"), "2": "AGND"}, ""),
-        (ref("U2"), "LM4040AIM3-10.0", "shunt reference -10.000 V, 0.1%", "SOT-23", NEW,
-         {"1": "AGND", "2": N("REFN"), "3": N("REFN")}, "pin 1 cathode, 2 anode (verify)"),
+        (ref("U2"), "LM4040AIM3-10.0", "shunt reference 10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": "AGND", "2": N("REFN"), "3": N("REFN")}, "-10 V reference (anode to REFN); pin 1 cathode, 2 anode (verify)"),
         (ref("R75"), "2k2", "", "0805", NEW, {"1": N("REFN"), "2": "-12V_F"},
          "load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"),
         (ref("C16"), "1u", "X7R", "0805", NEW, {"1": "AGND", "2": N("REFN")}, ""),

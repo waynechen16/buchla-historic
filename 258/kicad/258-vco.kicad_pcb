@@ -21072,7 +21072,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part" "shunt reference +10.000 V, 0.1%"
+		(property "Part" "shunt reference 10.000 V, 0.1%"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -21111,7 +21111,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "pin 1 cathode, 2 anode (verify)"
+		(property "Note" "+10 V reference (cathode to REFP); pin 1 cathode, 2 anode (verify)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -25912,7 +25912,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part" "shunt reference -10.000 V, 0.1%"
+		(property "Part" "shunt reference 10.000 V, 0.1%"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -25951,7 +25951,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "pin 1 cathode, 2 anode (verify)"
+		(property "Note" "-10 V reference (anode to REFN); pin 1 cathode, 2 anode (verify)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
