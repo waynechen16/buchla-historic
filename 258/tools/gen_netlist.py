@@ -107,7 +107,7 @@ def rows_for_cell(n):
                 pkg = "0603"                           # the 0.1 % 25 ppm part is stocked in 0603 only
             rows.append((ref(r), fmt(val), part, pkg, tag, {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "PTC":
-            rows.append((ref(r), "1k", "PTC 3300 ppm/K (Panasonic ERA-V33J102V, verify)", "0603", tag,
+            rows.append((ref(r), "1k", "PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)", "0603", tag,
                          {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "VAR":  # trimmer or panel pot wired as rheostat: pin 2 (wiper) tied to pin 3
             panel = r in PANEL
@@ -206,13 +206,13 @@ def rows_for_cell(n):
 
     # every card has its own +-10 V references, fed from the module's filtered +-12 V (control board, right link)
     rows += [
-        (ref("U1"), "LM4040AIM3-10.0", "shunt reference +10.000 V, 0.1%", "SOT-23", NEW,
-         {"1": N("REFP"), "2": "AGND", "3": "AGND"}, "pin 1 cathode, 2 anode (verify)"),
+        (ref("U1"), "LM4040AIM3-10.0", "shunt reference 10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": N("REFP"), "2": "AGND", "3": "AGND"}, "+10 V reference (cathode to REFP); pin 1 cathode, 2 anode (verify)"),
         (ref("R74"), "270R", "", "0805", NEW, {"1": "+12V_F", "2": N("REFP")},
          "load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference"),
         (ref("C15"), "1u", "X7R", "0805", NEW, {"1": N("REFP"), "2": "AGND"}, ""),
-        (ref("U2"), "LM4040AIM3-10.0", "shunt reference -10.000 V, 0.1%", "SOT-23", NEW,
-         {"1": "AGND", "2": N("REFN"), "3": N("REFN")}, "pin 1 cathode, 2 anode (verify)"),
+        (ref("U2"), "LM4040AIM3-10.0", "shunt reference 10.000 V, 0.1%", "SOT-23", NEW,
+         {"1": "AGND", "2": N("REFN"), "3": N("REFN")}, "-10 V reference (anode to REFN); pin 1 cathode, 2 anode (verify)"),
         (ref("R75"), "2k2", "", "0805", NEW, {"1": N("REFN"), "2": "-12V_F"},
          "load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"),
         (ref("C16"), "1u", "X7R", "0805", NEW, {"1": "AGND", "2": N("REFN")}, ""),

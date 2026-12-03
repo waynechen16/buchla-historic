@@ -6,6 +6,9 @@ import math, os, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cell258 import cell
 
+# R18 PTC: Vishay TFPT0603L1001F, about +4110 ppm/K (2026-12-03; was Panasonic ERA-V33J102V, 3300 ppm/K, not found on Taobao)
+PTC_TC = 0.00411
+
 MODELS = """
 .model NPN NPN(IS=15f BF=400 VAF=80 RB=50 CJE=8p CJC=4p TF=0.4n)
 .model PNP PNP(IS=15f BF=250 VAF=60 RB=50 CJE=8p CJC=6p TF=0.5n)
@@ -39,7 +42,7 @@ def deck(parts, rails, src, pots, temp=27, tstop=None, extra="", fm=False, overr
         if kind == "R":
             L.append(f"R{ref} {nd[0]} {nd[1]} {val}")
         elif kind == "PTC":
-            L.append(f"R{ref} {nd[0]} {nd[1]} {val} tc1=0.0033")
+            L.append(f"R{ref} {nd[0]} {nd[1]} {val} tc1={PTC_TC}")
         elif kind == "VAR":
             x = pots.get(ref, 0.5)
             L.append(f"R{ref} {nd[0]} {nd[1]} {max(val*x,1)}")

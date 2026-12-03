@@ -56,7 +56,7 @@ CHANGED = {
     "R4": "FINE from -10 V reference",
     "R11": "offset from -10 V reference: 330k x 10/15",
     "R17": "divider scaled for 1k PTC in R18",
-    "R18": "1k 3300 ppm PTC",
+    "R18": "1k PTC (Vishay TFPT, ~4110 ppm/K)",
     "R19": None, "R68": "HF comp scaled with divider impedance",
     "R27": "+-12 V: keeps comparator thresholds", "R39": "+-12 V: keeps comparator thresholds",
     "R46": "+-12 V and B2580C '470k if necessary'", "R5": "+-12 V: x12/15",
@@ -223,9 +223,13 @@ def spice_checks(fast):
     check(worst <= 15, "1 V/oct 0..10 V within +-15 cents after trim (worst %.0f c; R70 %.0f%%, R19 %.0f%%)"
           % (worst, 100 * m, 100 * r19))
     # 5. temperature: scale drift 27 -> 40 C with the PTC
+    #    The TFPT PTC (~4110 ppm/K, 2026-12-03) over-compensates VT (~3300 ppm/K wanted): about +0.8 %
+    #    at 40 C, so the limit is 1 % (it was 0.5 % with the 3300 ppm part); no PTC would be -4 %.
     a = [freq(e, (12, 12), p, {"VOCT": v}, temp=40)[0] for v in (1, 5)]
     sc = math.log2(a[1] / a[0]) / 4
-    check(abs(sc - 1) < 0.005, "scale at 40 C %.4f oct/V (PTC compensates, < 0.5%%)" % sc)
+    d = [1200 * math.log2(a[i] / errs[v][1]) for i, v in enumerate((1, 5))]
+    check(abs(sc - 1) < 0.01, "scale at 40 C %.4f oct/V (PTC compensates, < 1%%); drift 27 -> 40 C: 1 V %+.0f c, 5 V %+.0f c"
+          % (sc, d[0], d[1]))
 
 
 if __name__ == "__main__":
