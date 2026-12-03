@@ -1,9 +1,17 @@
 // 258 iBOM additions (inserted by tools/gen_ibom.py as the plugin's user.js):
 //  - an editable "Sourced website" column
-//  - a Save button that downloads this same page with the ticks and the websites written into it (erb-edits),
+//  - an editable "Unit price" for the parts without a JLCPCB price (cells the generator left empty)
+//  - a Save button that downloads this same page with the ticks, the prices and the websites written into it (erb-edits),
 //    so the saved file carries them to any browser. Between saves they are kept in the browser's localStorage.
 (function () {
-  var GONE = "JLCPCB placed?", WEB = "Sourced website";   // GONE: a checkbox of earlier pages (removed 2026-12-03)
+  var GONE = "JLCPCB placed?";   // a checkbox of earlier pages (removed 2026-12-03)
+  // editable columns: name, localStorage key (after storagePrefix), key in erb-edits, links or plain text
+  var COLS = [
+    { name: "Unit price", store: "erb_price", key: "price", links: false, onlyEmpty: true,
+      css: "erb-pricecell", ph: "例：NT$3.5（Taobao）", add: "加入單價", fix: "編輯單價" },
+    { name: "Sourced website", store: "erb_website", key: "website", links: true, onlyEmpty: false,
+      css: "erb-webcell", ph: "https://…（多個網址請換行）", add: "加入網址", fix: "編輯網址" }
+  ];
   var pristine = null;
 
   function rd(k) { try { return localStorage.getItem(storagePrefix + k); } catch (e) { return null; } }
@@ -12,7 +20,7 @@
     var e = document.getElementById(id);
     try { return e ? JSON.parse(e.textContent) : null; } catch (x) { return null; }
   }
-  function websites() { try { return JSON.parse(rd("erb_website") || "{}"); } catch (e) { return {}; } }
+  function values(col) { try { return JSON.parse(rd(col.store) || "{}"); } catch (e) { return {}; } }
   function status(text, dirty) {
     var s = document.getElementById("erb-status");
     if (s) { s.textContent = text; s.className = dirty ? "erb-dirty" : ""; }
@@ -27,7 +35,7 @@
     if (cbs !== null && cbs.split(",").indexOf(GONE) >= 0) wr("bomCheckboxes", config.checkboxes);
     if (saved && rd("erb_loadedFrom") !== saved.savedAt) {      // a saved copy opened for the first time: it wins
       for (var k in saved.checkboxes) if (k !== GONE) wr("checkbox_" + k, saved.checkboxes[k]);
-      wr("erb_website", JSON.stringify(saved.website || {}));
+      COLS.forEach(function (c) { wr(c.store, JSON.stringify(saved[c.key] || {})); });
       wr("erb_loadedFrom", saved.savedAt);
     }
     var bar = document.getElementById("erb-bar"), top = document.getElementById("topmostdiv");
@@ -51,49 +59,61 @@
 
   function decorate() {
     if (settings.bommode === "netlist") return;
-    var ri = columnIndex("References"), wi = columnIndex(WEB);
-    if (ri < 0 || wi < 0) return;
-    var w = websites();
-    document.querySelectorAll("#bombody tr").forEach(function (tr) {
-      var td = tr.children[wi], refs = tr.children[ri].textContent.split(",").map(function (s) { return s.trim(); });
-      var vals = Array.from(new Set(refs.map(function (r) { return w[r] || ""; }))).filter(Boolean);
-      td.classList.add("erb-webcell");
-      show(td, refs, vals.join("\n"));
+    var ri = columnIndex("References");
+    if (ri < 0) return;
+    COLS.forEach(function (col) {
+      var ci = columnIndex(col.name);
+      if (ci < 0) return;
+      var w = values(col);
+      document.querySelectorAll("#bombody tr").forEach(function (tr) {
+        var td = tr.children[ci];
+        if (col.onlyEmpty && td.textContent.trim()) return;      // a JLCPCB price: fixed
+        var refs = tr.children[ri].textContent.split(",").map(function (s) { return s.trim(); });
+        var vals = Array.from(new Set(refs.map(function (r) { return w[r] || ""; }))).filter(Boolean);
+        td.classList.add(col.css);
+        show(col, td, refs, vals.join("\n"));
+      });
     });
   }
 
-  // A cell shows its websites as links that wrap and open in a new tab, plus a ✎ button to edit them.
-  // Several websites: one per line (or separated by spaces).
-  function show(td, refs, value) {
+  // A website cell shows links that wrap and open in a new tab (several: one per line, or separated by spaces);
+  // a price cell shows its text. Both get a ✎ / ＋ button to edit.
+  function show(col, td, refs, value) {
     td.textContent = "";
-    value.split(/\s+/).filter(Boolean).forEach(function (u) {
-      var a = document.createElement("a");
-      a.className = "erb-link"; a.target = "_blank"; a.rel = "noopener"; a.textContent = u;
-      a.href = /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : "https://" + u;
-      a.onclick = function (e) { e.stopPropagation(); };
-      td.appendChild(a);
-    });
+    if (col.links) {
+      value.split(/\s+/).filter(Boolean).forEach(function (u) {
+        var a = document.createElement("a");
+        a.className = "erb-link"; a.target = "_blank"; a.rel = "noopener"; a.textContent = u;
+        a.href = /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : "https://" + u;
+        a.onclick = function (e) { e.stopPropagation(); };
+        td.appendChild(a);
+      });
+    } else if (value) {
+      var s = document.createElement("span");
+      s.className = "erb-text"; s.textContent = value;
+      td.appendChild(s);
+    }
     var b = document.createElement("button");
-    b.className = "erb-edit"; b.textContent = value ? "✎" : "＋"; b.title = value ? "編輯網址" : "加入網址";
-    b.onclick = function (e) { e.stopPropagation(); edit(td, refs, value); };
+    b.className = "erb-edit"; b.textContent = value ? "✎" : "＋"; b.title = value ? col.fix : col.add;
+    b.onclick = function (e) { e.stopPropagation(); edit(col, td, refs, value); };
     td.appendChild(b);
   }
 
-  function edit(td, refs, value) {
+  function edit(col, td, refs, value) {
     td.textContent = "";
     var t = document.createElement("textarea");
-    t.className = "erb-web"; t.rows = 2; t.placeholder = "https://…（多個網址請換行）"; t.value = value;
+    t.className = "erb-web"; t.rows = col.links ? 2 : 1; t.placeholder = col.ph; t.value = value;
     var done = false;
     function finish(keep) {
       if (done) return; done = true;
       var v = keep ? t.value.trim() : value;
       if (keep && v !== value) {
-        var cur = websites();
+        var cur = values(col);
         refs.forEach(function (r) { if (v) cur[r] = v; else delete cur[r]; });
-        wr("erb_website", JSON.stringify(cur));
+        wr(col.store, JSON.stringify(cur));
         changed();
       }
-      show(td, refs, v);
+      show(col, td, refs, v);
     }
     t.onclick = function (e) { e.stopPropagation(); };
     t.onkeydown = function (e) {
@@ -112,7 +132,8 @@
       var v = settings.checkboxStoredRefs[c];
       cb[c] = v !== undefined ? v : (rd("checkbox_" + c) || "");
     });
-    var data = { savedAt: new Date().toISOString(), checkboxes: cb, website: websites() };
+    var data = { savedAt: new Date().toISOString(), checkboxes: cb };
+    COLS.forEach(function (c) { data[c.key] = values(c); });
     var json = JSON.stringify(data).replace(/</g, "\\u003c");
     var html = pristine.replace(/(<script id="erb-edits" type="application\/json">)[\s\S]*?(<\/script>)/,
       function (_, a, b) { return a + json + b; });
