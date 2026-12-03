@@ -25423,7 +25423,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part" "PTC 3300 ppm/K (Panasonic ERA-V33J102V, verify)"
+		(property "Part" "PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -25462,7 +25462,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "1k 3300 ppm PTC on THAT340"
+		(property "Note" "1k PTC (TFPT, ~4110 ppm/K) on THAT340"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
