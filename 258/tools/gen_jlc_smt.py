@@ -2,9 +2,9 @@
 """JLCPCB SMT assembly files for the 258 boards: BOM + placement (CPL) per board, next to the Gerber zips.
 
   (the control board is not assembled: its SMD parts are on the hand-fit list, 2026-12-03)
-  fab/258-vco_bom.csv,    fab/258-vco_cpl.csv        (one card; order 2 per module)
-  fab/258-vco-oneside_bom.csv, _cpl.csv               (the one-side trial card, 80 x 44 mm: every SMD part on the bottom)
+  fab/258-vco-oneside_bom.csv, _cpl.csv               (the VCO card, one-side, 80 x 44 mm: every SMD part on the bottom)
   fab/258_handfit.csv     parts JLCPCB does not stock or should not fit: they stay off the BOM and CPL
+  fallback/258-vco_bom.csv, _cpl.csv                  (the two-sided card, not ordered: kept out of fab/, 2026-12-03)
 
 BOM columns as JLCPCB asks: Comment, Designator, Footprint, JLCPCB Part #. CPL: Designator, Mid X, Mid Y, Layer,
 Rotation (SMD parts only, board coordinates, the same origin as the Gerbers). Written as the KiCad JLCPCB plugin
@@ -124,24 +124,26 @@ def main():
                 p.unlink(missing_ok=True)              # no assembly files for this board: remove stale ones
             print(f"{board}: not assembled, {sum(h[0] == board for h in hand)} SMD parts on the hand-fit list")
             continue
-        with open(OUT / f"258-{board}_bom.csv", "w", newline="") as fh:
+        out = OUT if board != "vco" else ROOT / "fallback"
+        out.mkdir(exist_ok=True)
+        with open(out / f"258-{board}_bom.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #", "Quantity", "Note"])
             for buy, refs, fpn, lcsc, note in sorted(groups.values(), key=lambda g: key(sorted(g[1], key=key)[0])):
                 refs = sorted(refs, key=key)
                 w.writerow([buy, ",".join(refs), fpn, lcsc, len(refs), note])
-        with open(OUT / f"258-{board}_cpl.csv", "w", newline="") as fh:
+        with open(out / f"258-{board}_cpl.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
             for row in sorted(cpl, key=lambda r: key(r[0])):
                 w.writerow(row)
         sides = {sd: sum(r[3] == sd for r in cpl) for sd in ("Top", "Bottom")}
-        print(f"fab/258-{board}_bom.csv: {len(groups)} lines, {len(cpl)} placements (top {sides['Top']}, bottom {sides['Bottom']})")
+        print(f"{out.name}/258-{board}_bom.csv: {len(groups)} lines, {len(cpl)} placements (top {sides['Top']}, bottom {sides['Bottom']})")
     with open(OUT / "258_handfit.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Board", "Designator", "Value", "Package", "Why it is not on the JLCPCB files"])
-        w.writerows(hand)
-    print("fab/258_handfit.csv:", [h[1] for h in hand])
+        w.writerows(h for h in hand if h[0] != "vco")         # the boards ordered from fab/ only
+    print("fab/258_handfit.csv:", [h[1] for h in hand if h[0] != "vco"])
 
 
 if __name__ == "__main__":
