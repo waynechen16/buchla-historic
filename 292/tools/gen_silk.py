@@ -119,7 +119,10 @@ def relocate(k,chain,frozen):
         if relocate(m,chain-1,frozen|{k}): return True
         placed.pop(k); placed[m]=old
     return False
-def make_room(r,depth=2,chain=0):
+far_=lambda g:max(0,g-1.5)**2                                         # how bad a label's distance from its part is
+def make_room(r,depth=2,chain=0,was=None):
+    """put r at one of its places, moving up to `depth` labels out of the way.
+    was: r's present distance; then the move must leave the labels nearer their parts overall"""
     snap=dict(placed)
     for u in cand0[r][:400]:
         ks=clash(r,u)
@@ -127,24 +130,26 @@ def make_room(r,depth=2,chain=0):
         for k in ks: placed.pop(k)
         placed[r]=u
         if all(relocate(k,chain,{r,*ks}) for k in ks):
-            for k,v in placed.items():
-                if snap.get(k) is not v: setat(k,v)
-            return True
+            moved=[k for k,v in placed.items() if snap.get(k) is not v]
+            if was is None or sum(far_(placed[k][1]) for k in moved)<far_(was)+sum(far_(snap[k][1]) for k in moved if k in snap)-.05:
+                for k in moved: setat(k,placed[k])
+                return True
         placed.clear(); placed.update(snap)
     return False
 left=[r for r in left if not make_room(r)]
 left=[r for r in left if not make_room(r,chain=1)]                    # still none: a neighbour that moves may push one more along
-for r in sorted(placed,key=lambda r:-placed[r][1]):                   # the same for a label that ended far from its part
-    if placed[r][1]>1.5:
-        old=placed.pop(r); cut=cand0[r]; cand0[r]=[u for u in cut if u[1]<old[1]-.4]
-        if not make_room(r,1): setat(r,old)
-        cand0[r]=cut
+for _ in range(3):                                                    # a label that ended far from its part: bring it nearer,
+    for r in sorted(placed,key=lambda r:-placed[r][1]):               #   when that leaves the labels nearer their parts overall
+        if placed[r][1]>1.5:
+            old=placed.pop(r); cut=cand0[r]; cand0[r]=[u for u in cut if u[1]<old[1]-.4]
+            if not make_room(r,2,chain=1,was=old[1]): setat(r,old)
+            cand0[r]=cut
 for r,u in placed.items(): hard[tx[r][1]].append(u[5])
 far={r:round(u[1],1) for r,u in placed.items() if u[1]>2.0}; miss=[]
 for r in left:                                                        # no place within LIM: look further out, never on a part
     t,l,c,own=tx[r]; g=spot(t,l,own,6.0,vias=False)
     if g is None: t.SetVisible(False); miss.append(r)
-    else: far[r]=round(g,1)
+    elif g>2.0: far[r]=round(g,1)
 # ---- title block: two texts, each at the free place nearest the bottom centre; back first, else the front ----
 def block(s,size,th,home,l):
     t=text(s,l,size); t.SetTextThickness(mm(th)); t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER); t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
