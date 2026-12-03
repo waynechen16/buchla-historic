@@ -107,7 +107,7 @@ def rows_for_cell(n):
                 pkg = "0603"                           # the 0.1 % 25 ppm part is stocked in 0603 only
             rows.append((ref(r), fmt(val), part, pkg, tag, {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "PTC":
-            rows.append((ref(r), "1k", "PTC 3300 ppm/K (Panasonic ERA-V33J102V, verify)", "0603", tag,
+            rows.append((ref(r), "1k", "PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)", "0603", tag,
                          {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "VAR":  # trimmer or panel pot wired as rheostat: pin 2 (wiper) tied to pin 3
             panel = r in PANEL

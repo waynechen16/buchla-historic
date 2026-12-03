@@ -65,7 +65,7 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     # scale divider to expo reference base
     if e:
         add("R17", "R", 30.9e3, ("N2", "B1"), NEW, "1%; divider ratio = original 4.99k||68k / 150R")
-        add("R18", "PTC", 1e3, ("B1", "0"), NEW, "1k 3300 ppm PTC on THAT340")
+        add("R18", "PTC", 1e3, ("B1", "0"), NEW, "1k PTC (TFPT, ~4110 ppm/K) on THAT340")
     else:
         add("R17", "R", 4.99e3, ("N2", "B1"), note="1%")
         add("R17A", "R", 68e3, ("N2", "B1"), note="62k or 68k as necessary")
