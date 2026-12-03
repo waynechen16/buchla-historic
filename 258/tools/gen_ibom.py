@@ -5,20 +5,20 @@ Uses the InteractiveHtmlBom plugin installed for KiCad 7 (v2.8), patched in a te
 (the installed plugin is not touched). Part, Package and Note come from the schematic netlist (kicadxml). A "Fit" field says who
 fits each part: on the one-side VCO card "JLCPCB" for what the JLCPCB files place and is selected in the order, "hand" for the rest
 (fab/258_handfit.csv, the parts left unselected on purpose below, and every through-hole part); the control board is all by hand.
-Checkboxes Sourced, Placed and "JLCPCB placed?" (ticked by default for the JLCPCB parts). "JLCPCB Quote" is each JLCPCB line's
+Checkboxes Sourced and Placed. "JLCPCB Quote" is each JLCPCB line's
 extended price for the order as the cart showed it (docs/bom/258_vco_oneside_jlc_quote.csv, CART below). "Sourced website" is
 filled in on the page; its Save button (tools/ibom_user.js) downloads the page with the ticks and the websites written into it.
 Run it again whenever a board or fab/258-vco-oneside_bom.csv changes (a regenerated page starts again with no websites)."""
-import csv, html, json, os, pathlib, shutil, subprocess, sys, tempfile
+import csv, html, os, pathlib, shutil, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 PLUGIN = pathlib.Path.home() / "Documents/KiCad/7.0/3rdparty/plugins/org_openscopeproject_InteractiveHtmlBom"
 BOARDS = {"control": "258-control", "vco-oneside": "258-vco-oneside"}
-# on the JLCPCB BOM but left unselected in the order on purpose (2026-12-03): too dear there, fitted by hand
 # the JLCPCB cart (read 2026-12-03): one-side VCO card, 5 boards; parts per line in docs/bom/258_vco_oneside_jlc_quote.csv
 CART = {"date": "2026-12-03", "boards": 5, "pcb": 4.00, "pcba": 117.69}
+# on the JLCPCB BOM but left unselected in the order on purpose (2026-12-03): too dear there, fitted by hand
 UNSELECTED = {"IC101", "U101", "U102", "Q111", "R116", "R120B", "R124", "R132", "R110", "R119", "R145", "R161", "R170"}
 
 which = sys.argv[1:] or list(BOARDS)
@@ -84,10 +84,8 @@ with tempfile.TemporaryDirectory() as d:
                     f"PCBA 小計 ${CART['pcba']:.2f}（含零件、貼片與工程費）；PCB ${CART['pcb']:.2f}")
         else:
             info = "控制板不由 JLCPCB 貼片，全部手焊"
-        defaults = json.dumps({"jlcPlaced": sorted(r for r in jlc if board == "vco-oneside")})
         (web / "userheader.html").write_text(
             f'<div id="erb-bar"><span>{html.escape(info)}</span><button id="erb-save">存檔</button><span id="erb-status"></span></div>\n'
-            f'<script id="erb-defaults" type="application/json">{defaults}</script>\n'
             '<script id="erb-edits" type="application/json">null</script>\n')
         tree = ET.parse(raw)
         for c in tree.iter("comp"):
@@ -102,7 +100,7 @@ with tempfile.TemporaryDirectory() as d:
         r = subprocess.run([sys.executable, str(p / "generate_interactive_bom.py"), "--no-browser", "--dest-dir", str(out), "--name-format", name,
                             "--include-tracks", "--include-nets", "--highlight-pin1", "all", "--extra-data-file", str(xml),
                             "--show-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Sourced website,Note",
-                            "--group-fields", "Value,Footprint,Part,Fit,JLCPCB Quote", "--checkboxes", "Sourced,Placed,JLCPCB placed?", "--blacklist", "TP*", str(ROOT / f"kicad/{BOARDS[board]}.kicad_pcb")],
+                            "--group-fields", "Value,Footprint,Part,Fit,JLCPCB Quote", "--checkboxes", "Sourced,Placed", "--blacklist", "TP*", str(ROOT / f"kicad/{BOARDS[board]}.kicad_pcb")],
                            env={**os.environ, "INTERACTIVE_HTML_BOM_NO_DISPLAY": "1"}, capture_output=True, text=True)
         if r.returncode or not (out / f"{name}.html").exists():
             sys.exit(r.stdout[-2000:] + r.stderr[-2000:])
