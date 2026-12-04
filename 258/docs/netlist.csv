@@ -33,10 +33,10 @@ C215,1u,X7R,0805,new,1=O2_REFP 2=AGND,
 C216,1u,X7R,0805,new,1=AGND 2=O2_REFN,
 C301,10u,electrolytic 25V,D5,new,1=+12V_F 2=AGND,
 C302,10u,electrolytic 25V,D5,new,1=AGND 2=-12V_F,
-D101,MMSZ5233B,MMSZ5233B (6.0 V),SOD-123,1973,1=O1_VP_L 2=O1_NZ,"anode NZ, cathode VP"
+D101,MMSZ5235B,MMSZ5235B (6.8 V),SOD-123,new,1=O1_VP_L 2=O1_NZ,"anode NZ, cathode VP; 6.8 V since 2026-12-04: keeps the expo pair's reverse V_EB below 6 V with a low-tolerance zener (review F-08)"
 D102,BAS416,"BAS416 (low leakage, matched pair)",SOD-323,1973,1=O1_TRI 2=O1_G10,anode G10 (orientation per 258M)
 D103,BAS416,"BAS416 (low leakage, matched pair)",SOD-323,1973,1=AGND 2=O1_G10,
-D201,MMSZ5233B,MMSZ5233B (6.0 V),SOD-123,1973,1=O2_VP_L 2=O2_NZ,"anode NZ, cathode VP"
+D201,MMSZ5235B,MMSZ5235B (6.8 V),SOD-123,new,1=O2_VP_L 2=O2_NZ,"anode NZ, cathode VP; 6.8 V since 2026-12-04: keeps the expo pair's reverse V_EB below 6 V with a low-tolerance zener (review F-08)"
 D202,BAS416,"BAS416 (low leakage, matched pair)",SOD-323,1973,1=O2_TRI 2=O2_G10,anode G10 (orientation per 258M)
 D203,BAS416,"BAS416 (low leakage, matched pair)",SOD-323,1973,1=AGND 2=O2_G10,
 D301,B5819W,Schottky,SOD-123,new,1=+12V_D 2=+12V_IN,reverse protection
@@ -121,7 +121,7 @@ R118,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not 
 R119,2M,,Bourns 3224W,new,1=O1_N68 2=O1_M 3=O1_M,"trim, HF (2M: wider range)"
 R120,6k8,,0805,1973,1=O1_EE 2=O1_VN_L,
 R120B,24k,,0805,new,1=O1_NQ1 2=O1_VN_L,Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)
-R121,330k,,0805,1973,1=O1_VP_L 2=O1_RC,Iref = (Vz - Veb)/R21
+R121,383k,,0805,new,1=O1_VP_L 2=O1_RC,Iref = (Vz - Veb)/R21 = 16 uA as the original (383k with the 6.8 V D1; 330k until 2026-12-04)
 R123,4k99,,0805,1973,1=O1_B2 2=AGND,1%
 R124,47k,,0805,new,1=O1_VP_L 2=O1_B2,"B2 = 1.08 V at +11.3 (33k until 2026-12-04: Q2 saturated and the core latched at FREQ min, 45 C, Q5 Idss 1.0 mA / Vp -1.5 V; review F-01)"
 R125,2k49,,0805,1973,1=O1_M 2=O1_E4A,1%
@@ -189,7 +189,7 @@ R218,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not 
 R219,2M,,Bourns 3224W,new,1=O2_N68 2=O2_M 3=O2_M,"trim, HF (2M: wider range)"
 R220,6k8,,0805,1973,1=O2_EE 2=O2_VN_L,
 R220B,24k,,0805,new,1=O2_NQ1 2=O2_VN_L,Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)
-R221,330k,,0805,1973,1=O2_VP_L 2=O2_RC,Iref = (Vz - Veb)/R21
+R221,383k,,0805,new,1=O2_VP_L 2=O2_RC,Iref = (Vz - Veb)/R21 = 16 uA as the original (383k with the 6.8 V D1; 330k until 2026-12-04)
 R223,4k99,,0805,1973,1=O2_B2 2=AGND,1%
 R224,47k,,0805,new,1=O2_VP_L 2=O2_B2,"B2 = 1.08 V at +11.3 (33k until 2026-12-04: Q2 saturated and the core latched at FREQ min, 45 C, Q5 Idss 1.0 mA / Vp -1.5 V; review F-01)"
 R225,2k49,,0805,1973,1=O2_M 2=O2_E4A,1%

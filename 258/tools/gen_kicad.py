@@ -359,7 +359,7 @@ def symbol_for(ref):
     if c == "D":
         if r["value"] == "LED":
             return "Device:LED", 0, FP["0805D"]
-        if "5233" in r["value"]:
+        if "5233" in r["value"] or "5235" in r["value"]:
             return "Device:D_Zener", 0, FP[pk]
         if "5819" in r["value"]:
             return "Device:D_Schottky", 0, FP[pk]

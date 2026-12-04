@@ -87,8 +87,10 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
         "IC3 BCM847BS TR1 (uA726 pins 9/1/10)")
     add("Q3B", "NPN_X", "", ("IX", "0", "EE"), NEW if e else ORIGINAL,
         "IC3 BCM847BS TR2 (uA726 pins 4/2/3)")
-    add("R21", "R", 330e3, ("VP", "RC"), note="Iref = (Vz - Veb)/R21")
-    add("D1", "Z6V", "1N5233", ("NZ", "VP"), note="anode NZ, cathode VP")
+    add("R21", "R", 383e3 if e else 330e3, ("VP", "RC"), NEW if e else ORIGINAL,
+        "Iref = (Vz - Veb)/R21" + (" = 16 uA as the original (383k with the 6.8 V D1; 330k until 2026-12-04)" if e else ""))
+    add("D1", "Z68" if e else "Z6V", "1N5235" if e else "1N5233", ("NZ", "VP"), NEW if e else ORIGINAL,
+        "anode NZ, cathode VP" + ("; 6.8 V since 2026-12-04: keeps the expo pair's reverse V_EB below 6 V with a low-tolerance zener (review F-08)" if e else ""))
     add("Q1", "PNP", "", ("NQ1", "RC", "NZ"), note="2N4248 (c,b,e)")
     add("R20B", "R", 24e3 if e else 33e3, ("NQ1", "VN"), NEW if e else ORIGINAL,
         "Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)")

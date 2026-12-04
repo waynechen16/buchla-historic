@@ -19,6 +19,7 @@ MODELS = """
 .model NJF_4339S NJF(VTO=-1.13 BETA=0.75m LAMBDA=0.005 CGS=5p CGD=2p)
 .model NJF_4341 NJF(VTO=-3.0 BETA=0.67m LAMBDA=0.005 CGS=5p CGD=2p)
 .model Z6V D(BV=6.0 IBV=0.5m RS=10 IS=1n)
+.model Z68 D(BV=6.8 IBV=0.5m RS=10 IS=1n)
 .model D D(IS=2n RS=2 CJO=2p)
 .subckt OA p n o vp vn
 E1 a 0 p n 1
@@ -55,8 +56,8 @@ def deck(parts, rails, src, pots, temp=27, tstop=None, extra="", fm=False, overr
             if ref == "C1" and not fm:
                 val = 1e-15  # FM coupling: tau 0.5 s start-up transient is not of interest here
             L.append(f"C{ref} {nd[0]} {nd[1]} {val}")
-        elif kind in ("D", "Z6V"):
-            L.append(f"D{ref} {nd[0]} {nd[1]} {'D' if kind=='D' else 'Z6V'}")
+        elif kind in ("D", "Z6V", "Z68"):
+            L.append(f"D{ref} {nd[0]} {nd[1]} {kind}")
         elif kind in ("NPN", "PNP", "NPN_X", "PNP_X"):
             L.append(f"Q{ref} {nd[0]} {nd[1]} {nd[2]} {kind}")
         elif kind.startswith("NJF"):

@@ -3658,7 +3658,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MMSZ5233B"
+		(property "Value" "MMSZ5235B"
 			(at 0 -2.1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -3699,7 +3699,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part" "MMSZ5233B (6.0 V)"
+		(property "Part" "MMSZ5235B (6.8 V)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -3725,7 +3725,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Origin" "1973"
+		(property "Origin" "new"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -3738,7 +3738,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "anode NZ, cathode VP"
+		(property "Note" "anode NZ, cathode VP; 6.8 V since 2026-12-04: keeps the expo pair's reverse V_EB below 6 V with a low-tolerance zener (review F-08)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -22148,7 +22148,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "330k"
+		(property "Value" "383k"
 			(at 0 -1.65 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -22224,7 +22224,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Origin" "1973"
+		(property "Origin" "new"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -22237,7 +22237,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "Iref = (Vz - Veb)/R21"
+		(property "Note" "Iref = (Vz - Veb)/R21 = 16 uA as the original (383k with the 6.8 V D1; 330k until 2026-12-04)"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
