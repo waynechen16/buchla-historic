@@ -31,7 +31,7 @@ PART = {
     "PNP": ("BC857C", "SOT-23", ("3", "1", "2")),
     "NJF_4339": ("MMBFJ201", "SOT-23", ("1", "3", "2")),   # d g s -> D=1 G=3 S=2 (verify)
     "NJF_4339S": ("MMBFJ201 (select Vgs(off) 0.8-1.2 V)", "SOT-23", ("1", "3", "2")),
-    "NJF_4341": ("MMBF5485 (select Vgs(off) 1.0-3.5 V)", "SOT-23", ("1", "3", "2")),   # sim 2026-12-04: outside it SHAPE 0 or full saw is lost
+    "NJF_4341": ("MMBF5485 (select Vgs(off) 1.0-3.2 V)", "SOT-23", ("1", "3", "2")),   # sim 2026-12-04: outside 1.0-3.5 V SHAPE 0 or full saw is lost; 3.2 V leaves margin at -5 % rails (Gemini round 2)
     "Z6V": ("MMSZ5233B (6.0 V)", "SOD-123", ("2", "1")),  # anode, cathode -> A=2 K=1
     "D": ("BAS416 (low leakage, matched pair)", "SOD-323", ("2", "1")),
 }
@@ -39,7 +39,7 @@ PART = {
 # matched pairs, one of each per cell (2026-12-03; was one THAT340, too dear): Nexperia SOT-363 matched doubles,
 # TR1 = E 1, B 2, C 6; TR2 = C 3, E 4, B 5 (Nexperia BCM847BS / BCM857BS data sheet, verify).  element -> (package, c, b, e)
 PAIR = {
-    "Q3A": ("IC3", "6", "2", "1"),   # NPN TR1: reference transistor (uA726 9/1/11)
+    "Q3A": ("IC3", "6", "2", "1"),   # NPN TR1: reference transistor (uA726 9/1/10)
     "Q3B": ("IC3", "3", "5", "4"),   # NPN TR2: output transistor (uA726 4/2/3)
     "Q4A": ("IC6", "6", "2", "1"),   # PNP TR1: mirror output -> C3
     "Q4B": ("IC6", "3", "5", "4"),   # PNP TR2: mirror diode side

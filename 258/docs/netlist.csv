@@ -90,7 +90,7 @@ Q107,BC847C,BC847C,SOT-23,1973,1=O1_TRI 2=O1_EC 3=O1_VP_L,
 Q108,BC847C,BC847C,SOT-23,1973,1=O1_H 2=O1_EC 3=O1_B9,
 Q109,BC857C,BC857C,SOT-23,1973,1=O1_B9 2=O1_VP_L 3=O1_SQ,
 Q110,MMBFJ201,MMBFJ201 (select Vgs(off) 0.8-1.2 V),SOT-23,1973,1=O1_D10 2=O1_S10 3=O1_G10,select Idss 0.7-1.2 mA
-Q111,MMBF5485,MMBF5485 (select Vgs(off) 1.0-3.5 V),SOT-23,1973,1=O1_O4 2=O1_S11 3=O1_G11,
+Q111,MMBF5485,MMBF5485 (select Vgs(off) 1.0-3.2 V),SOT-23,1973,1=O1_O4 2=O1_S11 3=O1_G11,
 Q112,BC847C,BC847C,SOT-23,1973,1=O1_NQ1 2=O1_EE 3=O1_VP_L,
 Q201,BC857C,BC857C,SOT-23,1973,1=O2_RC 2=O2_NZ 3=O2_NQ1,"2N4248 (c,b,e)"
 Q202,BC847C,BC847C,SOT-23,1973,1=O2_B2 2=O2_IX 3=O2_T0,
@@ -101,16 +101,16 @@ Q207,BC847C,BC847C,SOT-23,1973,1=O2_TRI 2=O2_EC 3=O2_VP_L,
 Q208,BC847C,BC847C,SOT-23,1973,1=O2_H 2=O2_EC 3=O2_B9,
 Q209,BC857C,BC857C,SOT-23,1973,1=O2_B9 2=O2_VP_L 3=O2_SQ,
 Q210,MMBFJ201,MMBFJ201 (select Vgs(off) 0.8-1.2 V),SOT-23,1973,1=O2_D10 2=O2_S10 3=O2_G10,select Idss 0.7-1.2 mA
-Q211,MMBF5485,MMBF5485 (select Vgs(off) 1.0-3.5 V),SOT-23,1973,1=O2_O4 2=O2_S11 3=O2_G11,
+Q211,MMBF5485,MMBF5485 (select Vgs(off) 1.0-3.2 V),SOT-23,1973,1=O2_O4 2=O2_S11 3=O2_G11,
 Q212,BC847C,BC847C,SOT-23,1973,1=O2_NQ1 2=O2_EE 3=O2_VP_L,
 R101,180k,,0805,1973,1=O1_CV1 2=O1_W1,"panel, CV1 input"
 R102,180k,,0805,1973,1=O1_CV2 2=O1_W2,"panel, CV2 input"
-R103,86k6,,0805,new,1=O1_WF 2=O1_SNG,1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)
+R103,86k6,,0805,new,1=O1_WF 2=O1_SNG,1%; FREQ to summing node; full CW = ~23 kHz (21.7 kHz before the 2026-12-04 HF / R11 change) (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)
 R104,442k,,0805,new,1=O1_SNG 2=O1_NFI,panel FINE series R
 R105,549k,,0805,new,1=O1_WSK 2=O1_WS,"panel, SHAPE knob to WS; x12/15"
 R109,10k,,0805,1973,1=O1_P1 2=AGND,IC1+ to 0 (bias comp)
 R110,100k,,Bourns 3224W,1973,1=O1_SNG 2=O1_N10 3=O1_N10,"trim, offset"
-R111,249k,,0805,new,1=O1_N10 2=O1_REFN,220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)
+R111,249k,,0805,new,1=O1_N10 2=O1_REFN,220k until 2026-12-04; 249k 1% 25 ppm re-centres the offset after the HF network change (R68 470k)
 R112,100k,,0805,1973,1=O1_N1 2=O1_SNI,
 R113,100k,,0805,1973,1=O1_N1 2=O1_SNG,1%
 R114,10k,,0805,1973,1=O1_P2 2=AGND,IC2+ to 0
@@ -173,12 +173,12 @@ R174,270R,,0805,new,1=+12V_F 2=O1_REFP,load 1.05 mA (FREQ 10k); +11.4 V rail wor
 R175,2k2,,0805,new,1=O1_REFN 2=-12V_F,"load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"
 R201,180k,,0805,1973,1=O2_CV1 2=O2_W1,"panel, CV1 input"
 R202,180k,,0805,1973,1=O2_CV2 2=O2_W2,"panel, CV2 input"
-R203,86k6,,0805,new,1=O2_WF 2=O2_SNG,1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)
+R203,86k6,,0805,new,1=O2_WF 2=O2_SNG,1%; FREQ to summing node; full CW = ~23 kHz (21.7 kHz before the 2026-12-04 HF / R11 change) (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)
 R204,442k,,0805,new,1=O2_SNG 2=O2_NFI,panel FINE series R
 R205,549k,,0805,new,1=O2_WSK 2=O2_WS,"panel, SHAPE knob to WS; x12/15"
 R209,10k,,0805,1973,1=O2_P1 2=AGND,IC1+ to 0 (bias comp)
 R210,100k,,Bourns 3224W,1973,1=O2_SNG 2=O2_N10 3=O2_N10,"trim, offset"
-R211,249k,,0805,new,1=O2_N10 2=O2_REFN,220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)
+R211,249k,,0805,new,1=O2_N10 2=O2_REFN,220k until 2026-12-04; 249k 1% 25 ppm re-centres the offset after the HF network change (R68 470k)
 R212,100k,,0805,1973,1=O2_N1 2=O2_SNI,
 R213,100k,,0805,1973,1=O2_N1 2=O2_SNG,1%
 R214,10k,,0805,1973,1=O2_P2 2=AGND,IC2+ to 0

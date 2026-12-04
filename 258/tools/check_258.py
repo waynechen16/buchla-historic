@@ -52,7 +52,7 @@ DROPPED = {"R22": "uA726 heater set (no heater on the BCM847BS pair)",
            "IC2_726": "uA726C -> BCM847BS matched NPN pair (IC3)"}
 # Intentional value changes (SPEC section 5): ref -> reason
 CHANGED = {
-    "R3": "FREQ pot from +10 V reference; sized for 21.7 kHz at full CW",
+    "R3": "FREQ pot from +10 V reference; sized for ~23 kHz at full CW",
     "R4": "FINE from -10 V reference",
     "R11": "offset from -10 V reference: 330k x 10/15",
     "R17": "divider scaled for 1k PTC in R18",
@@ -131,10 +131,11 @@ def netlist_checks():
         bad = [r for r, net in pol.items() if "1=%s" % net not in by[r]["pins"].split()]
         check(not bad, "cell %d: electrolytic + (pin 1) on the positive side %s" % (n, bad or ""))
     check("1=+12V_F" in by["C301"]["pins"] and "1=AGND" in by["C302"]["pins"], "power filter electrolytics: + on the positive side")
-    for n in (1, 2):                                   # LM4040-10.0 needs >= 0.1 mA: worst case rails at -5 %, 0.6 V lost in D/R
+    for n in (1, 2):                                   # LM4040-10.0 needs >= 0.1 mA: worst case rails at -5 %, 0.8 V lost in D/R (B5819W + 10R at ~40 mA)
         r75 = parse_val(by["R%d75" % n]["value"]); r74 = parse_val(by["R%d74" % n]["value"])
-        i_n = (12 * .95 - .6 - 10) / r75 - 10 / 220e3 - 10 / 442e3
-        i_p = (12 * .95 - .6 - 10) / r74 - 10 / 10e3
+        r11 = parse_val(by["R%d11" % n]["value"]); r4 = parse_val(by["R%d04" % n]["value"])
+        i_n = (12 * .95 - .8 - 10) / r75 - 10 / r11 - 10 / r4
+        i_p = (12 * .95 - .8 - 10) / r74 - 10 / 10e3
         check(min(i_n, i_p) > 150e-6, "cell %d: +-10 V references keep > 0.15 mA at -5 %% rails (+ %.2f mA, - %.2f mA)" % (n, i_p * 1e3, i_n * 1e3))
     for ic in ("IC101", "IC104", "IC201", "IC204"):
         p = by[ic]["pins"]
@@ -232,12 +233,12 @@ def spice_checks(fast):
     check(worst <= 15, "1 V/oct 0..10 V within +-15 cents after trim (worst %.0f c; R70 %.0f%%, R19 %.0f%%)"
           % (worst, 100 * m, 100 * r19))
     # 5. temperature: scale drift 27 -> 40 C with the PTC
-    #    The TFPT PTC (~4110 ppm/K, 2026-12-03) over-compensates VT (~3300 ppm/K wanted): about +0.8 %
-    #    at 40 C, so the limit is 1 % (it was 0.5 % with the 3300 ppm part); no PTC would be -4 %.
+    #    The TFPT PTC (~4110 ppm/K) alone over-compensated VT by about +0.8 % at 40 C; with R72 220R in
+    #    series (2026-12-04, review F-06) it is ~0.1 %, so the limit is back to 0.5 %; no PTC would be -4 %.
     a = [freq(e, (12, 12), p, {"VOCT": v}, temp=40)[0] for v in (1, 5)]
     sc = math.log2(a[1] / a[0]) / 4
     d = [1200 * math.log2(a[i] / errs[v][1]) for i, v in enumerate((1, 5))]
-    check(abs(sc - 1) < 0.01, "scale at 40 C %.4f oct/V (PTC compensates, < 1%%); drift 27 -> 40 C: 1 V %+.0f c, 5 V %+.0f c"
+    check(abs(sc - 1) < 0.005, "scale at 40 C %.4f oct/V (PTC compensates, < 0.5%%); drift 27 -> 40 C: 1 V %+.0f c, 5 V %+.0f c"
           % (sc, d[0], d[1]))
 
 

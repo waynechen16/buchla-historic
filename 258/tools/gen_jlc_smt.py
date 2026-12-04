@@ -86,7 +86,7 @@ ROT = {
 # parts kept off the assembly files on purpose (bought and fitted by hand)
 HAND = {"1k PTC": "PTC 1k Vishay TFPT0603L1001F 0603 (SPEC 4.4; Taobao), not stocked by JLCPCB; fit by hand against IC103",
         "Q110": "sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201",
-        "Q111": "wave-shaper JFET: select Vgs(off) 1.0-3.5 V (review F-03, 2026-12-04) before fitting; JLCPCB would fit any MMBF5485"}
+        "Q111": "wave-shaper JFET: select Vgs(off) 1.0-3.2 V (review F-03, 2026-12-04; 3.2 V leaves margin at -5 % rails) before fitting; JLCPCB would fit any MMBF5485"}
 # boards JLCPCB does not assemble at all: every SMD part goes to the hand-fit list, no BOM / CPL is written
 HAND_BOARD = {"control": "control board is not assembled by JLCPCB (2026-12-03): fit by hand"}
 
