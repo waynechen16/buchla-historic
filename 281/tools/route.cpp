@@ -1,4 +1,4 @@
-// Negotiated-congestion grid router for gen_pcb.py. 0.1 mm grid, 8 directions, panel mm. usage: route in.txt out.txt [layers]
+// Negotiated-congestion grid router for gen_pcb.py. 0.1 mm grid, 8 directions, panel mm. usage: route in.txt out.txt [layers [F cost]]
 // layers 2 (default): 0 F, 1 B. layers 3: also 2 = an inner layer (281: In2). SMD pads live on their side only, through-hole pads on
 // every layer; a through via joins all layers and blocks all of them.
 #include <cstdio>
@@ -68,7 +68,8 @@ bool route(int n,double pres){
     if(tovia){tovia=false;break;} todo.erase(find(todo.begin(),todo.end(),gp)); addpad(gp);
    } }
   for(int c:net.avoid)avm[c]=0; pmclear(); r.ok=true; return true; }
-int main(int ac,char**a){ if(ac>3)NL=atoi(a[3]); FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y0,&X1,&Y1); NX=lround((X1-X0)/G)+1;NY=lround((Y1-Y0)/G)+1;NC=NX*NY;
+float FC=1.3f;   // cost per mm of front copper (rear 1.0); 5th argument
+int main(int ac,char**a){ if(ac>3)NL=atoi(a[3]); if(ac>4)FC=atof(a[4]); FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y0,&X1,&Y1); NX=lround((X1-X0)/G)+1;NY=lround((Y1-Y0)/G)+1;NC=NX*NY;
  int nh; fscanf(f,"%d",&nh); vector<array<double,3>> H(nh); for(auto&h:H)fscanf(f,"%lf %lf %lf",&h[0],&h[1],&h[2]);
  int nn; fscanf(f,"%d",&nn); N.resize(nn);R.resize(nn); for(auto&n:N)fscanf(f,"%d %d %d %d",&n.cls,&n.grp,&n.mode,&n.hard);
  int np; fscanf(f,"%d",&np); P.resize(np); for(int i=0;i<np;i++){auto&p=P[i];fscanf(f,"%d %lf %lf %lf %lf %d %d",&p.net,&p.x,&p.y,&p.w,&p.h,&p.rnd,&p.f);p.cx=lround((p.x-X0)/G);p.cy=lround((p.y-Y0)/G); if(p.net>=0)N[p.net].pads.push_back(i);}
@@ -78,7 +79,7 @@ int main(int ac,char**a){ if(ac>3)NL=atoi(a[3]); FILE*f=fopen(a[1],"r"); fscanf(
  fscanf(f,"%d",&nl); vector<array<int,3>> LT(nl); for(auto&t:LT)fscanf(f,"%d %d %d",&t[0],&t[1],&t[2]);
  int na=0; if(fscanf(f,"%d",&na)==1)for(int i=0;i<na;i++){int a2,b2;double gp;fscanf(f,"%d %d %lf",&a2,&b2,&gp); double D=gp+WC[N[a2].cls]/2+WC[N[b2].cls]/2; N[a2].apart.push_back({b2,D}); N[b2].apart.push_back({a2,D});}
  fscanf(f,"%f",&PW); fclose(f); pz.assign(NC,0); for(int c=0;c<NC;c++){double x=X0+(c%NX)*G,y=Y0+(c/NX)*G; if(x>PZ[0]-.5&&x<PZ[2]+.5&&y>PZ[1]-.5&&y<PZ[3]+.5)pz[c]=1;}
- for(int l=0;l<NL;l++){hist[l].assign(NC,0);base[l].assign(NC,l==0?1.3f:l==1?1.f:1.15f);pm[l].assign(NC,0);for(int k=0;k<2;k++){own[l][k].assign(NC,-1);occ[l][k].assign(NC,0);}} novia.assign(NC,0);nogo.assign(NC,0);vis.assign(NC,0);for(int i=0;i<3;i++){halo[i].assign(NC,0);shal[i].assign(NC,0);}
+ for(int l=0;l<NL;l++){hist[l].assign(NC,0);base[l].assign(NC,l==0?FC:l==1?1.f:1.15f);pm[l].assign(NC,0);for(int k=0;k<2;k++){own[l][k].assign(NC,-1);occ[l][k].assign(NC,0);}} novia.assign(NC,0);nogo.assign(NC,0);vis.assign(NC,0);for(int i=0;i<3;i++){halo[i].assign(NC,0);shal[i].assign(NC,0);}
  gs.resize(NC*9*NL);ep.assign(NC*9*NL,0);par.resize(NC*9*NL);
  for(auto&h:F) for(int c=0;c<NC;c++){double x=X0+(c%NX)*G,y=Y0+(c/NX)*G; if(x>h[0]&&x<h[2]&&y>h[1]&&y<h[3])base[0][c]=4.f;}
  auto inr=[](const array<double,4>&h,double x,double y,double m){return x>h[0]-m&&x<h[2]+m&&y>h[1]-m&&y<h[3]+m;};

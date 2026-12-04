@@ -19,3 +19,6 @@ __pycache__/
 
 # --- Slide decks use a confidential corporate template: keep local ---
 206/docs/presentation/
+
+# --- router pass logs (gen_pcb) ---
+*/kicad/route*.log

@@ -188,7 +188,7 @@ for h,tab in B2B.items():
 # standoffs (review F6, user 2026-12-04): the bottom corners are held by H3 / H4 and the middle by H1 / H2, so the two top corners
 # get one SMT standoff each: brass nickel-plated M3 x D5.5 x 11 with a D4 x 1.5 locating pin, soldered on the control board rear
 # under jack J1 / J5 (pin shorter than the board, nothing reaches the front), M3 x 6 screw from the main board rear. Pads on AGND.
-STANDOFF={1:(4.75,20.25),2:(76.0,20.25)}                     # panel mm seen from the front
+STANDOFF={1:(4.75,20.25),2:(76.25,32.3)}                     # panel mm seen from the front
 for k in STANDOFF:
     add(f"MH{k}","M3 SMT standoff","new",p1="AGND"); add(f"MH{10+k}","M3 standoff hole","new",p1="AGND")
 # control board V+ decoupling (review F10): lamps and the trigger caps C101.. switch V+ there; one 100n beside each V+ pin of H1 / H2

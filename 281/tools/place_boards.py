@@ -60,7 +60,7 @@ CROSS=nets_on(CTL)&nets_on(MAIN)
 # board rear (flipped); the socket is turned so pin 1 is top right (vertical, 0 deg) or top left (horizontal, 90 deg) like the
 # B2B tables in gen_netlist.py, the header is turned until every pin number sits on its socket pin. Standoffs MH1-3 / MH11-13. ----
 POS={"H1":((48.5,(ROW["A"]+ROW["B"])/2),0),"H2":((48.5,(ROW["C"]+ROW["D"])/2),0),"H3":((10.25,106.0),90),"H4":((70.5,105.4),90)}
-STANDOFF={1:(4.75,20.25),2:(76.0,20.25)}                 # top corners (user 2026-12-04): bottom corners are held by H3 / H4
+STANDOFF={1:(4.75,20.25),2:(76.25,32.3)}                 # top corners (user 2026-12-04): bottom corners are held by H3 / H4
 SOR=3.4                                                   # keep-out half size: control rear D6.3 ring pad (courtyard D6.8); main rear M3 head D6.4 pad
 HPIN={}; HCRT={}; HDR={}
 def padpos(fp): return {p.GetNumber():XY(p.GetPosition()) for p in fp.Pads()}
@@ -90,8 +90,12 @@ for h,pts in HPIN.items():                                 # header joints are s
         mech+=[f"{h} pin under {r}" for r,c in FCRT.items() if hit(q,c)]
     mech+=[f"{h} body on a front part's solder joint" for q in FTHT if hit(HCRT[h],(q[0]-.3,q[1]-.3,q[2]+.3,q[3]+.3))]
     mech+=[f"{h} in a cutout" for c in CUT if hit(HCRT[h],c)]
-for k,(x,y) in STANDOFF.items():                           # SMT standoff on the control board rear, under jack J1 / J5: its D6.3 plated pad
-    mech+=[f"standoff {k} pad on a front part's pin" for c in FTHT if hit((x-3.15,y-3.15,x+3.15,y+3.15),(c[0]-.3,c[1]-.3,c[2]+.3,c[3]+.3))]   # also shows on F
+FPAD=[(r,*XY(q.GetBoundingBox().GetOrigin()),*XY(q.GetBoundingBox().GetEnd())) for r in FRONT for q in FP[r].Pads()]
+for k,(x,y) in STANDOFF.items():                           # SMT standoff on the control board rear: its D4.2 unplated pin hole goes through the board,
+    for r,*c in FPAD:                                      # so it keeps 0.5 mm from every front pad and 0.3 mm from the jack-axis keep-outs (r 1.5: a plug tip may reach the board)
+        if math.hypot(max(c[0]-x,0,x-c[2]),max(c[1]-y,0,y-c[3]))<2.1+.5: mech.append(f"standoff {k} hole at {r} pad")
+    mech+=[f"standoff {k} hole at the axis of {r}" for r,(kd,jx,jy,_) in FRONT.items() if kd=="jack" and math.dist((x,y),(jx,jy))<1.5+2.1+.3]
+    mech+=[f"standoff {k} ring on a front part's pin" for c in FTHT if math.hypot(max(c[0]-x,0,x-c[2]),max(c[1]-y,0,y-c[3]))<3.15+.3]   # D6.3 rear ring vs THT pins
 for k,q in SCRT.items():
     mech+=[f"standoff {k} on H{h}" for h,c in HCRT.items() if hit(q,c)]+[f"standoff {k} in a cutout" for c in CUT if hit(q,c)]
 print("header mechanical check:",sorted(set(mech)) or "clear")
@@ -284,7 +288,17 @@ for c,(ic,pn) in TIE.items():
 print("decoupling caps farther than 3.5 mm from their supply pin:",far or "none")
 print(f"boards: control {len(CTL)} parts ({len(MOVC)} on the back), main {len(MAIN)}; {len(CROSS)} nets cross on {sum(len(v) for v in HPIN.values())} pins "
       f"({sum(1 for v in HPIN.values() for p in v if p[2]=='AGND')} AGND)")
-(ROOT/f"docs/281_placement.json").write_text(json.dumps({"control":SC,"main":SM,"headers":{h:[[round(x,3),round(y,3),n] for x,y,n in v] for h,v in HPIN.items()},
+# footprint anchors for gen_pcb.py: board, on the rear (flipped), x, y (panel mm, seen from the front), orientation in degrees.
+# Rear parts: the footprint is flipped first, then turned to its angle, then moved so its courtyard centre lands on the placement.
+FPOS={}
+for brd_,S_ in(("control",SC),("main",SM)):
+    for r,(x,y,a) in S_.items(): c=GEO[r][a][3]; FPOS[r]=[brd_,True,round(x-c[0],4),round(y-c[1],4),a]
+for r in FRONT: FPOS[r]=["control",False,*[round(v,4) for v in XY(FP[r].GetPosition())],round(FP[r].GetOrientationDegrees(),3)]
+for h in POS:
+    for r,b_,fl in((f"J{30+int(h[1:])}","control",True),(f"J{40+int(h[1:])}","main",False)): FPOS[r]=[b_,fl,*[round(v,4) for v in XY(FP[r].GetPosition())],round(FP[r].GetOrientationDegrees(),3)]
+for k,(x,y) in STANDOFF.items(): FPOS[f"MH{k}"]=["control",True,x,y,0]; FPOS[f"MH{10+k}"]=["main",False,x,y,0]
+assert set(FPOS)==set(PIN),("parts without a board",sorted(set(PIN)-set(FPOS)))
+(ROOT/f"docs/281_placement.json").write_text(json.dumps({"fp":FPOS,"control":SC,"main":SM,"headers":{h:[[round(x,3),round(y,3),n] for x,y,n in v] for h,v in HPIN.items()},
     "control_group":{r:g for r,g in CTL.items()},"main_group":GRP},indent=1)+"\n")
 # ---------------- pictures (seen from the front) ----------------
 COL={"expo":"#c2185b","cv":"#2e7d32","ota":"#1565c0","top":"#ef6c00","right":"#6a1b9a","capL":"#00838f","mid":"#00838f","fixed":"#546e7a",
