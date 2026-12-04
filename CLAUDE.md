@@ -24,6 +24,7 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 292 電路圖由 `292/tools/gen_kicad.py` 產生（會覆蓋 `292/kicad/292.kicad_sch`；使用者手改後不可再跑）；改完跑 `python3 -I 292/tools/check_kicad.py`，必須 ALL PASS
 - 292 PCB 由 `292/tools/gen_pcb.py` 產生（會覆蓋 `292/kicad/292.kicad_pcb`；手改後會拒絕覆蓋，勿加 `--force`；完整佈線約 1 小時，放背景跑）；改完跑 `292/tools/check_pcb.py`，必須 ALL PASS。兩者都用 KiCad 內附 python3。選項：`seed=`（預設 8；0603 版）、`gap=`（背面零件間距，預設 0.5 mm）、`out=`（試繞板寫到別處）、`tracks=`（沿用同一 seed/gap 舊板的走線，略過首次佈線）、`--fields-only`（只把電路圖的 Spec／MPN 等欄位抄到現有板子，不動擺放與走線；值或封裝改了會拒絕）
 - 292 gen_pcb 最後一步是 DRC 清理（kicad-cli DRC → 拆掉附近網路重佈，DRC 變少才保留；同網路相鄰過孔合併）
+- 292 JLCPCB 發包檔：`python3 -I 292/tools/gen_fab.py` → `292/fab/292_jlcpcb.zip`；SMT 貼片檔 `292/tools/gen_jlc_smt.py`（KiCad 內附 python3；料號表 LCSC 與旋轉修正表 ROT 在腳本裡）→ `292/fab/292_bom.csv`、`_cpl.csv`、`292_handfit.csv`；板子改過兩者都要重跑；下單選項見 `292/fab/README_訂單說明.md`
 - 292 絲印由 `292/tools/gen_silk.py` 產生（KiCad 內附 python3；`gen_pcb.py` 最後一步會自動跑，也可單獨重跑，約 1 分鐘；只改絲印文字，不動擺放與走線；手改過的板會拒絕）：編號放零件旁、不壓零件；改完跑 `292/tools/check_pcb.py`
 - `reference/` 唯讀
 - KiCad CLI：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`
