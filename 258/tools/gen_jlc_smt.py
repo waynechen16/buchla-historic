@@ -42,6 +42,10 @@ LCSC = {
     ("820k", "0805"): ("C2933504", "820k 1% 0805", ""), ("86k6", "0805"): ("C2933507", "86.6k 1% 0805", ""),
     ("6k49", "0805"): ("C2933484", "6.49k 1% 0805", ""),
     ("97k6", "0603"): ("C2984378", "97.6k 0.1% 25ppm 0603", ""),
+    # 2026-12-04 value changes (review F-05 / F-09 / F-13)
+    ("470k", "0805"): ("C17709", "470k 1% 0805", ""), ("5k6", "0805"): ("C4382", "5.6k 1% 0805", ""),
+    ("24k", "0805"): ("C17575", "24k 1% 0805", ""),
+    ("249k", "0805"): ("C218450", "249k 1% 25ppm thin film 0805 (ARG05FTC2493)", ""),   # R111 offset
     ("37k4", "0805"): ("C2849199", "37.4k 0.1% 25ppm 0805 (PTFR0805B37K4P9)", ""),   # R117 with the PTC + 220R (2026-12-04)
     ("220R", "0603"): ("C22962", "220R 1% 0603", ""),
     # 1206 resistors
@@ -68,7 +72,7 @@ LCSC = {
     ("TL072IDR", "SOIC-8"): ("C6962", "TL072IDR (TI)", ""),
     # trimmers
     ("20k", "Bourns 3224W"): ("C55071", "Bourns 3224W-1-203E", ""), ("100k", "Bourns 3224W"): ("C53229", "Bourns 3224W-1-104E", ""),
-    ("1M", "Bourns 3224W"): ("C116319", "Bourns 3224W-1-105E", ""),
+    ("1M", "Bourns 3224W"): ("C116319", "Bourns 3224W-1-105E", ""), ("2M", "Bourns 3224W"): ("C116323", "Bourns 3224W-1-205E", ""),
 }
 # rotation correction per KiCad footprint (degrees added after the bottom mirror), from the EasyEDA footprints
 ROT = {
@@ -81,7 +85,8 @@ ROT = {
 }
 # parts kept off the assembly files on purpose (bought and fitted by hand)
 HAND = {"1k PTC": "PTC 1k Vishay TFPT0603L1001F 0603 (SPEC 4.4; Taobao), not stocked by JLCPCB; fit by hand against IC103",
-        "Q110": "sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201"}
+        "Q110": "sine-shaper JFET: select Vgs(off) 0.8-1.2 V (SPEC 7.4) before fitting; JLCPCB would fit any MMBFJ201",
+        "Q111": "wave-shaper JFET: select Vgs(off) 1.0-3.5 V (review F-03, 2026-12-04) before fitting; JLCPCB would fit any MMBF5485"}
 # boards JLCPCB does not assemble at all: every SMD part goes to the hand-fit list, no BOM / CPL is written
 HAND_BOARD = {"control": "control board is not assembled by JLCPCB (2026-12-03): fit by hand"}
 

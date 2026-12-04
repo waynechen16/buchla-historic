@@ -9,10 +9,11 @@ from cell258 import cell
 # R18 PTC: Vishay TFPT0603L1001F, about +4110 ppm/K (2026-12-03; was Panasonic ERA-V33J102V, 3300 ppm/K, not found on Taobao)
 PTC_TC = 0.00411
 
+# NPN_X: the expo pair (BCM847BS); RE = 1 ohm assumed (2026-12-04): its bulk emitter resistance sets the HF trim R19
 MODELS = """
 .model NPN NPN(IS=15f BF=400 VAF=80 RB=50 CJE=8p CJC=4p TF=0.4n)
 .model PNP PNP(IS=15f BF=250 VAF=60 RB=50 CJE=8p CJC=6p TF=0.5n)
-.model NPN_X NPN(IS=12f BF=200 VAF=100 RB=20 CJE=5p CJC=3p TF=0.5n)
+.model NPN_X NPN(IS=12f BF=200 VAF=100 RB=20 RE=1 CJE=5p CJC=3p TF=0.5n)
 .model PNP_X PNP(IS=12f BF=120 VAF=80 RB=20 CJE=5p CJC=4p TF=0.6n)
 .model NJF_4339 NJF(VTO=-1.2 BETA=0.7m LAMBDA=0.005 CGS=5p CGD=2p)
 .model NJF_4339S NJF(VTO=-1.13 BETA=0.75m LAMBDA=0.005 CGS=5p CGD=2p)

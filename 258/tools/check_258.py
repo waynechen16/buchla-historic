@@ -47,7 +47,7 @@ B2580C = {
 }
 DROPPED = {"R22": "uA726 heater set (no heater on the BCM847BS pair)",
            "R17A": "62k/68k select across R17: fixed by the new R17 value",
-           "R19A": "56k across R19 (reading uncertain): euro HF trim needs the full 0-1M range",
+           "R19A": "56k from M to B1: euro HF range set by R68 470k + R19 2M instead",
            "Q4": "ITE3802 dual PNP -> BCM857BS matched PNP pair (IC6)",
            "IC2_726": "uA726C -> BCM847BS matched NPN pair (IC3)"}
 # Intentional value changes (SPEC section 5): ref -> reason
@@ -57,10 +57,11 @@ CHANGED = {
     "R11": "offset from -10 V reference: 330k x 10/15",
     "R17": "divider scaled for 1k PTC in R18",
     "R18": "1k PTC (Vishay TFPT, ~4110 ppm/K)",
-    "R19": None, "R68": "HF comp scaled with divider impedance",
+    "R19": "HF trim 2M: 0.47 - 2.47M covers the expo pair's emitter resistance (review F-05)",
     "R27": "+-12 V: keeps comparator thresholds", "R39": "+-12 V: keeps comparator thresholds",
     "R46": "+-12 V and B2580C '470k if necessary'", "R5": "+-12 V: x12/15",
     "R43": None, "R65": "650R -> 649R (E96)", "R60": None,
+    "R20B": "+-12 V: 24k keeps the D1 current (review F-13)", "R33": "+-12 V: 5.6k keeps Q6 on at the TRI negative peak (review F-09)",
     "R66": None, "R67": None,
     "C1": "film 4.7 uF (low leakage into the reference current; MEMS: production 258C 4.7 uF)",
     "C2": "0.05 uF -> 47 nF (stock value)", "R59": "6.5k -> 6.49k (E96)", "C5": "15 uF -> 22 uF (stocked in 5 x 5.4)",
@@ -70,7 +71,7 @@ CHANGED = {
 def parse_val(s):
     s = s.strip()
     mult = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "R": 1, "k": 1e3, "M": 1e6}
-    s = s.rstrip("B")
+    s = s.rstrip("AB")
     for k, m in mult.items():
         if k in s:
             a, _, b = s.partition(k)
@@ -218,7 +219,13 @@ def spice_checks(fast):
         errs = [(v, f, 1200 * (math.log2(f / f1) - (v - 1)))
                 for v in range(0, 11) for f in [freq(e, (12, 12), p, {"VOCT": v})[0]]]
         return max(abs(x[2]) for x in errs), m, p, errs
-    best = min((trim_scale(r19) + (r19,) for r19 in (0.0, 0.5, 1.0)), key=lambda x: x[0])
+    # R19 as on the bench: a coarse pass over the travel, then a finer one around the best
+    tried = {r19: trim_scale(r19) + (r19,) for r19 in (0.0, 0.25, 0.5, 0.75, 1.0)}
+    r0 = min(tried.values(), key=lambda x: x[0])[-1]
+    for r19 in (r0 - .125, r0 + .125, r0 - .0625, r0 + .0625):
+        if 0 <= r19 <= 1 and r19 not in tried:
+            tried[r19] = trim_scale(r19) + (r19,)
+    best = min(tried.values(), key=lambda x: x[0])
     worst, m, p, errs, r19 = best
     print("     " + "  ".join("%dV %.0fHz %+.0fc" % x for x in errs))
     check(worst <= 15, "1 V/oct 0..10 V within +-15 cents after trim (worst %.0f c; R70 %.0f%%, R19 %.0f%%)"

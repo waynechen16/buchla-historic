@@ -31,7 +31,7 @@ PART = {
     "PNP": ("BC857C", "SOT-23", ("3", "1", "2")),
     "NJF_4339": ("MMBFJ201", "SOT-23", ("1", "3", "2")),   # d g s -> D=1 G=3 S=2 (verify)
     "NJF_4339S": ("MMBFJ201 (select Vgs(off) 0.8-1.2 V)", "SOT-23", ("1", "3", "2")),
-    "NJF_4341": ("MMBF5485", "SOT-23", ("1", "3", "2")),
+    "NJF_4341": ("MMBF5485 (select Vgs(off) 1.0-3.5 V)", "SOT-23", ("1", "3", "2")),   # sim 2026-12-04: outside it SHAPE 0 or full saw is lost
     "Z6V": ("MMSZ5233B (6.0 V)", "SOD-123", ("2", "1")),  # anode, cathode -> A=2 K=1
     "D": ("BAS416 (low leakage, matched pair)", "SOD-323", ("2", "1")),
 }
@@ -58,6 +58,9 @@ OPAMP = {
 STAR = {"R34", "R40", "R43", "R44", "R58"}
 PANEL = {"RV1", "RV2", "RV3", "RV4", "RV6", "R50"}
 
+
+# audio (log) taper panel pots (2026-12-04, review F-11): FM depth, as the 1970 drawing ("50K audio") and 258D (100kA)
+AUDIO = {"RV6"}
 
 # panel pots whose cell258 end order is (clockwise end, counter-clockwise end)
 CW_SWAP = {"RV3", "RV6", "R50"}
@@ -125,7 +128,8 @@ def rows_for_cell(n):
             # panel pots that order puts the "off / low" end first, so swap: clockwise = more
             # (FREQ toward 20 kc, FM depth up, WAVE SHAPE toward saw/square, as the panel marks).
             e1, e3 = (nodes[1], nodes[0]) if r in CW_SWAP else (nodes[0], nodes[1])
-            rows.append((ref(r), fmt(val) + ("B" if panel else ""), "", pkg, tag,
+            taper = ("A" if r in AUDIO else "B") if panel else ""
+            rows.append((ref(r), fmt(val) + taper, "Alpha RD901F 9 mm, %s taper" % ("audio (log)" if taper == "A" else "linear") if panel else "", pkg, tag,
                          {"1": net(e1), "2": net(nodes[2]), "3": net(e3)}, note))
         elif kind in ("NPN_X", "PNP_X"):
             pk, c, b, e = PAIR[r]

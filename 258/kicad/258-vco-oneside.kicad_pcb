@@ -35,15 +35,45 @@
 	)
 	(setup
 		(stackup
-			(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
-			(layer "F.Paste" (type "Top Solder Paste"))
-			(layer "F.Mask" (type "Top Solder Mask") (color "Blue") (thickness 0.01))
-			(layer "F.Cu" (type "copper") (thickness 0.035))
-			(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
-			(layer "B.Cu" (type "copper") (thickness 0.035))
-			(layer "B.Mask" (type "Bottom Solder Mask") (color "Blue") (thickness 0.01))
-			(layer "B.Paste" (type "Bottom Solder Paste"))
-			(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
+			(layer "F.SilkS"
+				(type "Top Silk Screen")
+				(color "White")
+			)
+			(layer "F.Paste"
+				(type "Top Solder Paste")
+			)
+			(layer "F.Mask"
+				(type "Top Solder Mask")
+				(color "Blue")
+				(thickness 0.01)
+			)
+			(layer "F.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "dielectric 1"
+				(type "core")
+				(thickness 1.51)
+				(material "FR4")
+				(epsilon_r 4.5)
+				(loss_tangent 0.02)
+			)
+			(layer "B.Cu"
+				(type "copper")
+				(thickness 0.035)
+			)
+			(layer "B.Mask"
+				(type "Bottom Solder Mask")
+				(color "Blue")
+				(thickness 0.01)
+			)
+			(layer "B.Paste"
+				(type "Bottom Solder Paste")
+			)
+			(layer "B.SilkS"
+				(type "Bottom Silk Screen")
+				(color "White")
+			)
 			(copper_finish "OSP")
 			(dielectric_constraints no)
 		)
@@ -4288,7 +4318,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "1M"
+		(property "Value" "2M"
 			(at 0 -3.5 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -4364,7 +4394,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Origin" "1973"
+		(property "Origin" "new"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -4377,7 +4407,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "trim, HF"
+		(property "Note" "trim, HF (2M: wider range)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -10142,7 +10172,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "220k"
+		(property "Value" "249k"
 			(at 0 -1.65 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -10231,7 +10261,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" ""
+		(property "Note" "220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -14418,7 +14448,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part" "MMBF5485"
+		(property "Part" "MMBF5485 (select Vgs(off) 1.0-3.5 V)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -15206,7 +15236,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "33k"
+		(property "Value" "24k"
 			(at 0 -1.65 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -15282,7 +15312,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Origin" "1973"
+		(property "Origin" "new"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -15295,7 +15325,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "33k Q1 collector to -15"
+		(property "Note" "Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -17541,7 +17571,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "2M7"
+		(property "Value" "470k"
 			(at 0 -1.65 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -17617,7 +17647,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Origin" "new"
+		(property "Origin" "1973"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -17630,7 +17660,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "scaled with the divider impedance; R19 optimum near mid-travel (sim)"
+		(property "Note" "HF comp series R"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -20247,7 +20277,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "6k8"
+		(property "Value" "5k6"
 			(at 0 -1.65 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -20323,7 +20353,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Origin" "1973"
+		(property "Origin" "new"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -20336,7 +20366,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" ""
+		(property "Note" "euro 5.6k: Q6 keeps its current at the TRI negative peak on -12 V (review F-09)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
