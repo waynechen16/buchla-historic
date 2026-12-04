@@ -365,8 +365,9 @@ so=["(footprint \"Standoff_SMT_M3_D5.5_Pin4\"","\t(version 20241229)","\t(genera
     "\t(fp_circle (center 0 0) (end 3.4 0) (stroke (width 0.05) (type solid)) (fill no) (layer \"F.CrtYd\"))",
     "\t(pad \"\" np_thru_hole circle (at 0 0) (size 4.2 4.2) (drill 4.2) (layers \"*.Cu\" \"*.Mask\"))",   # locating pin hole, unplated
     # solder ring D4.7-D6.3 on the standoff side only (0.25 mm bare board around the hole, hole clearance rule); the far side of the
-    # board carries front parts close to the hole. Custom pad: anchor on the ring, the ring itself a stroked circle around the hole
-    "\t(pad \"1\" smd custom (at 2.75 0) (size 0.8 0.8) (layers \"F.Cu\" \"F.Mask\") (options (clearance outline) (anchor circle))",
+    # board carries front parts close to the hole. Custom pad: anchor on the ring, the ring itself a stroked circle around the hole;
+    # paste for a stencil, solid (not thermal) to the rear pour so the ring joins AGND without vias in it (routing review 2026-12-04)
+    "\t(pad \"1\" smd custom (at 2.75 0) (size 0.8 0.8) (layers \"F.Cu\" \"F.Paste\" \"F.Mask\") (zone_connect 2) (options (clearance outline) (anchor circle))",
     "\t\t(primitives (gr_circle (center -2.75 0) (end 0 0) (width 0.8) (fill no))))"]
 (fpd/"Standoff_SMT_M3_D5.5_Pin4.kicad_mod").write_text("\n".join(so+[")"])+"\n")
 pot=fpd/"Potentiometer_Alpha_RD901F-40_Single_Vertical_MP.kicad_mod"

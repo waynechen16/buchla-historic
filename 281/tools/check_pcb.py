@@ -72,8 +72,25 @@ for n,b in B.items():
     z={b.GetLayerName(q.GetFirstLayer()):q.GetFilledArea()/1e12 for q in b.Zones() if nn(q)=="AGND"}
     ok(len(z)==2 and min(z.values())>2500,f"{n}: AGND pours on F and B, mm2 > 2500 each { {k:round(x) for k,x in z.items()} }")
     if ROUTED:
-        P={"+12V","-12V","P12F","N12F"}; v=[nn(t) for t in b.GetTracks() if t.Type()!=pcbnew.PCB_VIA_T and nn(t) in P and t.GetWidth()<pcbnew.FromMM(.6)]
+        P={"+12V","-12V","P12F","N12F"}; RAIL={"V+","V-","VL","VREF"}; v=[nn(t) for t in b.GetTracks() if t.Type()!=pcbnew.PCB_VIA_T and nn(t) in P and t.GetWidth()<pcbnew.FromMM(.6)]
         ok(not v,f"{n}: supply input tracks >= 0.6 mm {sorted(set(v))}")
+        v=[nn(t) for t in b.GetTracks() if t.Type()!=pcbnew.PCB_VIA_T and nn(t) in RAIL and t.GetWidth()<pcbnew.FromMM(.4)]
+        ok(not v,f"{n}: rail tracks V+ V- VL VREF >= 0.4 mm {sorted(set(v))}")
+        v=sorted({nn(t) for t in b.GetTracks() if t.Type()==pcbnew.PCB_VIA_T and (re.search(r"_(INT|QG|QC|TR|ACC)$",nn(t)) or nn(t) in P)})
+        ok(not v,f"{n}: no vias on the integrator / high-impedance nodes (*_INT *_QG *_QC *_TR *_ACC) and the supply inputs {v[:4]}")
+        # guard (SPEC 5.6): other signal copper keeps >= 0.6 mm off the integrator tracks (room for an AGND pour strip between: 0.2 clearance
+        # each side + 0.2 pour; gen_pcb aims at 1.0) except within 1.5 mm of the INT pads, where the neighbouring pins of the OTA / caps leave
+        it=[t for t in b.GetTracks() if t.Type()!=pcbnew.PCB_VIA_T and re.search(r"_INT$",nn(t))]
+        ip=[(p.GetPosition(),nn(p)) for p in b.GetPads() if re.search(r"_INT$",nn(p))]
+        v=set()
+        for t in b.GetTracks():
+            if nn(t) in("AGND","") or re.search(r"_INT$",nn(t)): continue
+            for g in it:
+                if not (t.Type()==pcbnew.PCB_VIA_T or t.GetLayer()==g.GetLayer()): continue
+                near=g.GetEffectiveShape(g.GetLayer()).Collide(t.GetEffectiveShape(g.GetLayer()),pcbnew.FromMM(.6))
+                if near and all(math.dist(XY(t.GetPosition() if t.Type()==pcbnew.PCB_VIA_T else t.GetStart()),XY(q))>1.5 and (t.Type()==pcbnew.PCB_VIA_T or math.dist(XY(t.GetEnd()),XY(q))>1.5) for q,_ in ip):
+                    v.add(f"{nn(t)}~{nn(g)}")
+        ok(not v,f"{n}: integrator tracks guarded (no other signal within 0.6 mm away from the INT pads) {sorted(v)[:4]}")
 # ---------------- control board: panel parts where the panel needs them, nothing hard behind them, no front copper under metal bodies
 C=F["control"]; e=[]
 for r,(k,x,y,a) in FRONT.items():
@@ -99,13 +116,64 @@ for t in B["control"].GetTracks():
     w=pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu) if t.Type()==pcbnew.PCB_VIA_T else t.GetWidth())/2
     if any(inr(p,q,.3+w-.01) for p in pts for q in body): v.append(nn(t))
 ok(not v,f"control: no front signal copper or signal vias under knob / toggle bodies {sorted(set(v))[:4]}")
-# ---------------- decoupling: 100n within 6 mm of its supply pin, 10u filter caps within 20 mm; C434/C435 beside the V+ pin of J31/J32
-tie=dict(TIE); tie.update({"C434":("J31",next(p for (r,p),n in NODE.items() if r=="J31" and n=="V+")),"C435":("J32",next(p for (r,p),n in NODE.items() if r=="J32" and n=="V+"))})
-far=[]; dd=[]
-for c,(ic,pn) in tie.items():
+# ---------------- decoupling (routing review 2026-12-04: straight-line distance passed a 13 mm, 4-via route): the copper path from the
+# cap pad to its supply pin, 100n <= 8 mm, the 1u reference caps <= 12 mm (C3 sits 6.5 mm from R428), 10u <= 25 mm, at most 1 via (10u bulk: 3); and the pin reaches the rest of
+# its net only through the cap (gen_pcb routes cap -> pin first). C434 / C435 beside the V+ pin of J31 / J32: straight line <= 6 mm
+import heapq, collections
+def copper(b,net):
+    """graph of one net's copper: nodes are track ends / via centres (T-junctions split) and 'pad' nodes; edge weight mm"""
+    E=collections.defaultdict(list); vias=set(); segs=[]
+    R_=lambda p:(round(pcbnew.ToMM(p.x),3),round(pcbnew.ToMM(p.y),3))
+    for t in b.GetTracks():
+        if nn(t)!=net: continue
+        if t.Type()==pcbnew.PCB_VIA_T: vias.add(R_(t.GetPosition()))
+        else: segs.append((R_(t.GetStart()),R_(t.GetEnd())))
+    ends={q for s in segs for q in s}|vias
+    for a,c in segs:
+        on=[q for q in ends if q not in(a,c) and abs(math.dist(a,q)+math.dist(q,c)-math.dist(a,c))<.02]
+        pts=sorted([a,c]+on,key=lambda q:math.dist(a,q))
+        for x,y in zip(pts,pts[1:]): E[x].append((y,math.dist(x,y))); E[y].append((x,math.dist(x,y)))
+    PD={}
+    pts=list(set(E)|vias)
+    for p in b.GetPads():
+        if nn(p)!=net: continue
+        k=(p.GetParentFootprint().GetReference(),p.GetNumber()); PD[k]=p
+        for q in pts:
+            if p.HitTest(pcbnew.VECTOR2I(pcbnew.FromMM(q[0]),pcbnew.FromMM(q[1]))): E[k].append((q,0)); E[q].append((k,0))
+    return E,vias,PD
+def route_len(E,vias,a,c,skip=()):
+    D={a:(0,0)}; h=[(0,0,0,a)]; i=1
+    while h:
+        d,nv,_,u=heapq.heappop(h)
+        if u==c: return d,nv
+        if D.get(u,(1e9,))[0]<d: continue
+        for w,L in E[u]:
+            if w in skip: continue
+            x=nv+(isinstance(w[0],float) and w in vias and w!=u)
+            if d+L<D.get(w,(1e9,))[0]: D[w]=(d+L,x); i+=1; heapq.heappush(h,(d+L,x,i,w))
+    return None
+far=[]; dd=[]; byp=[]; G={}
+for c,(ic,pn) in sorted(TIE.items()):
     bc=FPOS[c][0]; assert FPOS[ic][0]==bc,(c,ic)
-    net=NODE[(ic,pn)]; cp=[XY(p.GetPosition()) for p in F[bc][c].Pads() if nn(p)==net]; d=min(math.dist(x,y) for x in cp for y in pads(bc,ic,pn)); dd.append(d)
-    far+=[f"{c}->{ic}.{pn} {d:.1f}"] if d>{"10u":20,"1u":8}.get(NET[c]["value"],6) else []
-ok(not far,f"{len(tie)} decoupling caps near their supply pin (100n <= 6 mm, the 1u reference caps C3 / C424 <= 8 mm, 10u <= 20 mm; median {sorted(dd)[len(dd)//2]:.1f} mm) {far[:4]}")
+    net=NODE[(ic,pn)].lstrip("/"); E,vias,PD=G[(bc,net)] if (bc,net) in G else G.setdefault((bc,net),copper(B[bc],net))
+    cp=[k for k in PD if k[0]==c]; r_=min((route_len(E,vias,k,(ic,pn)) or (1e9,9) for k in cp))
+    dd.append(r_[0]); lim={"10u":25,"1u":12}.get(NET[c]["value"],8)
+    if r_[0]>lim or r_[1]>(3 if NET[c]["value"]=="10u" else 1): far.append(f"{c}->{ic}.{pn} {r_[0]:.1f} mm {r_[1]} vias")
+    # bypass: with the cap's pads (and the copper points inside them) removed, can the pin still reach another pad of the net?
+    sk=set(cp)|{q for k in cp for q,_ in E[k]}
+    seen={(ic,pn)}; st=[(ic,pn)]
+    while st:
+        u=st.pop()
+        for w,_ in E[u]:
+            if w not in seen and w not in sk: seen.add(w); st.append(w)
+    others=[k for k in seen if isinstance(k[0],str) and k!=(ic,pn) and k[0]!=ic]
+    if others and not any(t_[0]==ic and t_[1]==pn for c2,t_ in TIE.items() if c2!=c and c2 in {k[0] for k in others}): byp.append(f"{ic}.{pn} past {c} to {others[0][0]}")
+ok(not far,f"{len(dd)} decoupling caps routed to their supply pin (copper path: 100n <= 8 mm, 1u <= 12 mm, 10u <= 25 mm; <= 1 via, 10u <= 3; median {sorted(dd)[len(dd)//2]:.1f} mm, max {max(dd):.1f}) {far[:4]}")
+ok(not byp,f"supply pins fed only through their decoupling cap (the rail reaches the cap first) {byp[:4]}")
+e=[]
+for c,h in(("C434","J31"),("C435","J32")):
+    pn=next(p for (r,p),n in NODE.items() if r==h and n=="V+"); d=min(math.dist(XY(p.GetPosition()),q) for p in F["control"][c].Pads() if nn(p)=="V+" for q in pads("control",h,pn))
+    if d>6: e.append(f"{c} {d:.1f}")
+ok(not e,f"C434 / C435 within 6 mm of the V+ pins of J31 / J32 {e}")
 print("RESULT:","ALL PASS" if not bad else f"{len(bad)} FAIL")
 sys.exit(bool(bad))

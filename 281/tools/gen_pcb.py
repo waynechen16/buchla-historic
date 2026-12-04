@@ -8,7 +8,10 @@ Placement is not decided here: every footprint goes where docs/281_placement.jso
   main board: all parts on B, sockets J41-J44 and M3 holes MH11/MH12 on F. Plain outline, same size.
 Routing: tools/route.cpp (negotiated-congestion grid router, from 206) on F and B; AGND is poured on both layers, every rear
 SMD ground pad gets a stub and a via (router mode 1). A net that crosses on two header pins (B_OUT, D_OUT, V+, VREF) is
-joined on the main board only: on the control board each pad goes to its nearest header pin (islands, see ISLANDS()).
+joined on the main board only: on the control board each pad goes to the header pin of its own section (islands, see ISLANDS()).
+Net classes (routing review 2026-12-04): supply inputs 0.6 mm, rails V+ V- VL VREF 0.4 mm, signals 0.25 mm; every decoupling cap
+(pcb_front.TIE) is routed to its supply pin first and the rail reaches the pin only through the cap, VREF runs straight from J42 to
+J41; integrator nodes *_INT and the high-impedance nodes stay on one layer with other nets kept 1.0 / 0.6 mm away (soft).
 Options: board=control|main|both (default both), --place-only, pw=N (router keep-apart weight), fc=N (front copper cost).
 Refuses to overwrite a board edited by hand (no --force here: delete the file yourself if you mean it)."""
 import hashlib, json, math, pathlib, re, subprocess, sys, tempfile, time
@@ -48,21 +51,38 @@ def outline(notch):
         nx0,_,nx1,ny1=NOTCH; ins=lambda q:nx0<q[0]<nx1 and q[1]<ny1
         pts+=[(nx0,Y0)]+relief((nx0,ny1),(0,1),(1,0),ins)+relief((nx1,ny1),(1,0),(0,-1),ins)+[(nx1,Y0)]
     return pts+arc(X1-r,Y0+r,270)+arc(X1-r,Y1-r,0)+arc(X0+r,Y1-r,90)
-def ISLANDS(name,pads):
-    """control board: a net on several header pins is joined on the main board, so here every other pad joins only its nearest
-    header pin. pads: [(ref, pin, x, y)] of one net -> list of pad groups that must be connected on this board"""
+SECTION_HDR={"AB":("J31",),"CD":("J32",),"ORAB":("J33",),"ORCD":("J34","J33")}   # which header serves which part of the control board
+def section(ref,net):
+    """the control-board section a part belongs to, from its other nets: channel A/B, C/D, or the OR'S / quadrature block"""
+    for n in sorted({NODE[k].lstrip("/") for k in NODE if k[0]==ref}-{net,"AGND"}):
+        if re.match(r"(QAB|ORAB)",n): return "ORAB"
+        if re.match(r"(QCD|ORCD)",n): return "ORCD"
+        if re.match(r"[AB]_",n): return "AB"
+        if re.match(r"[CD]_",n): return "CD"
+def ISLANDS(name,pads,net=None):
+    """control board: a net on several header pins is joined on the main board, so here every other pad joins one header pin: the
+    one of its own section (channels A/B -> J31, C/D -> J32, OR'S A+B -> J33, C+D -> J34), the nearest one when the section has
+    no pin on this net (C434 / C435, which only touch V+ and AGND). Nearest-only sent five lamps to J31 and D_OUT of the OR'S pot
+    to J32 over the front (routing review 2026-12-04). pads: [(ref, pin, x, y)] of one net -> pad groups to connect on this board"""
     hp=[p for p in pads if p[0] in HDR]
     if name!="control" or len(hp)<2: return [pads]
     g={id(h):[h] for h in hp}
     for p in pads:
-        if p[0] not in HDR: g[id(min(hp,key=lambda h:math.dist(h[2:],p[2:])))].append(p)
+        if p[0] in HDR: continue
+        s=section(p[0],net); want=[h for k in SECTION_HDR.get(s,()) for h in hp if h[0]==k][:1] or hp
+        g[id(min(want,key=lambda h:math.dist(h[2:],p[2:])))].append(p)
     return list(g.values())
 # cost per mm of front copper (rear = 1, a via = 3): the main board's front is its ground reference, so signals stay on the rear
 # and hop to the front only briefly (user 2026-12-04); the control board's front is mostly panel parts anyway. fc=N overrides both
-FCOST={"control":1.3,"main":3.0}
+FCOST={"control":2.0,"main":3.0}                          # control 1.3 -> 2.0: 16-20 mm front runs (review 2026-12-04)
 if "fc" in ARG: FCOST={k:float(ARG["fc"]) for k in FCOST}
-WIDE={"+12V","-12V","P12F","N12F"}
-QUIET=re.compile(r"\w_(QG|TR|ACC|C|CR|INT|IABC|N20|WA|WD|P10|N6)$|^(VLN|VREFN)$"); LOUD=re.compile(r"\w_(PULSE|PJ|T|L|AL|G1|G2|G4|LED)$|^Q(AB|CD)")
+WIDE={"+12V","-12V","P12F","N12F"}; RAIL={"V+","V-","VL","VREF"}
+# quiet: timing, integrator, expo and threshold nodes; loud: comparator outputs (*_C, *_CR: +-11 V edges, were wrongly quiet before
+# the 2026-12-04 review), gates, pulses, lamp drive, quadrature logic. INT: guarded; HIZ: 4.7M / 1M nodes and the C2 switch node
+QUIET=re.compile(r"\w_(QG|QC|TR|ACC|INT|IABC|VB|TP|OP|ON|N20|WA|WD|P10|N6)$|^(VLN|VREFN)$")
+LOUD=re.compile(r"\w_(C|CR|CMP|PULSE|PJ|T|L|AL|G1|G2|G4|LED)$|^Q(AB|CD)")
+INT=re.compile(r"\w_INT$"); HIZ=re.compile(r"\w_(QG|QC|TR|ACC)$")
+NOVIA=lambda n:bool(INT.search(n) or HIZ.search(n) or n in WIDE)       # one layer only: no via on these
 def build(name):
     PCB=K/f"281-{name}.kicad_pcb"; STAMP=K/f".281-{name}_pcb.sha256"
     if PCB.exists() and (not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest()):
@@ -111,15 +131,15 @@ def route(name,b,FP,nets):
             n=q.GetNetname().lstrip("/")
             if n: bynet.setdefault(n,[]).append((r,q.GetNumber(),*XY(q.GetPosition())))
     for n,pads in sorted(bynet.items()):
-        for g in(ISLANDS(name,pads) if n!="AGND" else [pads]): groups.append((n,g))
+        for g in(ISLANDS(name,pads,n) if n!="AGND" else [pads]): groups.append((n,g))
     gi={(r,pn):i for i,(n,g) in enumerate(groups) for r,pn,x,y in g}
-    padl=[]
+    padl=[]; pidx={}
     for r,fp in FP.items():
         for q in fp.Pads():
             bb=q.GetBoundingBox(); x,y=XY(q.GetPosition()); th=q.GetAttribute() in(pcbnew.PAD_ATTRIB_PTH,pcbnew.PAD_ATTRIB_NPTH)
             e=.3 if r.startswith("MH") else 0                # standoff pin hole: 0.25 hole clearance (router keeps 0.21); its ring: mask margin
             if r.startswith("MH") and q.GetAttribute()!=pcbnew.PAD_ATTRIB_NPTH: x,y=XY(fp.GetPosition())   # ring pad anchor sits on the ring
-            padl.append((-1 if r.startswith("MH") else gi.get((r,q.GetNumber()),-1),x,y,pcbnew.ToMM(bb.GetWidth())+e,pcbnew.ToMM(bb.GetHeight())+e,int(q.GetShape()==pcbnew.PAD_SHAPE_CIRCLE),
+            pidx[(r,q.GetNumber())]=len(padl); padl.append((-1 if r.startswith("MH") else gi.get((r,q.GetNumber()),-1),x,y,pcbnew.ToMM(bb.GetWidth())+e,pcbnew.ToMM(bb.GetHeight())+e,int(q.GetShape()==pcbnew.PAD_SHAPE_CIRCLE),
                          1 if th else 0 if q.IsOnLayer(pcbnew.B_Cu) else 2))
     body=[]
     if name=="control":
@@ -130,10 +150,31 @@ def route(name,b,FP,nets):
         for r in FRONT:                                     # jack-axis rule areas (F.Cu, nothing allowed, AGND included): blocked front pads
             for z in FP[r].Zones():
                 if z.GetIsRuleArea(): bb=z.GetBoundingBox(); (x0,y0),(x1,y1)=XY(bb.GetOrigin()),XY(bb.GetEnd()); padl.append((-1,(x0+x1)/2,(y0+y1)/2,x1-x0+.1,y1-y0+.1,1,2))
+    # late: (router net, supply pin pad, decoupling cap pad): the pin joins the rail only through its cap; one cap per pin, the
+    # nearest (R430.2 / R431.2 have a 10u and a 100n); VREF J41 pin through J42's pin, so the reference runs straight up the header column
+    late=[]; seen=set(); pd=lambda c,ic,pn:min(math.dist(XY(a.GetPosition()),XY(q.GetPosition())) for a in FP[c].Pads() for q in FP[ic].Pads() if q.GetNumber()==pn)
+    for c,(ic,pn) in sorted(((c,v) for c,v in TIE.items() if FPOS[c][0]==name),key=lambda kv:pd(kv[0],*kv[1])):
+        if FPOS[c][0]!=name or FPOS[ic][0]!=name or (ic,pn) in seen: continue
+        net=NODE[(ic,pn)]; cp=[k for k in pidx if k[0]==c and NODE.get(k)==net]
+        if not cp or (ic,pn) not in pidx: continue
+        seen.add((ic,pn)); late.append((gi[(ic,pn)],pidx[(ic,pn)],pidx[cp[0]]))
+    vj=[(r,pn) for (r,pn) in pidx if r in("J41","J42") and NODE.get((r,pn),"").lstrip("/")=="VREF"]
+    if len(vj)==2: a_,b_=sorted(vj); late.append((gi[a_],pidx[a_],pidx[b_]))
+    # keep-apart (router adds PW per 0.1 mm cell inside the gap; negative gap = one way: the first net keeps off the second)
+    nm=[n for n,g in groups]; ch=lambda n:n[0] if re.match(r"[A-D]_",n) else None; apart=[]
+    for i,n in enumerate(nm):
+        if n=="AGND" or n.startswith("unconnected-"): continue
+        for j,m in enumerate(nm):
+            if i==j or m==n: continue
+            if INT.search(m): apart.append((i,j,-1.0))                                   # guard: tracks 1.0 mm (a via, 0.6 wide, then ~0.8 mm) off the integrator
+            elif HIZ.search(m) and (n in RAIL or n in WIDE): apart.append((i,j,-0.6))    # supplies away from 4.7M / 1M nodes
+            elif LOUD.search(n) and QUIET.search(m) and ch(n) in(ch(m),None): apart.append((i,j,-0.5))
+    cls=lambda n:1 if n in WIDE else 2 if n in RAIL else 0
     o=[f"{X0} {Y0} {X1} {Y1}","0",str(len(groups))]
-    o+=[f"{int(n in WIDE)} {1 if QUIET.search(n) else 2 if LOUD.search(n) else 0} {2 if n.startswith('unconnected-') or n=='NC' else 1 if n=='AGND' else 0} 0" for n,g in groups]
+    o+=[f"{cls(n)} {1 if QUIET.search(n) else 2 if LOUD.search(n) else 0} {2 if n.startswith('unconnected-') or n=='NC' else 1 if n=='AGND' else 0} {2 if NOVIA(n) else 0}" for n,g in groups]
     o+=[str(len(padl))]+[f"{a} {x:.4f} {y:.4f} {w:.4f} {h:.4f} {c} {f}" for a,x,y,w,h,c,f in padl]
-    o+=[str(len(body))]+[" ".join(f"{v:.3f}" for v in q) for q in body]+["-100 -100 -99 -99","0.3","0","0","0.8","0","0",str(float(ARG.get("pw",6)))]
+    o+=[str(len(body))]+[" ".join(f"{v:.3f}" for v in q) for q in body]+["-100 -100 -99 -99","0.3","0","0","0.8"]
+    o+=[str(len(late))]+[f"{a} {p_} {c_}" for a,p_,c_ in late]+[str(len(apart))]+[f"{a} {c_} {g}" for a,c_,g in apart]+[str(float(ARG.get("pw",6)))]
     tmp=pathlib.Path(tempfile.mkdtemp()); exe=tmp/"route"
     sdk=subprocess.run(["xcrun","--show-sdk-path"],text=True,capture_output=True).stdout.strip()
     subprocess.run(["clang++","-O2","-std=c++17","-isysroot",sdk,f"-I{sdk}/usr/include/c++/v1","-o",str(exe),str(ROOT/"tools/route.cpp")],check=True)
@@ -148,7 +189,7 @@ def route(name,b,FP,nets):
             k=pcbnew.PCB_TRACK(b); k.SetStart(V(float(q[3]),float(q[4]))); k.SetEnd(V(float(q[5]),float(q[6]))); k.SetLayer(LY[int(q[2])]); k.SetWidth(mm(float(q[7]))); k.SetNet(ni); b.Add(k)
 def pour(b,nets,e=.4):
     for layer in(pcbnew.F_Cu,pcbnew.B_Cu):
-        z=pcbnew.ZONE(b); z.SetNet(nets["AGND"]); z.SetLayer(layer); z.SetLocalClearance(mm(.25)); z.SetMinThickness(mm(.25))
+        z=pcbnew.ZONE(b); z.SetNet(nets["AGND"]); z.SetLayer(layer); z.SetLocalClearance(mm(.2)); z.SetMinThickness(mm(.2))   # 0.25 / 0.25 left a ground strip between D_ON and D_OP cut off
         z.SetThermalReliefGap(mm(.3)); z.SetThermalReliefSpokeWidth(mm(.4)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         z.SetZoneName(f"AGND_{b.GetLayerName(layer)}"); ol=z.Outline(); ol.NewOutline()
         for x,y in((X0+e,Y0+e),(X1-e,Y0+e),(X1-e,Y1-e),(X0+e,Y1-e)): q=V(x,y); ol.Append(q.x,q.y)
@@ -182,16 +223,6 @@ def tidy(b,nets):
                 if not any(isl.Collide(q.GetPosition(),q.GetBoundingRadius()+mm(.05)) for q in th): print("  pour island without a way to the other layer at",XY(f.Outline(i).CPoint(0)))
                 continue
             v=pcbnew.PCB_VIA(b); v.SetPosition(a.Outline(0).CPoint(0)); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets["AGND"]); b.Add(v); added+=1
-    # standoff rings (rear SMD, AGND): a via on the ring itself into the front pour, where the front fill is 0.35 mm deep
-    for fp in b.GetFootprints():
-        if not fp.GetReference().startswith("MH") or not fp.IsFlipped(): continue
-        c=XY(fp.GetPosition()); f=pcbnew.SHAPE_POLY_SET(FL(pcbnew.F_Cu)); f.Deflate(mm(.35),pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS,mm(.01)); k=0
-        for i in range(36):
-            q=V(c[0]+2.75*math.cos(math.radians(i*10)),c[1]+2.75*math.sin(math.radians(i*10)))
-            if f.Contains(q) and all(math.dist(XY(q),XY(u.GetPosition()))>1.0 for u in b.GetTracks() if u.Type()==pcbnew.PCB_VIA_T):
-                v=pcbnew.PCB_VIA(b); v.SetPosition(q); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets["AGND"]); b.Add(v); k+=1
-                if k==2: break
-        assert k, f"{fp.GetReference()}: no spot on the ring for a via into the front pour"
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     # pieces that each have a via can still form a closed group (a front island and two rear islands joined only to each other):
     # find the AGND copper groups and give every group apart from the main one a via into the main group's pour on the other layer
