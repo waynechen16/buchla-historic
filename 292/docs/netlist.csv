@@ -10,16 +10,16 @@ RV8,20k trim,1977,1=T_A;2=X_A;3=X_A,"20k cermet trimmer, SMD 4 mm, top adjust",B
 R10,4k7,1977,1=X_A;2=LGND,1% 0603,
 D1,1N5228B,1977,A=X_A;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R11,330 (1977: 470),1977,1=DRV_A;2=LK_A,1% 1206 >=0.25W (output short / inrush / LED current),
-VC1,VTL5C3/2,1977,1=LK_A;2=X_A;3=BUF_A;4=NA_A;5=NB_A,"dual-LDR vactrol, one LED; match 4 (SPEC 7.1)",Xvive VTL5C3/2
+VC1,VTL5C3/2,1977,1=LK_A;2=X_A;3=BUF_A;4=NA_A;5=NB_A,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
 C3,1u,1977,1=INJ_A;2=INC_A,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R13,100k,1977,1=INJ_A;2=AGND,1% 0603,
 R12,100k,1977,1=INC_A;2=AGND,1% 0603,
 R14,15k,1977,1=BUF_A;2=FB7_A,1% 0603,
 R15,15k,1977,1=FB7_A;2=SG_A,1% 0603,
-C6,220p,1977,1=NA_A;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
-C4,4n7,1977,1=NA_A;2=C4S_A,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C6,220p,1977,1=NA_A;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C221J5GACTU
+C4,4n7,1977,1=NA_A;2=C4S_A,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C472J5GACTU
 R16,10k,1977,1=NB_A;2=SS_A,1% 0603,
-C5,910p,1977,1=NB_A;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C5,910p,1977,1=NB_A;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C911J5GACTU
 R26,4M7,1977,1=NB_A;2=AGND,1% 0603,
 R25,10k,1977,1=OUT_A;2=FB8_A,1% 0603,
 R27,1k,1977,1=OUT_A;2=OJ_A,1% 1206 >=0.25W (output short / inrush / LED current),
@@ -29,7 +29,7 @@ C130,100p,alt,1=SUM_A;2=DRV_A,C0G/NP0 50V 0603,
 C131,100p,alt,1=BUF_A;2=FB7_A,C0G/NP0 50V 0603,
 C132,22p,new,1=OUT_A;2=FB8_A,C0G/NP0 50V 0603,
 D130,1N4148W,new,A=DRV_A;K=SUM_A,"SOD-123, low leakage",1N4148W
-SW1,SPDT on-off-on,new,1=LP_A;2=VL;3=GATE_A,"sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)",
+SW1,SPDT on-off-on,new,1=LP_A;2=VL;3=GATE_A,"sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)",Dailywell 2MS3T1B1M2QES
 R130,10k,new,1=LP_A;2=LGND,1% 0603,
 R131,10k,new,1=GATE_A;2=LGND,1% 0603,
 R132,1k5,new,1=LP_A;2=LPL_A,1% 0603,
@@ -51,16 +51,16 @@ RV38,20k trim,1977,1=T_B;2=X_B;3=X_B,"20k cermet trimmer, SMD 4 mm, top adjust",
 R40,4k7,1977,1=X_B;2=LGND,1% 0603,
 D31,1N5228B,1977,A=X_B;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R41,330 (1977: 470),1977,1=DRV_B;2=LK_B,1% 1206 >=0.25W (output short / inrush / LED current),
-VC2,VTL5C3/2,1977,1=LK_B;2=X_B;3=BUF_B;4=NA_B;5=NB_B,"dual-LDR vactrol, one LED; match 4 (SPEC 7.1)",Xvive VTL5C3/2
+VC2,VTL5C3/2,1977,1=LK_B;2=X_B;3=BUF_B;4=NA_B;5=NB_B,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
 C33,1u,1977,1=INJ_B;2=INC_B,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R43,100k,1977,1=INJ_B;2=AGND,1% 0603,
 R42,100k,1977,1=INC_B;2=AGND,1% 0603,
 R44,15k,1977,1=BUF_B;2=FB7_B,1% 0603,
 R45,15k,1977,1=FB7_B;2=SG_B,1% 0603,
-C36,220p,1977,1=NA_B;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
-C34,4n7,1977,1=NA_B;2=C4S_B,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C36,220p,1977,1=NA_B;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C221J5GACTU
+C34,4n7,1977,1=NA_B;2=C4S_B,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C472J5GACTU
 R46,10k,1977,1=NB_B;2=SS_B,1% 0603,
-C35,910p,1977,1=NB_B;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C35,910p,1977,1=NB_B;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C911J5GACTU
 R56,4M7,1977,1=NB_B;2=AGND,1% 0603,
 R55,10k,1977,1=OUT_B;2=FB8_B,1% 0603,
 R57,1k,1977,1=OUT_B;2=OJ_B,1% 1206 >=0.25W (output short / inrush / LED current),
@@ -70,7 +70,7 @@ C133,100p,alt,1=SUM_B;2=DRV_B,C0G/NP0 50V 0603,
 C134,100p,alt,1=BUF_B;2=FB7_B,C0G/NP0 50V 0603,
 C135,22p,new,1=OUT_B;2=FB8_B,C0G/NP0 50V 0603,
 D133,1N4148W,new,A=DRV_B;K=SUM_B,"SOD-123, low leakage",1N4148W
-SW2,SPDT on-off-on,new,1=LP_B;2=VL;3=GATE_B,"sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)",
+SW2,SPDT on-off-on,new,1=LP_B;2=VL;3=GATE_B,"sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)",Dailywell 2MS3T1B1M2QES
 R134,10k,new,1=LP_B;2=LGND,1% 0603,
 R135,10k,new,1=GATE_B;2=LGND,1% 0603,
 R136,1k5,new,1=LP_B;2=LPL_B,1% 0603,
@@ -92,16 +92,16 @@ RV68,20k trim,1977,1=T_C;2=X_C;3=X_C,"20k cermet trimmer, SMD 4 mm, top adjust",
 R70,4k7,1977,1=X_C;2=LGND,1% 0603,
 D61,1N5228B,1977,A=X_C;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R71,330 (1977: 470),1977,1=DRV_C;2=LK_C,1% 1206 >=0.25W (output short / inrush / LED current),
-VC3,VTL5C3/2,1977,1=LK_C;2=X_C;3=BUF_C;4=NA_C;5=NB_C,"dual-LDR vactrol, one LED; match 4 (SPEC 7.1)",Xvive VTL5C3/2
+VC3,VTL5C3/2,1977,1=LK_C;2=X_C;3=BUF_C;4=NA_C;5=NB_C,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
 C63,1u,1977,1=INJ_C;2=INC_C,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R73,100k,1977,1=INJ_C;2=AGND,1% 0603,
 R72,100k,1977,1=INC_C;2=AGND,1% 0603,
 R74,15k,1977,1=BUF_C;2=FB7_C,1% 0603,
 R75,15k,1977,1=FB7_C;2=SG_C,1% 0603,
-C66,220p,1977,1=NA_C;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
-C64,4n7,1977,1=NA_C;2=C4S_C,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C66,220p,1977,1=NA_C;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C221J5GACTU
+C64,4n7,1977,1=NA_C;2=C4S_C,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C472J5GACTU
 R76,10k,1977,1=NB_C;2=SS_C,1% 0603,
-C65,910p,1977,1=NB_C;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C65,910p,1977,1=NB_C;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C911J5GACTU
 R86,4M7,1977,1=NB_C;2=AGND,1% 0603,
 R85,10k,1977,1=OUT_C;2=FB8_C,1% 0603,
 R87,1k,1977,1=OUT_C;2=OJ_C,1% 1206 >=0.25W (output short / inrush / LED current),
@@ -111,7 +111,7 @@ C136,100p,alt,1=SUM_C;2=DRV_C,C0G/NP0 50V 0603,
 C137,100p,alt,1=BUF_C;2=FB7_C,C0G/NP0 50V 0603,
 C138,22p,new,1=OUT_C;2=FB8_C,C0G/NP0 50V 0603,
 D136,1N4148W,new,A=DRV_C;K=SUM_C,"SOD-123, low leakage",1N4148W
-SW3,SPDT on-off-on,new,1=LP_C;2=VL;3=GATE_C,"sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)",
+SW3,SPDT on-off-on,new,1=LP_C;2=VL;3=GATE_C,"sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)",Dailywell 2MS3T1B1M2QES
 R138,10k,new,1=LP_C;2=LGND,1% 0603,
 R139,10k,new,1=GATE_C;2=LGND,1% 0603,
 R140,1k5,new,1=LP_C;2=LPL_C,1% 0603,
@@ -133,16 +133,16 @@ RV98,20k trim,1977,1=T_D;2=X_D;3=X_D,"20k cermet trimmer, SMD 4 mm, top adjust",
 R100,4k7,1977,1=X_D;2=LGND,1% 0603,
 D91,1N5228B,1977,A=X_D;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R101,330 (1977: 470),1977,1=DRV_D;2=LK_D,1% 1206 >=0.25W (output short / inrush / LED current),
-VC4,VTL5C3/2,1977,1=LK_D;2=X_D;3=BUF_D;4=NA_D;5=NB_D,"dual-LDR vactrol, one LED; match 4 (SPEC 7.1)",Xvive VTL5C3/2
+VC4,VTL5C3/2,1977,1=LK_D;2=X_D;3=BUF_D;4=NA_D;5=NB_D,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
 C93,1u,1977,1=INJ_D;2=INC_D,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R103,100k,1977,1=INJ_D;2=AGND,1% 0603,
 R102,100k,1977,1=INC_D;2=AGND,1% 0603,
 R104,15k,1977,1=BUF_D;2=FB7_D,1% 0603,
 R105,15k,1977,1=FB7_D;2=SG_D,1% 0603,
-C96,220p,1977,1=NA_D;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
-C94,4n7,1977,1=NA_D;2=C4S_D,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C96,220p,1977,1=NA_D;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C221J5GACTU
+C94,4n7,1977,1=NA_D;2=C4S_D,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C472J5GACTU
 R106,10k,1977,1=NB_D;2=SS_D,1% 0603,
-C95,910p,1977,1=NB_D;2=AGND,"C0G/NP0 50V 1206, 2% (sets the tone)",
+C95,910p,1977,1=NB_D;2=AGND,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C911J5GACTU
 R116,4M7,1977,1=NB_D;2=AGND,1% 0603,
 R115,10k,1977,1=OUT_D;2=FB8_D,1% 0603,
 R117,1k,1977,1=OUT_D;2=OJ_D,1% 1206 >=0.25W (output short / inrush / LED current),
@@ -152,7 +152,7 @@ C139,100p,alt,1=SUM_D;2=DRV_D,C0G/NP0 50V 0603,
 C140,100p,alt,1=BUF_D;2=FB7_D,C0G/NP0 50V 0603,
 C141,22p,new,1=OUT_D;2=FB8_D,C0G/NP0 50V 0603,
 D139,1N4148W,new,A=DRV_D;K=SUM_D,"SOD-123, low leakage",1N4148W
-SW4,SPDT on-off-on,new,1=LP_D;2=VL;3=GATE_D,"sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)",
+SW4,SPDT on-off-on,new,1=LP_D;2=VL;3=GATE_D,"sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)",Dailywell 2MS3T1B1M2QES
 R142,10k,new,1=LP_D;2=LGND,1% 0603,
 R143,10k,new,1=GATE_D;2=LGND,1% 0603,
 R144,1k5,new,1=LP_D;2=LPL_D,1% 0603,
@@ -163,18 +163,18 @@ J10,3.5mm jack,new,T=INJ_D;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398
 J11,3.5mm jack,new,T=CVJ_D;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J12,3.5mm jack,new,T=OJ_D;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J18,3.5mm jack,new,T=OJ2_D;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
-U1,TL074H,new,4=V+;11=V-;1=DRV_A;2=SUM_A;3=NI9_A;5=INB_A;6=FB7_A;7=BUF_A;8=OUT_A;9=FB8_A;10=NB_A;12=AGND;13=SPARE1;14=SPARE1,SOIC-14; JFET input required (4.7M at IC8 input),TL074HIDR
-U2,TL074H,new,4=V+;11=V-;1=DRV_B;2=SUM_B;3=NI9_B;5=INB_B;6=FB7_B;7=BUF_B;8=OUT_B;9=FB8_B;10=NB_B;12=AGND;13=SPARE2;14=SPARE2,SOIC-14; JFET input required (4.7M at IC8 input),TL074HIDR
-U3,TL074H,new,4=V+;11=V-;1=DRV_C;2=SUM_C;3=NI9_C;5=INB_C;6=FB7_C;7=BUF_C;8=OUT_C;9=FB8_C;10=NB_C;12=AGND;13=SPARE3;14=SPARE3,SOIC-14; JFET input required (4.7M at IC8 input),TL074HIDR
-U4,TL074H,new,4=V+;11=V-;1=DRV_D;2=SUM_D;3=NI9_D;5=INB_D;6=FB7_D;7=BUF_D;8=OUT_D;9=FB8_D;10=NB_D;12=SUMP;13=SUMN;14=ALLO,SOIC-14; JFET input required (4.7M at IC8 input),TL074HIDR
+U1,TL074H,new,4=V+;11=V-;1=DRV_A;2=SUM_A;3=NI9_A;5=INB_A;6=FB7_A;7=BUF_A;8=OUT_A;9=FB8_A;10=NB_A;12=AGND;13=SPARE1;14=SPARE1,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
+U2,TL074H,new,4=V+;11=V-;1=DRV_B;2=SUM_B;3=NI9_B;5=INB_B;6=FB7_B;7=BUF_B;8=OUT_B;9=FB8_B;10=NB_B;12=AGND;13=SPARE2;14=SPARE2,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
+U3,TL074H,new,4=V+;11=V-;1=DRV_C;2=SUM_C;3=NI9_C;5=INB_C;6=FB7_C;7=BUF_C;8=OUT_C;9=FB8_C;10=NB_C;12=AGND;13=SPARE3;14=SPARE3,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
+U4,TL074H,new,4=V+;11=V-;1=DRV_D;2=SUM_D;3=NI9_D;5=INB_D;6=FB7_D;7=BUF_D;8=OUT_D;9=FB8_D;10=NB_D;12=SUMP;13=SUMN;14=ALLO,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
 R124,10k,1977,1=SUMN;2=AGND,1% 0603,
 R128,30k,1977,1=ALLO;2=SUMN,1% 0603,
 R126,1k,1977,1=ALLO;2=ALLJ,1% 1206 >=0.25W (output short / inrush / LED current),
 J13,3.5mm jack,new,T=ALLJ;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
-U5,DG412,new,1=GATE_A;2=AGND;3=SG_A;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_A;10=OUT_A;11=SC_A;12=VL;13=V+;14=SS_A;15=AGND;16=GATE_A,"SOIC-16, on = logic high, VL = +5 V",DG412DY (Renesas/Vishay/Maxim)
-U6,DG412,new,1=GATE_B;2=AGND;3=SG_B;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_B;10=OUT_B;11=SC_B;12=VL;13=V+;14=SS_B;15=AGND;16=GATE_B,"SOIC-16, on = logic high, VL = +5 V",DG412DY (Renesas/Vishay/Maxim)
-U7,DG412,new,1=GATE_C;2=AGND;3=SG_C;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_C;10=OUT_C;11=SC_C;12=VL;13=V+;14=SS_C;15=AGND;16=GATE_C,"SOIC-16, on = logic high, VL = +5 V",DG412DY (Renesas/Vishay/Maxim)
-U8,DG412,new,1=GATE_D;2=AGND;3=SG_D;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_D;10=OUT_D;11=SC_D;12=VL;13=V+;14=SS_D;15=AGND;16=GATE_D,"SOIC-16, on = logic high, VL = +5 V",DG412DY (Renesas/Vishay/Maxim)
+U5,DG412,new,1=GATE_A;2=AGND;3=SG_A;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_A;10=OUT_A;11=SC_A;12=VL;13=V+;14=SS_A;15=AGND;16=GATE_A,"SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)",Vishay DG412DY-T1-E3
+U6,DG412,new,1=GATE_B;2=AGND;3=SG_B;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_B;10=OUT_B;11=SC_B;12=VL;13=V+;14=SS_B;15=AGND;16=GATE_B,"SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)",Vishay DG412DY-T1-E3
+U7,DG412,new,1=GATE_C;2=AGND;3=SG_C;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_C;10=OUT_C;11=SC_C;12=VL;13=V+;14=SS_C;15=AGND;16=GATE_C,"SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)",Vishay DG412DY-T1-E3
+U8,DG412,new,1=GATE_D;2=AGND;3=SG_D;4=V-;5=AGND;6=AGND;7=AGND;8=AGND;9=LP_D;10=OUT_D;11=SC_D;12=VL;13=V+;14=SS_D;15=AGND;16=GATE_D,"SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)",Vishay DG412DY-T1-E3
 J14,2x5 Eurorack power,new,1=-12V;2=-12V;3=PGND;4=PGND;5=PGND;6=PGND;7=PGND;8=PGND;9=+12V;10=+12V,,
 D142,B5819W,new,A=+12V;K=P12F,Schottky 40V 1A SOD-123,B5819W
 D143,B5819W,new,A=N12F;K=-12V,Schottky 40V 1A SOD-123,B5819W
@@ -184,7 +184,7 @@ C142,22u,new,1=V+;2=PGND,aluminium electrolytic 25V+ SMD 5x5.4 (part to choose),
 C143,22u,new,1=PGND;2=V-,aluminium electrolytic 25V+ SMD 5x5.4 (part to choose),
 R148,0R,new,1=AGND;2=PGND,0R 0603 net tie,
 R149,0R,new,1=LGND;2=PGND,0R 0603 net tie,
-U9,78L05,new,1=VL;2=LGND;3=V+,SOT-89,78L05
+U9,78L05,new,1=VL;2=LGND;3=V+,"SOT-89: 1 OUT, 2 GND (tab), 3 IN (ST DS0424; JLCPCB C42738, G-09)",ST L78L05ABUTR
 C144,1u,new,1=V+;2=LGND,X7R 25V 0603,
 C145,1u,new,1=VL;2=LGND,X7R 25V 0603,
 C146,100n,new,1=V+;2=AGND,X7R 50V 0603,

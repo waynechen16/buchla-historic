@@ -110,12 +110,14 @@ IC8 輸出 ─ R29 33k ─► ALL 加法器（IC13 非反相，R124 10k / R128 3
 
 R8 的範圍可涵蓋 Eurorack 8 V 包絡與 Buchla 10 V 包絡。
 
-膝點後全開電流（LED 壓降取 1.9 V）：
+膝點後全開電流（LED 壓降取 1.9 V；2026-12-04 G-07/G-08 依資料表重算見表下）：
 
 | 電源 | R11 = 470 | 330 | 270 |
 |---|---|---|---|
 | ±15V（原機） | 16.4 mA | 23.3 | 28.5 |
 | ±12V | 10.0 mA | **14.2** | 17.4 |
+
+依資料表重算（2026-12-04，G-07/G-08）：VTL5C3/2 LED 壓降 20 mA 時 1.65 V typ / 2.0 V max（[PerkinElmer VTL5C2/2, 5C3/2 資料表](https://www.farnell.com/datasheets/232545.pdf)）；TL074H 吸 15 mA 時離 −11.5 V 軌多遠，TI 資料表沒給（只給 2 kΩ 負載 0.5 V typ / 1.03 V max），仍以 IC9 輸出 −10.5 V 估。R11 330 Ω 時全開 **15.0 mA**（Vf 2.0 V 時 13.9 mA），原機約 16–17 mA。Gemini 估的 15.5–16.7 mA 假設輸出擺到 −10.8 V，資料表無法證實。**打樣時量** V(DRV) 與 I_LED（單通道與四通道全開、熱機後）。不要把 R11 再調低到 330 Ω 以下：TL074H 短路電流 typ 只有 ±26 mA。
 
 OFFSET 旋鈕：原機 +15 V 經 150 k，等效 CV 最大 10 V（= 膝點附近）。±12V 時只剩 8 V，**到不了 9 V 膝點**，因此 R2 改 120 k（最大等效 10 V）；V+ 經 D142 與 R146 再少約 0.4 V，最差 11.0 V，2026-12-04 再改 **110 k**（G-06），V+ 11.0 V 時仍到 10 V（`check_292` 用最差 V+ 檢查）。
 
@@ -125,7 +127,7 @@ OFFSET 旋鈕：原機 +15 V 經 150 k，等效 CV 最大 10 V（= 膝點附近�
 |---|---|---|---|
 | 1 k | 0 dB / 96 kHz / +1.3 dB | 0 / 82 kHz | **+4.4** / 73 kHz |
 | 3 k | 0 / 33 kHz / +1.4 | 0 / 28 kHz | +1.9 / 39 kHz |
-| 6 k（VTL5C3/2 @0.5 mA） | 0 / 16 kHz / +1.4 | 0 / 14 kHz | −0.8 / 28 kHz |
+| 6 k（VTL5C3/2 約 7 mA） | 0 / 16 kHz / +1.4 | 0 / 14 kHz | −0.8 / 28 kHz |
 | 10 k | 0 / 10 kHz / +1.4 | 0 / 8.3 kHz | −3.5 / 23 kHz |
 | 100 k | −0.4 / 1.0 kHz / +1.3 | −0.4 / 860 Hz | −20 / 10 kHz |
 | 1 M | −3.1 / 104 Hz / +0.3 | −3.1 / 118 Hz | −40 / 1.5 kHz |
@@ -135,20 +137,21 @@ OFFSET 旋鈕：原機 +15 V 經 150 k，等效 CV 最大 10 V（= 膝點附近�
 - 全暗（10 MΩ）時 1 kHz：LOPASS −85 dB、COMBO −58 dB、GATE −77 dB。COMBO 最差，因為只靠 R26 4.7 M 分壓與電容；實際 vactrol 熄燈一段時間後暗阻遠高於 10 MΩ。
 - ALL：每通道到 ALL 為 0.00 dB、同相，不漏到其他通道輸出。輸入阻抗 1 kHz 50 k。
 - GATE 全開時增益取決於 vactrol 的導通電阻：R_on ≈ 5 k 時約 0 dB；更低就 > 0 dB。
-- **餘裕**：GATE 模式 IC7 增益 2。TL074 在 ±12V 約可擺 ±10.5 V，輸入超過約 ±5.2 V 就會在 IC7 削波。原機 ±15V 時可到約 ±6.7 V。見 §8-4。
+- **餘裕**：GATE 模式 IC7 增益 2。TL074H 輸出 10 kΩ 負載時離軌 0.1–0.21 V（TI SLOS080W），電源經 D142／D143 後約 ±11.5 V，可擺約 ±11.3 V，輸入超過約 **±5.65 V** 就會在 IC7 削波（G-07；舊版以 ±10.5 V 估為 ±5.2 V）。原機 ±15V 時可到約 ±6.7 V。見 §8-4。
+- **Vactrol 實際工作點**（[PerkinElmer VTL5C2/2, 5C3/2 資料表](https://www.farnell.com/datasheets/232545.pdf) 曲線，G-08）：0.5 mA 約 100 kΩ、1 mA 約 55 kΩ（資料表 typ；1 mA 以下個體差異大，可能更高）、約 7 mA 6 kΩ、15 mA 約 3–4 kΩ、40 mA 約 2 kΩ（表上印「2 Ω」是誤植，曲線為 2 kΩ）。所以膝點（約 0.9 mA）前 LDR 仍在 55 kΩ 以上，GATE 約 −15 dB；濾波器上段與 GATE 最後約 16 dB 都發生在稽納軟膝區（1–15 mA）。全開 15 mA 時 3–4 kΩ，GATE 約 0 至 +2 dB。
 
 ## 5. Eurorack 改動（原設計 → 本案 → 理由）
 
 | 項目 | 292C | 本案 | 理由 |
 |---|---|---|---|
 | 電源 | ±15V、+5V、P12 | ±12V、2×5；Schottky + **2.2 Ω** + **22 µF**（系列慣例是 10 Ω + 10 µF） | Eurorack；−12 V 滿載約 79 mA，10 Ω 會掉 0.8 V（§10 F5；292B 原機用 2.2 Ω） |
-| R11（LED 限流） | 470 Ω | **330 Ω，1206** | ±12V 下全開電流維持約 14 mA（原機約 16 mA；VTL5C3/2 LED 上限 40 mA）；約 65 mW，用 1206（§10 F10） |
+| R11（LED 限流） | 470 Ω | **330 Ω，1206** | ±12V 下全開電流約 15 mA（§4.1；原機約 16 mA；VTL5C3/2 LED 上限 40 mA）；約 75 mW，用 1206（§10 F10） |
 | R1/R2（OFFSET） | 10 k 由 +15 V；150 k | 10 k 由 +12 V；**110 k**（G-06） | 旋鈕仍可單獨全開 |
 | 模式切換 | LF13331（已停產）由 P12 / 面板邏輯控制 | 撥桿 → 類比開關（§5.3） | LF13331 停產；不把高阻抗的節點 A/B 拉到面板 |
 | 遙控 | Buchla 300 遙控、local/remote 按鈕 | 移除 | 3U 系統沒有 300 |
 | 模式燈 | 74LS05 → LED 到 +5 V | 由撥桿邏輯線直接驅動 LED（各串電阻） | 不需 +5V 與 TTL |
 | 地 | `o`/`a` 與 `N` | `AGND` / `LGND`，只在 J（電源座）匯合 | LED 電流（每聲道最多約 14 mA，打擊時是脈衝）不流過音訊地 |
-| Op-amp | TL082/084（IC7、IC8、IC9 ×4 + IC13） | TL074H ×4（13 段，剩 3 段） | 與 206 相同；IC8 輸入有 4.7 M，**必須是 JFET 輸入** |
+| Op-amp | TL082/084（IC7、IC8、IC9 ×4 + IC13） | TL074H ×4（13 段，剩 3 段） | 與 206 相同；IC8 輸入有 4.7 M，必須是 FET 輸入。TL07xH 是新晶粒（TI 產品頁標 CMOS）：輸入偏壓 1 pA typ / 120 pA max、不會相位反轉、共模範圍 V− + 1.5 V 到 V+、輸入對兩軌有二極體鉗位（上限 ±10 mA）、雜訊 37 nV/√Hz @1 kHz（舊 TL074 18 nV/√Hz，開閘雜訊高約 6 dB）、GBW 5.25 MHz、短路電流 ±26 mA（[TI SLOS080W](https://www.ti.com/lit/ds/symlink/tl074h.pdf)，G-07）。若寧可要低雜訊，舊 TL074IDR 腳位相容，但輸出少擺約 1.5 V，LED 全開電流降到約 13.5 mA |
 | 穩定性 | — | R25 ‖ 22 pF；IC9、IC7 回授各 100 pF | §2 #2、#3 |
 | 輸入插孔 | — | SIG IN 未插時接地；CV IN 未插時接地 | 避免雜訊 |
 | IC7 輸入 | C3 直接進 op-amp | C3 / R12 節點（INC）經 **2.2 k**（R150 起，G-12）進 IC7 + | 熱插拔、模組未上電時限制輸入鉗位電流（§10 F6） |
@@ -164,7 +167,7 @@ OFFSET 旋鈕：原機 +15 V 經 150 k，等效 CV 最大 10 V（= 膝點附近�
 
 ### 5.1 不改的部分
 
-C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，這三顆決定音色，±2%）、R3/C1 加速網路、D1 1N5228B（3.9 V）、R26 4.7 M、R29 33 k 加法器全部照原圖。
+C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G，這三顆決定音色；±2% 料源少，2026-12-04 G-09 放寬為 ±5%，有貨就用 ±1%：vactrol 本身差 ±15–30%，5% 只移截止頻率 < 3%）、R3/C1 加速網路、D1 1N5228B（3.9 V）、R26 4.7 M、R29 33 k 加法器全部照原圖。
 
 ### 5.2 模式切換
 
@@ -189,7 +192,7 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 
 - **16 HP**（同 Tiptop 292t）。
 - 依系列慣例：復刻原機比例與文字、不放 Buchla 商標。
-- 插孔、撥桿、旋鈕沿用 206 用過的零件系列（WQP518MA、Dailywell 2MS1…）。
+- 插孔、撥桿、旋鈕沿用 206 用過的零件系列（WQP518MA、Dailywell 2M…）。撥桿要 **2MS3**（SPDT ON-OFF-ON），2MS1 是 ON-NONE-ON，會少掉 COMBO（G-09）。
 
 ## 7. Vactrol 與待查證
 
@@ -200,7 +203,7 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 | 選項 | 現況（2026-11 查） | 評估 |
 |---|---|---|
 | Excelitas / PerkinElmer **VTL5C3/2** | 約 2015 年停產（[Holmes](https://richardsholmes.com/topics/synth/vactrol-information/)、[Farnell](https://no.farnell.com/en-NO/excelitas-tech/vtl5c2/optocoupler-single-channel/dp/1652518)）；只剩 NOS（如 [Reverb](https://reverb.com/item/60668553-8x-perkin-elmer-excelitas-vactrol-vtl5c3-2-nos-for-lpg-qmmg-buchla-music-easel-292-etc)） | 原廠規格，貴，真偽要自行判斷 |
-| **Xvive VTL5C3/2**（復刻） | 量產中，約 €10／顆（[Banzai](https://www.banzaimusic.com/xvive/?sort=price)），Thonk、SynthCube 有賣 | **建議**。資料表：0.5 mA 時約 6 kΩ、暗阻 ≥10 MΩ、上升 3 ms、降到 100 kΩ 50 ms。有人指出 Xvive 各型號共用同一張時間曲線，時間數據不可全信 |
+| **Xvive VTL5C3/2**（復刻） | 量產中，約 €10／顆（[Banzai](https://www.banzaimusic.com/xvive/?sort=price)），Thonk、SynthCube 有賣 | **建議**。規格（PerkinElmer 原廠 [PerkinElmer VTL5C2/2, 5C3/2 資料表](https://www.farnell.com/datasheets/232545.pdf)，Xvive 復刻照抄）：1 mA 時 55 kΩ typ、40 mA 約 2 kΩ、10 秒後暗阻 ≥10 MΩ、上升到 63% 3 ms、降到 100 kΩ ≤50 ms；LED 1.65 V typ / 2.0 V max @20 mA、上限 40 mA、反向崩潰 3.0 V；腳 1 = LED−（本體有陰極標記）、腳 2 = LED+，與 KiCad `VTL5Cx2` 一致；本體長 9.1–9.9 mm、LDR 腳徑 0.51 mm。（舊版寫「0.5 mA 時約 6 kΩ」是錯的，G-08。）有人指出 Xvive 各型號共用同一張時間曲線，時間數據不可全信 |
 | 2 × VTL5C3（單 LDR） | Xvive / Coolaudio 有 | 可用（Thomas White 版即如此，兩顆 LED 串聯），配對工作加倍；LED 串聯多 1.9 V 壓降，±12V 下全開電流變小 |
 | VTL5C4 | 有 | **不可用**：暗阻只有 2 MΩ、衰減 1.5 s |
 | Advanced Photonix NSL-32SR3 | DigiKey 有現貨 | 不建議：衰減約 10 ms，太快，沒有 LPG 的尾巴 |
@@ -209,7 +212,7 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 | 淘寶 CXD「XL-VTL5C3/2」（國產仿製） | 2026-12-04 查：深圳新雷时代实体店 [商品 558172349778](https://item.taobao.com/item.htm?id=558172349778) ¥20／顆；诚鑫达科技实体店「CXD5C3 … 3/2」¥12 | 沒有原廠 Xvive。外形圖：本體 12.4 mm、截面 7.5 × 10.5 mm、腳徑 0.5 mm（0.9 mm 孔可用）；無特性曲線。¥2 的「VTL5C DIP-4」不是 VTL5C 封裝，不要買。若要試，買 8–10 顆挑 4 顆，並另買幾顆 Xvive 比對衰減尾巴 |
 
 - 光敏電阻含鎘：RoHS 對專業音訊光耦的豁免（Annex III 第 40 項）2013 年底到期，**含鎘 vactrol 不能在 EU 以 RoHS 合規產品販售**（Tiptop 因此另出無 vactrol 的 292t RHS）。本案是自用／開源硬體，不受影響，但 README 要註明。
-- **配對**：建議買 6–8 顆挑 4 顆。量法：LED 串電阻定電流，量兩顆 LDR 在 0.1 / 1 / 10 mA 的阻值（LED 會熱漂，取剛通電的值，Roman 的方法），再量關燈後降到 100 kΩ 的時間。同一顆的兩個 LDR 也要相近（決定 Sallen-Key 的 Q）。
+- **配對**：建議買 6–8 顆挑 4 顆，用 IC 座或單排圓孔座裝（0.9 mm 孔可插，G-01），壞的或漂的可以換。量法：LED 串電阻定電流，量兩顆 LDR 在 0.5 / 1 / 15 mA 的阻值（LED 會熱漂，取剛通電的值，Roman 的方法），再量關燈後回到 100 kΩ 與 1 MΩ 的時間（這段尾巴就是 Buchla 的「bongo」聲，四通道之間聽得出差異）。同一顆的兩個 LDR 也要相近（決定 Sallen-Key 的 Q）。
 - 量測治具可以做成小板（`tools/` 另寫），等使用者決定是否需要。
 
 ### 7.2 其他待查證
@@ -243,13 +246,13 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 
 | 零件 | 封裝 | 待確認 |
 |---|---|---|
-| VC1–VC4 | `292:PerkinElmer_VTL5Cx2_Drill0.9`（KiCad 原廠封裝複製，孔 0.55 → 0.9、焊盤 1.6；平躺軸向，LED 端與 LDR 端相距 15 mm；G-01） | 實物腳距、LED 極性（實物 + 接腳 2） |
+| VC1–VC4 | `292:PerkinElmer_VTL5Cx2_Drill0.9`（KiCad 原廠封裝複製，孔 0.55 → 0.9、焊盤 1.6；平躺軸向，LED 端與 LDR 端相距 15 mm；G-01） | 實物腳距（仿製品本體 12.4 mm，原廠 9.1–9.9 mm）。極性已對資料表：腳 1 = LED−（方形焊盤，對本體陰極標記）、腳 2 = LED+（G-08） |
 | RV1/31/61/91 | `292:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP`（KiCad Alpha 9 mm 直立，兩個固定腳改名 MP 接 AGND） | 旋鈕料號 |
 | RV8/38/68/98 | `Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical`（Bourns 3314J-1-203E） | — |
-| SW1–SW4 | `292:SW_Toggle_Dailywell_2MS1_SPDT`（沿用 206，同 2MS1 本體） | ON-OFF-ON 的確切型號 |
+| SW1–SW4 | `292:SW_Toggle_Dailywell_2MS1_SPDT`（沿用 206；2M 系列 2MS1／2MS3 同本體與腳位） | — 型號 **Dailywell 2MS3T1B1M2QES**（ON-OFF-ON、PCB 腳；G-09）。收到料先量一次撥桿往上時共點接哪一腳 |
 | C3/33/63/93 | `C_Rect_L7.2mm_W5.5mm_P5.00mm`（WIMA MKS2 1 µF 63 V，本體寬 5.0 mm；G-02） | — |
 | 模式燈 | `LED_THT:LED_D3.0mm` | 型式、顏色（§6） |
-| C4/C5/C6 | 1206 C0G（決定音色，±2%） | — |
+| C4/C5/C6 | 1206 C0G 50 V ±5%（決定音色；有貨就 ±1%；KEMET C1206C472J5GACTU／C911／C221，G-09） | LCSC 有無 1206 910 pF 待查，沒有就另購手焊 |
 | 其餘 | 電阻電容 0603（2026-12-04 由 0805 改，JLCPCB 貼片；1206 的 R11 等 15 顆電阻與 C4/C5/C6、F7 10 µF 不變）／SOIC-14／SOIC-16／SOT-89／SOD-123 | — |
 
 ## 10. 設計審查（2026-11-30，Gemini 4 Neon 獨立審查，Claude 核實）
@@ -267,9 +270,9 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 | F14 | §3 圖把 R3、C1 寫成並聯 | **已改**（網表本來就是串聯） |
 | F7 | LED 驅動與音訊 op-amp 同一顆 TL074H，V− 去耦接 AGND，LED 電流突波經 AGND 回流 | **已加**（使用者 2026-12-03 選折衷）：每顆 TL074H 一顆 10 µF V−→LGND（C166–C169，1206 X5R/X7R 25 V），V− 端靠 V− 腳、LGND 端靠該通道稽納 D1。估計原本的突波只有約 0.1–0.3 mV、微秒級（strike 時）；沒有採用根本解（四個 IC9 集中一顆 IC），因為 DRV 與加法點要跨板走線。`check_292`、`check_pcb` 加檢查 |
 | F4b | LOPASS 全暗時 IC8 經 DG412（25 Ω，原機 LF13331 約 200 Ω）推約 210 pF | **已加**（2026-12-04，§10.1 G-03）：C4 串 150 Ω（R158–R161） |
-| F2 | ON-OFF-ON 撥桿型號（Gemini 指 Dailywell 2MS3） | 方向已由 `check_pcb` 驗證；型號下單前對型錄 |
-| F8 | Gemini 指 VTL5C3/2 資料表 1 mA 時 55 kΩ，與 §4.2 / §7.1 的「0.5 mA 時 6 kΩ」不符；建議 vactrol 用 IC 座 | **待查證**資料表後更新 §4.2 |
-| F9、F11–F13 | TL074H 輸入型式與雜訊（未查證）；稽納膝點在低電流較軟（校正以 8 V CV 全開為準，不以 TP 讀 −3.9 V）；DG412 指定 Vishay/ADI 料號；ALL 多路大訊號會削波 | 文件事項 |
+| F2 | ON-OFF-ON 撥桿型號（Gemini 指 Dailywell 2MS3） | 方向已由 `check_pcb` 驗證；**型號定為 2MS3T1B1M2QES**（2026-12-04，G-09：2MS1 是 ON-NONE-ON，會少掉 COMBO） |
+| F8 | Gemini 指 VTL5C3/2 資料表 1 mA 時 55 kΩ，與 §4.2 / §7.1 的「0.5 mA 時 6 kΩ」不符；建議 vactrol 用 IC 座 | **已查證**（2026-12-04，PerkinElmer 資料表）：1 mA 55 kΩ 正確，6 kΩ 是錯的；§4.1、§4.2、§7.1 已改，配對建議用 IC 座（G-08） |
+| F9、F11–F13 | TL074H 輸入型式與雜訊（2026-12-04 已查 TI SLOS080W，§5 Op-amp 列，G-07）；稽納膝點在低電流較軟（校正以 8 V CV 全開為準，不以 TP 讀 −3.9 V）；DG412 料號定為 Vishay DG412DY-T1-E3（G-09）；ALL 多路大訊號會削波 | 文件事項 |
 
 
 ### 10.1 第二次審查（2026-12-04，Gemini 4 Neon，對照 1970 年代原圖；報告 [`reviews/2026-12-04_gemini_circuit.md`](reviews/2026-12-04_gemini_circuit.md)）
@@ -283,7 +286,9 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 | G-05 | R151 等 4.7 MΩ 改 10 MΩ（COMBO 暗時低頻） | **已改** 10 MΩ（使用者 2026-12-04） |
 | G-06 | R2 等 120 k 改 110 k（V+ 經二極體與 2.2 Ω 少 0.4 V） | **已改** 110 k（使用者 2026-12-04）；`check_292` 改用最差 V+ 11.0 V 檢查 |
 | G-12 | R150 等 1 k 改 2.2 k（輸入保護餘裕） | **已改** 2.2 k（使用者 2026-12-04） |
-| G-07–G-09 | TL074H、VTL5C3/2 規格（= F8）、料號（2MS3、DG412DY-T1-E3、78L05、C0G 公差） | 文件與 BOM，下單前處理 |
+| G-07 | TL074H 規格（FET 輸入、37 nV/√Hz、輸出擺幅、短路 26 mA） | **已改**（使用者 2026-12-04）：查 TI SLOS080W 後更新 §4.1、§4.2、§5 與網表說明；`check_292` LED 壓降改 1.65 V（全開 15.0 mA，Vf 2.0 V 時 13.9 mA）、GATE 削波 ±5.65 V。Gemini 的「16 mA 時輸出 −10.8 V」資料表沒有，留待打樣量 |
+| G-08 | VTL5C3/2 規格（= F8） | **已改**（使用者 2026-12-04）：查 PerkinElmer 原廠資料表，§4.1、§4.2、§7.1 改正；腳 1 = LED−、腳 2 = LED+ 與 KiCad 一致；配對改量 0.5／1／15 mA 與回到 100 kΩ／1 MΩ 的時間，用 IC 座 |
+| G-09 | 料號 | **已改**（使用者 2026-12-04）：撥桿 Dailywell 2MS3T1B1M2QES；DG412 → Vishay DG412DY-T1-E3（LCSC C553989）；78L05 → ST L78L05ABUTR（SOT-89 1 OUT、2 GND、3 IN，已對 ST 資料表；JLCPCB C42738，擴充庫）；C4/C5/C6 ±2% → ±5%（KEMET C1206C…J5GACTU）。22 µF 電解與模式燈料號仍空白（燈色未定，§6） |
 | G-10、G-11、G-13、G-14 | R9/RV8 順序未記錄、LGND 經 C162–C165 耦合、D143 漏電、§5.1 筆誤 | 文件事項；§5.1 已改 |
 
 ## 11. PCB rev 0.1（2026-12-02 佈線完成，2026-12-03 絲印定稿，2026-12-04 改 0603 重佈）
@@ -294,6 +299,7 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G 或薄膜，�
 PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
 $PY 292/tools/gen_pcb.py            # 完整重做約 1 小時；手改過的板會拒絕覆蓋
 $PY 292/tools/gen_silk.py           # 只重排絲印，約 1 分鐘
+$PY 292/tools/gen_pcb.py --fields-only   # 只更新零件欄位（Spec、MPN），擺放與走線不動
 $PY 292/tools/check_pcb.py
 ```
 
@@ -313,4 +319,4 @@ $PY 292/tools/check_pcb.py
   - 另外印：J14 的「-12V RED STRIPE」與「+12V」、10 個測試點的網名、4 顆微調的「TRIM A–D」；標題「292 QUAD LOPASS GATE  rev 0.1」在背面，「2026-12  recreation of the Buchla 292C / (c) 2026 Wayne Chen  CERN-OHL-S-2.0」在正面（背面沒有空位）。
 - **結果**（`check_pcb.py` ALL PASS，2026-12-04）：DRC 0（全部嚴重度）、未連線 0、與電路圖逐腳一致；面板零件位置、撥桿／插孔／燈的方向、vactrol 本體、背面貼片離穿孔焊盤 ≥ 0.5 mm、鋪銅只有 AGND／PGND、地線只經兩顆 0R 相連、位號不壓零件且沒有隱藏、標題與 −12V 標示都在。235 個零件、走線 4.2 m（正面 1.25 m、背面 2.92 m）、340 個過孔。去耦：100 nF 離電源腳最遠 6.0 mm，F7 10 µF 離 V− 腳最遠 15.4 mm（上限 20 mm，使用者 2026-12-04 放寬）。
 - **圖**：擺放 [合成](pcb/292_placement.png)（2026-12-01 舊版，0805）、[KiCad 正面](pcb/292_placement_kicad_F.png)、[背面](pcb/292_placement_kicad_B.png)；走線 [全部](pcb/292_route_all.png)、[正面](pcb/292_route_front.png)、[背面](pcb/292_route_back.png)；絲印 [正面](pcb/292_silk_front.png)、[背面](pcb/292_silk_back.png)（背面圖是鏡像，從背面看）。
-- **還沒做**：發包檔（Gerber／鑽孔）、SMT 貼片檔、3D 檢查與深度估計、實體打樣。下單前仍待處理：§10 的 F2、F8；§10.1 的 G-07–G-09 文件／料號；§9 封裝表中標「待確認」的零件（vactrol 實物腳距與極性、撥桿型號等）。
+- **還沒做**：發包檔（Gerber／鑽孔）、SMT 貼片檔、3D 檢查與深度估計、實體打樣。下單前仍待處理：22 µF 電解與模式燈的料號；1206 910 pF C0G 的 LCSC 料源；§9 封裝表中標「待確認」的零件（vactrol 實物腳距、旋鈕等）；打樣時量 LED 全開電流（G-07）。

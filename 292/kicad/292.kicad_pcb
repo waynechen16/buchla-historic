@@ -149,11 +149,23 @@
 				)
 			)
 		)
-		(property "Spec" "sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)"
+		(property "Spec" "sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "0bd62e18-c731-4989-ba6c-b817a9362c3c")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "Dailywell 2MS3T1B1M2QES"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "f51bf126-a3c5-44ec-bed7-66642a7bab67")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -876,11 +888,23 @@
 				)
 			)
 		)
-		(property "Spec" "sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)"
+		(property "Spec" "sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "46393b4a-f98f-4cc8-a634-938829533d25")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "Dailywell 2MS3T1B1M2QES"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "f30c4a61-7476-4508-b76d-16bd1bb8a489")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1363,7 +1387,7 @@
 				)
 			)
 		)
-		(property "Spec" "dual-LDR vactrol, one LED; match 4 (SPEC 7.1)"
+		(property "Spec" "dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -2224,7 +2248,7 @@
 				)
 			)
 		)
-		(property "Spec" "dual-LDR vactrol, one LED; match 4 (SPEC 7.1)"
+		(property "Spec" "dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -3330,7 +3354,7 @@
 				)
 			)
 		)
-		(property "Spec" "dual-LDR vactrol, one LED; match 4 (SPEC 7.1)"
+		(property "Spec" "dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7064,7 +7088,7 @@
 				)
 			)
 		)
-		(property "Spec" "dual-LDR vactrol, one LED; match 4 (SPEC 7.1)"
+		(property "Spec" "dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7920,11 +7944,23 @@
 				)
 			)
 		)
-		(property "Spec" "sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)"
+		(property "Spec" "sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "6da819c9-49e1-4556-8fb6-d18c6c3b130e")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "Dailywell 2MS3T1B1M2QES"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "fef60d56-e778-4165-95f1-e3b360c6679e")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8987,11 +9023,23 @@
 				)
 			)
 		)
-		(property "Spec" "sub-miniature ON-OFF-ON, 2.54 mm pitch (Dailywell 2MS1 family; code to confirm)"
+		(property "Spec" "sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "0c99b89c-7150-48f7-b874-33ea068e0071")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "Dailywell 2MS3T1B1M2QES"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "83dd1dfc-fefa-4a95-a4c5-ce8b47177e6a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13558,7 +13606,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -13569,6 +13617,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C472J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "412f63be-0db2-4163-a8bc-2e8b6e286c43")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/6d189520-2159-5f60-9f57-9815c7a77ac1")
@@ -16478,7 +16538,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-14; JFET input required (4.7M at IC8 input)"
+		(property "Spec" "SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19375,7 +19435,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19386,6 +19446,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C221J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "61303f53-03f6-4f15-8d5c-2a8c432e9fbd")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/f07fba36-e599-506c-9f60-de7bb5917688")
@@ -20608,7 +20680,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -20619,6 +20691,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C221J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "6321102e-089b-49a8-bbaa-6e06d434149f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/2725aa3a-bb37-5f81-bcd6-9f42b6fe0e44")
@@ -23558,7 +23642,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -23569,6 +23653,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C911J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "287b2fa7-f20e-4b29-85fb-04ada16e8529")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/8df8149b-b8d2-58d9-8968-bbd6bb211a23")
@@ -23918,7 +24014,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -23929,6 +24025,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C221J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "4f58960a-3c1b-4022-8ca8-c1d468bc1284")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/01fa84f2-ebbf-510b-ae0a-85d382caa041")
@@ -26684,7 +26792,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-16, on = logic high, VL = +5 V"
+		(property "Spec" "SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -26697,7 +26805,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "DG412DY (Renesas/Vishay/Maxim)"
+		(property "MPN" "Vishay DG412DY-T1-E3"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -28709,7 +28817,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -28720,6 +28828,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C472J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "56a9bd30-d8d9-41ab-b13c-1b3e445d6623")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/76cd067b-93a0-5b88-9e15-41893aa3a304")
@@ -30987,7 +31107,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -30998,6 +31118,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C472J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "5a9d55f6-a41b-485d-b7a8-f88592a340ae")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/775c4038-9b31-5f54-87d9-b688bfaea22b")
@@ -33149,7 +33281,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -33160,6 +33292,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C221J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "56dbb76d-f27f-4986-946b-8392430f20e4")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/a70289c8-f476-5fb8-936b-fec24b636bb2")
@@ -35155,7 +35299,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-14; JFET input required (4.7M at IC8 input)"
+		(property "Spec" "SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -35966,7 +36110,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-16, on = logic high, VL = +5 V"
+		(property "Spec" "SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -35979,7 +36123,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "DG412DY (Renesas/Vishay/Maxim)"
+		(property "MPN" "Vishay DG412DY-T1-E3"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -36731,7 +36875,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-14; JFET input required (4.7M at IC8 input)"
+		(property "Spec" "SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -37362,7 +37506,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -37373,6 +37517,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C472J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "82f17413-f328-44ee-ab36-6aaff8e7def2")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/b9a448db-1f78-5ada-8357-f35352cf416a")
@@ -38433,7 +38589,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOT-89"
+		(property "Spec" "SOT-89: 1 OUT, 2 GND (tab), 3 IN (ST DS0424; JLCPCB C42738, G-09)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -38446,7 +38602,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "78L05"
+		(property "MPN" "ST L78L05ABUTR"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -39828,7 +39984,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -39839,6 +39995,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C911J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "1fb1aa61-f27f-4bc3-ba96-ad074608606f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/e4856968-107e-5307-bdcb-6d23c0633823")
@@ -40368,7 +40536,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -40379,6 +40547,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C911J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "355110e0-3b10-4fa3-99eb-34a67339ad96")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/06561ab9-349e-55cc-b5ec-db9ae66d52a8")
@@ -42646,7 +42826,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-16, on = logic high, VL = +5 V"
+		(property "Spec" "SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -42659,7 +42839,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "DG412DY (Renesas/Vishay/Maxim)"
+		(property "MPN" "Vishay DG412DY-T1-E3"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -44782,7 +44962,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-16, on = logic high, VL = +5 V"
+		(property "Spec" "SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -44795,7 +44975,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "DG412DY (Renesas/Vishay/Maxim)"
+		(property "MPN" "Vishay DG412DY-T1-E3"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -48155,7 +48335,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "SOIC-14; JFET input required (4.7M at IC8 input)"
+		(property "Spec" "SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -52513,7 +52693,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Spec" "C0G/NP0 50V 1206, 2% (sets the tone)"
+		(property "Spec" "C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -52524,6 +52704,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "KEMET C1206C911J5GACTU"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "a3b64690-fed6-4a5d-9815-ca81327acabe")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/331ae7f9-8123-5f8c-8364-00a10f676e80")

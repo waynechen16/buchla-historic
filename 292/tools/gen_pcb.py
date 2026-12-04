@@ -11,6 +11,25 @@ ARG=dict(a.split("=",1) for a in sys.argv[1:] if "=" in a)                  # st
 PCB=pathlib.Path(ARG["out"]) if "out" in ARG else ROOT/"kicad/292.kicad_pcb"; STAMP=PCB.parent/f".{PCB.stem}_pcb.sha256"; FPL="/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 if PCB.exists() and "--force" not in sys.argv and (not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest()):
     sys.exit("292.kicad_pcb was edited after generation; not overwriting (--force to override)")
+if "--fields-only" in sys.argv:
+    # copy the schematic's symbol fields (Spec, MPN, Origin, ...) onto the existing board; placement and copper untouched.
+    # Refuses if a value or footprint changed (that needs a full run, e.g. with tracks=).
+    with tempfile.TemporaryDirectory() as d:
+        f=pathlib.Path(d)/"n.xml"; subprocess.run([CLI,"sch","export","netlist","--format","kicadxml",str(ROOT/"kicad/292.kicad_sch"),"-o",str(f)],check=True,capture_output=True)
+        X=ET.parse(f)
+    b=pcbnew.LoadBoard(str(PCB)); F={fp.GetReference():fp for fp in b.GetFootprints()}; n=0
+    for c in X.iter("comp"):
+        fp=F[c.get("ref")]
+        if fp.GetValue()!=c.find("value").text or fp.GetFPIDAsString()!=c.find("footprint").text:
+            sys.exit(f"{c.get('ref')}: value or footprint changed; run the full gen_pcb (tracks=<this board>)")
+        for q in c.iter("field"):
+            k=q.get("name")
+            if k in("Footprint","Datasheet","Description","Reference","Value") or (fp.HasField(k) and fp.GetField(k).GetText()==(q.text or "")): continue
+            fp.SetField(k,q.text or ""); fp.GetField(k).SetVisible(False); n+=1
+    pro=PCB.with_suffix(".kicad_pro"); keep=pro.read_bytes() if pro.exists() else None   # SaveBoard rewrites the project (rules); keep ours
+    pcbnew.SaveBoard(str(PCB),b); STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
+    if keep is not None: pro.write_bytes(keep)
+    print(f"fields updated: {n}; wrote {PCB}"); sys.exit(0)
 OFF=(50.0,30.0); mm=pcbnew.FromMM
 def V(x,y): return pcbnew.VECTOR2I(mm(x+OFF[0]),mm(y+OFF[1]))
 g={}

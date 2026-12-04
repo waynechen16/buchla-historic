@@ -112,7 +112,7 @@ ok(all(tab[R][1][2]<0.1 for R in tab),"COMBO has no peak")
 g1k={m:dB((s:=solve(1000,"A",10e6,m))["OJ_A"]/s["INB_A"]) for m in("lopass","combo","gate")}
 ok(all(v<-40 for v in g1k.values()),"dark (10 Mohm, datasheet minimum) at 1 kHz: "+", ".join(f"{m} {v:.0f} dB" for m,v in g1k.items()))
 ok(tab[10e6][2][0]<-60,"GATE at 10 Mohm (dark): < -60 dB")
-ok(abs(tab[6e3][2][0])<1.5,f"GATE at 6 kohm (VTL5C3/2 @0.5 mA): {tab[6e3][2][0]:+.1f} dB, within 1.5 dB of unity")
+ok(abs(tab[6e3][2][0])<1.5,f"GATE at 6 kohm (VTL5C3/2 at about 7 mA, PerkinElmer curve): {tab[6e3][2][0]:+.1f} dB, within 1.5 dB of unity")
 for c in CH:
     s=solve(1000,c,1e3,"combo"); oth=[dB(s[f"OJ_{d}"]) for d in CH if d!=c]
     ok(abs(dB(s["ALLJ"])-dB(s[f"OJ_{c}"]))<0.05 and (s["ALLJ"]/s[f"OJ_{c}"]).real>0 and max(oth)<-200,
@@ -121,7 +121,9 @@ for c in CH:
 # input impedance at 1 kHz: Z = 1 V / I(source) via the R13 || (C3 + R12) network (IC7 input ideal)
 w=2j*math.pi*1000; Zin=1/(1/V("R13")+1/(V("R12")+1/(w*V("C3")))); print(f"\nZin 1 kHz: {abs(Zin)/1e3:.1f} k; input HPF: {1/(2*math.pi*V('C3')*V('R12')):.1f} Hz")
 # ---------- CV driver (DC): ideal op-amp, LED Vf, ideal zener, op-amp swing ----------
-VF,VZ,SW,VCC=1.9,3.9,10.5,12.0
+# VF: VTL5C3/2 LED 1.65 V typ / 2.0 V max at 20 mA (PerkinElmer). SW: IC9 sinking ~15 mA; TI SLOS080W gives
+# only 0.5 V (2k) headroom, so 10.5 V from a -11.5 V rail (after D143) is an estimate: bench-check V(DRV) (G-07)
+VF,VZ,SW,VCC=1.65,3.9,10.5,12.0
 R2,R4,R9,R10,R11=V("R2"),V("R4"),V("R9"),V("R10"),V("R11")
 def led(vcv,knob,trim):
     """LED current (A) for CV vcv (V) and knob 0..1, trimmer trim (ohm)."""
@@ -135,7 +137,7 @@ for t in(0,10e3,20e3):
     knee=VZ/(R9+t)*R4; print(f"{t/1e3:4.0f}k  {knee:6.2f} V  {led(knee*0.999,0,t)*1e3:5.2f} mA  {led(knee*1.01,0,t)*1e3:5.1f} mA")
 k0,k1=VZ/R9*R4,VZ/(R9+20e3)*R4
 ok(k1<8<k0 and k1<10<k0,f"trimmer puts the knee anywhere in {k1:.1f}-{k0:.1f} V (covers 8 V and 10 V)")
-ifull=(SW-VF-VZ)/R11; ok(10e-3<ifull<20e-3,f"full-open LED current at +-12 V: {ifull*1e3:.1f} mA (VTL5C3/2 LED max 40 mA)")
+ifull=(SW-VF-VZ)/R11; ok(10e-3<ifull<20e-3 and (SW-2.0-VZ)/R11>10e-3,f"full-open LED current at +-12 V: {ifull*1e3:.1f} mA (LED Vf max 2.0 V: {(SW-2.0-VZ)/R11*1e3:.1f} mA; VTL5C3/2 LED max 40 mA)")
 VP=VCC-0.6-0.4   # worst V+: -12/+12 rail low 0.6 V, D142 + R146 drop 0.4 V (G-06)
 kmax=VP*R4/R2; ok(kmax>=10.0,f"OFFSET knob alone (V+ {VP:.1f} V) reaches {kmax:.1f} V equivalent: 10 V and past the mid-trim knee {VZ/(R9+10e3)*R4:.1f} V")
 # negative CV: D130.. clamp holds IC9 output at +0.6 V, so LED reverse bias <= 0.6 V
@@ -155,7 +157,8 @@ ineg=4*4*1.4e-3+4*(SW-VF-VZ)/R11; drop=0.35+ineg*max(rser)
 ok(drop<0.6,f"-12 V rail at full load: {ineg*1e3:.0f} mA -> drop {drop:.2f} V (Schottky 0.35 V + {max(rser):.1f} ohm)")
 ok(sum(1 for r,v,o,p in parts if v=="10u" and set(p.values())=={"LGND","V-"})==4,"F7: one 10u V- to LGND per TL074H (LED current step returns through LGND)")
 # ---------- headroom ----------
-print(f"\nGATE: IC7 gain {1+R14/R15:.0f} -> input clips above +-{SW/(1+R14/R15):.2f} V (TL074H swing +-{SW} V assumed)")
+SWA=VCC-0.5-0.2   # audio op-amps: rail after D142/D143 about 11.5 V, TL074H output 0.21 V max from the rail at 10k (SLOS080W)
+print(f"\nGATE: IC7 gain {1+R14/R15:.0f} -> input clips above +-{SWA/(1+R14/R15):.2f} V (TL074H swing +-{SWA:.1f} V)")
 # ---------- power budget (estimate) ----------
 iop=4*4*1.4e-3; ipot=4*VCC/10e3; ireg=1e-3+4*(VL-2.0)/1.5e3+4*VL/10e3
 print(f"power (worst case, 4 vactrols full open, one LED per channel): +12 V {(iop+ipot+ireg)*1e3:.0f} mA, -12 V {(iop+4*ifull)*1e3:.0f} mA"
