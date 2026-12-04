@@ -46,7 +46,7 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     add("RV3", "POT", 10e3, ("REFP" if e else "VP", "0", "WF"),
         NEW if e else ORIGINAL, "panel FREQ")
     add("R3", "R", 86.6e3 if e else 100e3, ("WF", "SNG"),
-        NEW if e else ORIGINAL, "1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)")
+        NEW if e else ORIGINAL, "1%; FREQ to summing node; full CW = ~23 kHz (21.7 kHz before the 2026-12-04 HF / R11 change) (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)")
     # FINE (panel): 650k + 100k var to -15  -> euro: -10 V ref, scaled 2/3
     add("R4", "R", 442e3 if e else 650e3, ("SNG", "NFI"),
         NEW if e else ORIGINAL, "panel FINE series R")
@@ -55,7 +55,7 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     # card offset: R10 100k var + R11 330k to -15
     add("R10", "VAR", 100e3, ("SNG", "N10"), note="trim, offset")
     add("R11", "R", 249e3 if e else 330e3, ("N10", "REFN" if e else "VN"),
-        NEW if e else ORIGINAL, "220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)")
+        NEW if e else ORIGINAL, "220k until 2026-12-04; 249k 1% 25 ppm re-centres the offset after the HF network change (R68 470k)")
     if e:  # new calibrated 1 V/oct input (grey jack)
         add("R69", "R", 97.6e3, ("VOCT", "N69"), NEW, "1 V/oct input, 0.1% 25 ppm")
         add("R70", "VAR", 20e3, ("N69", "SNG"), NEW, "trim, 1 V/oct scale")
@@ -74,7 +74,6 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
         add("R17A", "R", 68e3, ("N2", "B1"), note="62k or 68k as necessary")
         add("R18", "R", 150, ("B1", "0"), note="1%, to Q")
     # HF compensation from mirror supply node M
-    k = 1e3 / 150 if e else 1.0
     # euro (2026-12-04, review F-05): 470k (the original value) + 2M trim = 0.47 - 2.47M, the optimum for an expo-pair
     # emitter resistance of about 4 ohm down to 0.3 ohm (sim); the 2.7M + 1M before only fitted an ideal pair (RE = 0)
     add("R68", "R", 470e3, ("B1", "N68"), note="HF comp series R")
@@ -85,7 +84,7 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     # ---------------- expo converter (IC3 = uA726 -> BCM847BS matched NPN pair) -------------
     # reference transistor A: base B1, collector RC (pin 9), emitter EE
     add("Q3A", "NPN_X", "", ("RC", "B1", "EE"), NEW if e else ORIGINAL,
-        "IC3 BCM847BS TR1 (uA726 pins 9/1/11)")
+        "IC3 BCM847BS TR1 (uA726 pins 9/1/10)")
     add("Q3B", "NPN_X", "", ("IX", "0", "EE"), NEW if e else ORIGINAL,
         "IC3 BCM847BS TR2 (uA726 pins 4/2/3)")
     add("R21", "R", 330e3, ("VP", "RC"), note="Iref = (Vz - Veb)/R21")

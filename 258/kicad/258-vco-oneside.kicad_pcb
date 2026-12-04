@@ -1219,7 +1219,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "1%; FREQ to summing node; full CW = 21.7 kHz (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)"
+		(property "Note" "1%; FREQ to summing node; full CW = ~23 kHz (21.7 kHz before the 2026-12-04 HF / R11 change) (66.5k left the top 15% of travel stuck at the ~30 kHz core limit; cf. modularsynthesis.com 258: 100k -> 110k)"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -10261,7 +10261,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)"
+		(property "Note" "220k until 2026-12-04; 249k 1% 25 ppm re-centres the offset after the HF network change (R68 470k)"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -14448,7 +14448,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part" "MMBF5485 (select Vgs(off) 1.0-3.5 V)"
+		(property "Part" "MMBF5485 (select Vgs(off) 1.0-3.2 V)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
