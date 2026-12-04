@@ -6973,7 +6973,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "33k"
+		(property "Value" "47k"
 			(at 0 -1.65 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -7049,7 +7049,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Origin" "1973"
+		(property "Origin" "new"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -7062,7 +7062,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Note" "B2 = 1.58 V at +12 (1.97 V at +15)"
+		(property "Note" "B2 = 1.08 V at +11.3 (33k until 2026-12-04: Q2 saturated and the core latched at FREQ min, 45 C, Q5 Idss 1.0 mA / Vp -1.5 V; review F-01)"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)

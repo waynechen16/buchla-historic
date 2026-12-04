@@ -113,7 +113,8 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     add("Q2", "NPN", "", ("T0", "B2", "IX"))
     add("Q3", "NPN", "", ("K4", "B3", "IX"))
     add("C3", "C", 4.7e-9, ("T0", "0"), note="timing; poly-carb -> C0G")
-    add("R24", "R", 33e3, ("VP", "B2"), note="B2 = 1.58 V at +12 (1.97 V at +15)")
+    add("R24", "R", 47e3 if e else 33e3, ("VP", "B2"), NEW if e else ORIGINAL,
+        "B2 = 1.08 V at +11.3 (33k until 2026-12-04: Q2 saturated and the core latched at FREQ min, 45 C, Q5 Idss 1.0 mA / Vp -1.5 V; review F-01)")
     add("R23", "R", 4.99e3, ("B2", "0"), note="1%")
     add("R29", "R", 68e3, ("SQ", "B3"))
     add("R30", "R", 15e3, ("B3", "0"))

@@ -62,6 +62,7 @@ CHANGED = {
     "R46": "+-12 V and B2580C '470k if necessary'", "R5": "+-12 V: x12/15",
     "R43": None, "R65": "650R -> 649R (E96)", "R60": None,
     "R20B": "+-12 V: 24k keeps the D1 current (review F-13)", "R33": "+-12 V: 5.6k keeps Q6 on at the TRI negative peak (review F-09)",
+    "R24": "+-12 V: 47k keeps Q2 out of saturation at FREQ min (review F-01)",
     "R66": None, "R67": None,
     "C1": "film 4.7 uF (low leakage into the reference current; MEMS: production 258C 4.7 uF)",
     "C2": "0.05 uF -> 47 nF (stock value)", "R59": "6.5k -> 6.49k (E96)", "C5": "15 uF -> 22 uF (stocked in 5 x 5.4)",

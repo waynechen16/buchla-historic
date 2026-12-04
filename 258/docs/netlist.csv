@@ -123,7 +123,7 @@ R120,6k8,,0805,1973,1=O1_EE 2=O1_VN_L,
 R120B,24k,,0805,new,1=O1_NQ1 2=O1_VN_L,Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)
 R121,330k,,0805,1973,1=O1_VP_L 2=O1_RC,Iref = (Vz - Veb)/R21
 R123,4k99,,0805,1973,1=O1_B2 2=AGND,1%
-R124,33k,,0805,1973,1=O1_VP_L 2=O1_B2,B2 = 1.58 V at +12 (1.97 V at +15)
+R124,47k,,0805,new,1=O1_VP_L 2=O1_B2,"B2 = 1.08 V at +11.3 (33k until 2026-12-04: Q2 saturated and the core latched at FREQ min, 45 C, Q5 Idss 1.0 mA / Vp -1.5 V; review F-01)"
 R125,2k49,,0805,1973,1=O1_M 2=O1_E4A,1%
 R126,1k,,0805,1973,1=O1_VP_L 2=O1_M,
 R127,4k99,,0805,new,1=O1_SQ 2=O1_H,1%; thresholds +1.96/-2.09 V
@@ -191,7 +191,7 @@ R220,6k8,,0805,1973,1=O2_EE 2=O2_VN_L,
 R220B,24k,,0805,new,1=O2_NQ1 2=O2_VN_L,Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)
 R221,330k,,0805,1973,1=O2_VP_L 2=O2_RC,Iref = (Vz - Veb)/R21
 R223,4k99,,0805,1973,1=O2_B2 2=AGND,1%
-R224,33k,,0805,1973,1=O2_VP_L 2=O2_B2,B2 = 1.58 V at +12 (1.97 V at +15)
+R224,47k,,0805,new,1=O2_VP_L 2=O2_B2,"B2 = 1.08 V at +11.3 (33k until 2026-12-04: Q2 saturated and the core latched at FREQ min, 45 C, Q5 Idss 1.0 mA / Vp -1.5 V; review F-01)"
 R225,2k49,,0805,1973,1=O2_M 2=O2_E4A,1%
 R226,1k,,0805,1973,1=O2_VP_L 2=O2_M,
 R227,4k99,,0805,new,1=O2_SQ 2=O2_H,1%; thresholds +1.96/-2.09 V
