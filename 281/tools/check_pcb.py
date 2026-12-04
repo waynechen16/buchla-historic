@@ -46,8 +46,19 @@ for n,b in B.items():
     sil=[v for v in D["violations"] if v["type"] in("silk_overlap","silk_over_copper","silk_edge_clearance")]
     # the standoff pin holes MH1 / MH2 sit under a jack body by design (flat jack bottom, user 2026-12-04; kept off the jack axis)
     dsn=[v for v in D["violations"] if v["type"]=="npth_inside_courtyard" and all(re.search(r"of MH\d$|Footprint J\d+$",i["description"]) for i in v["items"])]
-    oth=[v["type"]+": "+" / ".join(i["description"] for i in v["items"]) for v in D["violations"] if v not in sil+dsn and (ROUTED or v["type"]!="unconnected_items")]
-    ok(not oth,f"{n}: DRC findings {len(oth)} {oth[:4]}"); print(f"     (silkscreen notes {len(sil)}; standoff holes under jack bodies {len(dsn)})")
+    # gen_pcb trims footprint silk at edges / holes and moves the R / C outline strokes to the fab layer, so footprints differ from
+    # the library on purpose (pads and nets are checked above against the schematic)
+    lib=[v for v in D["violations"] if v["type"]=="lib_footprint_mismatch"]
+    # references down to 0.6 mm high where 0.8 has no room (user 2026-12-04, hand-edited main board rear; KiCad warns below 0.8)
+    th={f.GetReference():pcbnew.ToMM(f.Reference().GetTextHeight()) for f in b.GetFootprints()}
+    small=[v for v in D["violations"] if v["type"]=="text_height" and all(re.match(r"Reference field of (\S+)$",i["description"]) and th.get(re.match(r"Reference field of (\S+)$",i["description"]).group(1),0)>=.6-1e-6 for i in v["items"])]
+    lib+=small
+    oth=[v["type"]+": "+" / ".join(i["description"] for i in v["items"]) for v in D["violations"] if v not in sil+dsn+lib and (ROUTED or v["type"]!="unconnected_items")]
+    ok(not oth,f"{n}: DRC findings {len(oth)} {oth[:4]}"); print(f"     (standoff holes under jack bodies {len(dsn)}; footprints with trimmed silk {len(lib)-len(small)}; references 0.6-0.8 mm high {len(small)})")
+    ok(not sil,f"{n}: silkscreen clear of pads, holes, the board edge and cutouts (DRC) {[v['type'] for v in sil][:4]}")
+    rf=[f.GetReference() for f in b.GetFootprints() if not f.Reference().IsVisible()]
+    lb=[d.GetText() for d in b.GetDrawings() if isinstance(d,pcbnew.PCB_TEXT) and d.GetLayer() in(pcbnew.F_SilkS,pcbnew.B_SilkS)]
+    print(f"     silkscreen: {len(F[n])-len(rf)} of {len(F[n])} references printed (hidden: {' '.join(sorted(rf))}); labels {lb}")
     if ROUTED:
         # control board: a net on k header pins is joined on the main board, so up to k-1 islands here are by design (gen_pcb ISLANDS)
         hp={}
