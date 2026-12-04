@@ -54,8 +54,8 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
         NEW if e else ORIGINAL, "panel FINE rheostat (set 50%)")
     # card offset: R10 100k var + R11 330k to -15
     add("R10", "VAR", 100e3, ("SNG", "N10"), note="trim, offset")
-    add("R11", "R", 220e3 if e else 330e3, ("N10", "REFN" if e else "VN"),
-        NEW if e else ORIGINAL)
+    add("R11", "R", 249e3 if e else 330e3, ("N10", "REFN" if e else "VN"),
+        NEW if e else ORIGINAL, "220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)")
     if e:  # new calibrated 1 V/oct input (grey jack)
         add("R69", "R", 97.6e3, ("VOCT", "N69"), NEW, "1 V/oct input, 0.1% 25 ppm")
         add("R70", "VAR", 20e3, ("N69", "SNG"), NEW, "trim, 1 V/oct scale")
@@ -75,11 +75,12 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
         add("R18", "R", 150, ("B1", "0"), note="1%, to Q")
     # HF compensation from mirror supply node M
     k = 1e3 / 150 if e else 1.0
-    add("R68", "R", (2.7e6 if e else 470e3), ("B1", "N68"), NEW if e else ORIGINAL,
-        "scaled with the divider impedance; R19 optimum near mid-travel (sim)")
-    add("R19", "VAR", 1e6, ("N68", "M"), note="trim, HF")
-    if not e:  # euro: dropped, R19 alone gives the trim range (sim, SPEC 4)
-        add("R19A", "R", 56e3, ("N68", "M"), note="56k in parallel with R19 (reading uncertain)")
+    # euro (2026-12-04, review F-05): 470k (the original value) + 2M trim = 0.47 - 2.47M, the optimum for an expo-pair
+    # emitter resistance of about 4 ohm down to 0.3 ohm (sim); the 2.7M + 1M before only fitted an ideal pair (RE = 0)
+    add("R68", "R", 470e3, ("B1", "N68"), note="HF comp series R")
+    add("R19", "VAR", 2e6 if e else 1e6, ("N68", "M"), NEW if e else ORIGINAL, "trim, HF" + (" (2M: wider range)" if e else ""))
+    if not e:  # B2580C: the 56k runs from M straight to B1, beside R19 + R68 (review F-05 reading); euro: dropped
+        add("R19A", "R", 56e3, ("B1", "M"), note="56k from M to B1, in parallel with R19 + R68")
 
     # ---------------- expo converter (IC3 = uA726 -> BCM847BS matched NPN pair) -------------
     # reference transistor A: base B1, collector RC (pin 9), emitter EE
@@ -90,7 +91,8 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     add("R21", "R", 330e3, ("VP", "RC"), note="Iref = (Vz - Veb)/R21")
     add("D1", "Z6V", "1N5233", ("NZ", "VP"), note="anode NZ, cathode VP")
     add("Q1", "PNP", "", ("NQ1", "RC", "NZ"), note="2N4248 (c,b,e)")
-    add("R20B", "R", 33e3, ("NQ1", "VN"), note="33k Q1 collector to -15")
+    add("R20B", "R", 24e3 if e else 33e3, ("NQ1", "VN"), NEW if e else ORIGINAL,
+        "Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)")
     add("Q12", "NPN", "", ("VP", "NQ1", "EE"))
     add("R20", "R", 6.8e3, ("EE", "VN"))
     # FM (linear, AC): panel pot wiper -> C1 + R16 -> RC
@@ -119,7 +121,8 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     add("R31", "R", 10e3, ("S5", "B6"))
     add("R32", "R", 33e3, ("B6", "VN"))
     add("Q6", "NPN", "", ("VP", "B6", "TRI"))
-    add("R33", "R", 6.8e3, ("TRI", "VN"))
+    add("R33", "R", 5.6e3 if e else 6.8e3, ("TRI", "VN"), NEW if e else ORIGINAL,
+        "euro 5.6k: Q6 keeps its current at the TRI negative peak on -12 V (review F-09)")
     # comparator
     add("Q7", "NPN", "", ("VP", "TRI", "EC"))
     add("Q8", "NPN", "", ("B9", "H", "EC"))

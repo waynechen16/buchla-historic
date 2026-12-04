@@ -90,7 +90,7 @@ Q107,BC847C,BC847C,SOT-23,1973,1=O1_TRI 2=O1_EC 3=O1_VP_L,
 Q108,BC847C,BC847C,SOT-23,1973,1=O1_H 2=O1_EC 3=O1_B9,
 Q109,BC857C,BC857C,SOT-23,1973,1=O1_B9 2=O1_VP_L 3=O1_SQ,
 Q110,MMBFJ201,MMBFJ201 (select Vgs(off) 0.8-1.2 V),SOT-23,1973,1=O1_D10 2=O1_S10 3=O1_G10,select Idss 0.7-1.2 mA
-Q111,MMBF5485,MMBF5485,SOT-23,1973,1=O1_O4 2=O1_S11 3=O1_G11,
+Q111,MMBF5485,MMBF5485 (select Vgs(off) 1.0-3.5 V),SOT-23,1973,1=O1_O4 2=O1_S11 3=O1_G11,
 Q112,BC847C,BC847C,SOT-23,1973,1=O1_NQ1 2=O1_EE 3=O1_VP_L,
 Q201,BC857C,BC857C,SOT-23,1973,1=O2_RC 2=O2_NZ 3=O2_NQ1,"2N4248 (c,b,e)"
 Q202,BC847C,BC847C,SOT-23,1973,1=O2_B2 2=O2_IX 3=O2_T0,
@@ -101,7 +101,7 @@ Q207,BC847C,BC847C,SOT-23,1973,1=O2_TRI 2=O2_EC 3=O2_VP_L,
 Q208,BC847C,BC847C,SOT-23,1973,1=O2_H 2=O2_EC 3=O2_B9,
 Q209,BC857C,BC857C,SOT-23,1973,1=O2_B9 2=O2_VP_L 3=O2_SQ,
 Q210,MMBFJ201,MMBFJ201 (select Vgs(off) 0.8-1.2 V),SOT-23,1973,1=O2_D10 2=O2_S10 3=O2_G10,select Idss 0.7-1.2 mA
-Q211,MMBF5485,MMBF5485,SOT-23,1973,1=O2_O4 2=O2_S11 3=O2_G11,
+Q211,MMBF5485,MMBF5485 (select Vgs(off) 1.0-3.5 V),SOT-23,1973,1=O2_O4 2=O2_S11 3=O2_G11,
 Q212,BC847C,BC847C,SOT-23,1973,1=O2_NQ1 2=O2_EE 3=O2_VP_L,
 R101,180k,,0805,1973,1=O1_CV1 2=O1_W1,"panel, CV1 input"
 R102,180k,,0805,1973,1=O1_CV2 2=O1_W2,"panel, CV2 input"
@@ -110,7 +110,7 @@ R104,442k,,0805,new,1=O1_SNG 2=O1_NFI,panel FINE series R
 R105,549k,,0805,new,1=O1_WSK 2=O1_WS,"panel, SHAPE knob to WS; x12/15"
 R109,10k,,0805,1973,1=O1_P1 2=AGND,IC1+ to 0 (bias comp)
 R110,100k,,Bourns 3224W,1973,1=O1_SNG 2=O1_N10 3=O1_N10,"trim, offset"
-R111,220k,,0805,new,1=O1_N10 2=O1_REFN,
+R111,249k,,0805,new,1=O1_N10 2=O1_REFN,220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)
 R112,100k,,0805,1973,1=O1_N1 2=O1_SNI,
 R113,100k,,0805,1973,1=O1_N1 2=O1_SNG,1%
 R114,10k,,0805,1973,1=O1_P2 2=AGND,IC2+ to 0
@@ -118,9 +118,9 @@ R115,60k4,,0805,1973,1=O1_N2 2=O1_SNG,1%
 R116,33k,,0805,1973,1=O1_N16 2=O1_RC,
 R117,37k4,,0805,new,1=O1_N2 2=O1_B1,0.1% 25 ppm; divider ratio = original 4.99k||68k / 150R
 R118,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)",0603,new,1=O1_B1 2=O1_N18,"1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3"
-R119,1M,,Bourns 3224W,1973,1=O1_N68 2=O1_M 3=O1_M,"trim, HF"
+R119,2M,,Bourns 3224W,new,1=O1_N68 2=O1_M 3=O1_M,"trim, HF (2M: wider range)"
 R120,6k8,,0805,1973,1=O1_EE 2=O1_VN_L,
-R120B,33k,,0805,1973,1=O1_NQ1 2=O1_VN_L,33k Q1 collector to -15
+R120B,24k,,0805,new,1=O1_NQ1 2=O1_VN_L,Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)
 R121,330k,,0805,1973,1=O1_VP_L 2=O1_RC,Iref = (Vz - Veb)/R21
 R123,4k99,,0805,1973,1=O1_B2 2=AGND,1%
 R124,33k,,0805,1973,1=O1_VP_L 2=O1_B2,B2 = 1.58 V at +12 (1.97 V at +15)
@@ -132,7 +132,7 @@ R129,68k,,0805,1973,1=O1_SQ 2=O1_B3,
 R130,15k,,0805,1973,1=O1_B3 2=AGND,
 R131,10k,,0805,1973,1=O1_S5 2=O1_B6,
 R132,33k,,0805,1973,1=O1_B6 2=O1_VN_L,
-R133,6k8,,0805,1973,1=O1_TRI 2=O1_VN_L,
+R133,5k6,,0805,new,1=O1_TRI 2=O1_VN_L,euro 5.6k: Q6 keeps its current at the TRI negative peak on -12 V (review F-09)
 R134,150k,,0805,1973,1=O1_EC 2=O1_JA1,* SAW
 R135,15k,,0805,1973,1=O1_EC 2=O1_VN_L,
 R136,3k3,,0805,1973,1=O1_VP_L 2=O1_B9,
@@ -147,7 +147,7 @@ R145,1M,,Bourns 3224W,1973,1=O1_N45 2=O1_G11 3=O1_WS,"trim, shape zero"
 R146,374k,,0805,new,1=O1_WS 2=O1_VN_L,"B2580C: 230k, 470k if necessary; sim needs 470k; x12/15"
 R147,680k,,0805,1973,1=O1_WS 2=O1_N47,
 R148,150k,,0805,1973,1=O1_N47 2=AGND,tap = test point G
-R150,10kB,,Alpha 9mm vertical,1973,1=AGND 2=O1_WSK 3=O1_VP_L,panel WAVE SHAPE knob
+R150,10kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,1973,1=AGND 2=O1_WSK 3=O1_VP_L,panel WAVE SHAPE knob
 R151,150k,,0805,1973,1=O1_SHIN 2=AGND,
 R152,680k,,0805,1973,1=O1_SHIN 2=O1_WS,shape CV input
 R153,680R,,0805,1973,1=O1_S11 2=O1_NP5,
@@ -164,7 +164,7 @@ R163,15k,,0805,1973,1=O1_OUT5 2=O1_SN5,
 R165,649R,,1206,new,1=O1_OUT5 2=O1_OUT,
 R166,2R2,,1206,1973,1=+12V_F 2=O1_VP_L,B2580C 2.2R 0.5W
 R167,10R,,1206,1973,1=-12V_F 2=O1_VN_L,
-R168,2M7,,0805,new,1=O1_B1 2=O1_N68,scaled with the divider impedance; R19 optimum near mid-travel (sim)
+R168,470k,,0805,1973,1=O1_B1 2=O1_N68,HF comp series R
 R169,97k6,,0603,new,1=O1_VOCT 2=O1_N69,"1 V/oct input, 0.1% 25 ppm"
 R170,20k,,Bourns 3224W,new,1=O1_N69 2=O1_SNG 3=O1_SNG,"trim, 1 V/oct scale"
 R171,2k2,,0805,new,1=O1_S10 2=O1_JC3,* SQUARE value of R58
@@ -178,7 +178,7 @@ R204,442k,,0805,new,1=O2_SNG 2=O2_NFI,panel FINE series R
 R205,549k,,0805,new,1=O2_WSK 2=O2_WS,"panel, SHAPE knob to WS; x12/15"
 R209,10k,,0805,1973,1=O2_P1 2=AGND,IC1+ to 0 (bias comp)
 R210,100k,,Bourns 3224W,1973,1=O2_SNG 2=O2_N10 3=O2_N10,"trim, offset"
-R211,220k,,0805,new,1=O2_N10 2=O2_REFN,
+R211,249k,,0805,new,1=O2_N10 2=O2_REFN,220k until 2026-12-04; 249k re-centres the offset after the HF network change (R68 470k)
 R212,100k,,0805,1973,1=O2_N1 2=O2_SNI,
 R213,100k,,0805,1973,1=O2_N1 2=O2_SNG,1%
 R214,10k,,0805,1973,1=O2_P2 2=AGND,IC2+ to 0
@@ -186,9 +186,9 @@ R215,60k4,,0805,1973,1=O2_N2 2=O2_SNG,1%
 R216,33k,,0805,1973,1=O2_N16 2=O2_RC,
 R217,37k4,,0805,new,1=O2_N2 2=O2_B1,0.1% 25 ppm; divider ratio = original 4.99k||68k / 150R
 R218,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)",0603,new,1=O2_B1 2=O2_N18,"1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3"
-R219,1M,,Bourns 3224W,1973,1=O2_N68 2=O2_M 3=O2_M,"trim, HF"
+R219,2M,,Bourns 3224W,new,1=O2_N68 2=O2_M 3=O2_M,"trim, HF (2M: wider range)"
 R220,6k8,,0805,1973,1=O2_EE 2=O2_VN_L,
-R220B,33k,,0805,1973,1=O2_NQ1 2=O2_VN_L,33k Q1 collector to -15
+R220B,24k,,0805,new,1=O2_NQ1 2=O2_VN_L,Q1 collector to -15; euro 24k keeps D1 near the original 0.47 mA (33k gave 0.34 mA; review F-13)
 R221,330k,,0805,1973,1=O2_VP_L 2=O2_RC,Iref = (Vz - Veb)/R21
 R223,4k99,,0805,1973,1=O2_B2 2=AGND,1%
 R224,33k,,0805,1973,1=O2_VP_L 2=O2_B2,B2 = 1.58 V at +12 (1.97 V at +15)
@@ -200,7 +200,7 @@ R229,68k,,0805,1973,1=O2_SQ 2=O2_B3,
 R230,15k,,0805,1973,1=O2_B3 2=AGND,
 R231,10k,,0805,1973,1=O2_S5 2=O2_B6,
 R232,33k,,0805,1973,1=O2_B6 2=O2_VN_L,
-R233,6k8,,0805,1973,1=O2_TRI 2=O2_VN_L,
+R233,5k6,,0805,new,1=O2_TRI 2=O2_VN_L,euro 5.6k: Q6 keeps its current at the TRI negative peak on -12 V (review F-09)
 R234,150k,,0805,1973,1=O2_EC 2=O2_JA1,* SAW
 R235,15k,,0805,1973,1=O2_EC 2=O2_VN_L,
 R236,3k3,,0805,1973,1=O2_VP_L 2=O2_B9,
@@ -215,7 +215,7 @@ R245,1M,,Bourns 3224W,1973,1=O2_N45 2=O2_G11 3=O2_WS,"trim, shape zero"
 R246,374k,,0805,new,1=O2_WS 2=O2_VN_L,"B2580C: 230k, 470k if necessary; sim needs 470k; x12/15"
 R247,680k,,0805,1973,1=O2_WS 2=O2_N47,
 R248,150k,,0805,1973,1=O2_N47 2=AGND,tap = test point G
-R250,10kB,,Alpha 9mm vertical,1973,1=AGND 2=O2_WSK 3=O2_VP_L,panel WAVE SHAPE knob
+R250,10kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,1973,1=AGND 2=O2_WSK 3=O2_VP_L,panel WAVE SHAPE knob
 R251,150k,,0805,1973,1=O2_SHIN 2=AGND,
 R252,680k,,0805,1973,1=O2_SHIN 2=O2_WS,shape CV input
 R253,680R,,0805,1973,1=O2_S11 2=O2_NP5,
@@ -232,7 +232,7 @@ R263,15k,,0805,1973,1=O2_OUT5 2=O2_SN5,
 R265,649R,,1206,new,1=O2_OUT5 2=O2_OUT,
 R266,2R2,,1206,1973,1=+12V_F 2=O2_VP_L,B2580C 2.2R 0.5W
 R267,10R,,1206,1973,1=-12V_F 2=O2_VN_L,
-R268,2M7,,0805,new,1=O2_B1 2=O2_N68,scaled with the divider impedance; R19 optimum near mid-travel (sim)
+R268,470k,,0805,1973,1=O2_B1 2=O2_N68,HF comp series R
 R269,97k6,,0603,new,1=O2_VOCT 2=O2_N69,"1 V/oct input, 0.1% 25 ppm"
 R270,20k,,Bourns 3224W,new,1=O2_N69 2=O2_SNG 3=O2_SNG,"trim, 1 V/oct scale"
 R271,2k2,,0805,new,1=O2_S10 2=O2_JC3,* SQUARE value of R58
@@ -242,16 +242,16 @@ R275,2k2,,0805,new,1=O2_REFN 2=-12V_F,"load 0.07 mA (FINE, offset); 0.66 mA at -
 R301,10R,,1206,new,1=+12V_D 2=+12V_F,
 R302,10R,,1206,new,1=-12V_D 2=-12V_F,
 R305,10k,,0805,new,1=+12V_F 2=N_LED,
-RV101,100kB,,Alpha 9mm vertical,new,1=O1_SNI 2=O1_W1 3=O1_SNG,panel CV1 +/- ; value not on B2580C
-RV102,100kB,,Alpha 9mm vertical,new,1=O1_SNI 2=O1_W2 3=O1_SNG,panel CV2 +/- ; value not on B2580C
-RV103,10kB,,Alpha 9mm vertical,new,1=AGND 2=O1_WF 3=O1_REFP,panel FREQ
+RV101,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O1_SNI 2=O1_W1 3=O1_SNG,panel CV1 +/- ; value not on B2580C
+RV102,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O1_SNI 2=O1_W2 3=O1_SNG,panel CV2 +/- ; value not on B2580C
+RV103,10kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=AGND 2=O1_WF 3=O1_REFP,panel FREQ
 RV104,50k,,Alpha 9mm vertical,new,1=O1_NFI 2=O1_REFN 3=O1_REFN,panel FINE rheostat (set 50%)
-RV106,100kB,,Alpha 9mm vertical,new,1=AGND 2=O1_WFM 3=O1_FMIN,panel FM depth
-RV201,100kB,,Alpha 9mm vertical,new,1=O2_SNI 2=O2_W1 3=O2_SNG,panel CV1 +/- ; value not on B2580C
-RV202,100kB,,Alpha 9mm vertical,new,1=O2_SNI 2=O2_W2 3=O2_SNG,panel CV2 +/- ; value not on B2580C
-RV203,10kB,,Alpha 9mm vertical,new,1=AGND 2=O2_WF 3=O2_REFP,panel FREQ
+RV106,100kA,"Alpha RD901F 9 mm, audio (log) taper",Alpha 9mm vertical,new,1=AGND 2=O1_WFM 3=O1_FMIN,panel FM depth
+RV201,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O2_SNI 2=O2_W1 3=O2_SNG,panel CV1 +/- ; value not on B2580C
+RV202,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O2_SNI 2=O2_W2 3=O2_SNG,panel CV2 +/- ; value not on B2580C
+RV203,10kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=AGND 2=O2_WF 3=O2_REFP,panel FREQ
 RV204,50k,,Alpha 9mm vertical,new,1=O2_NFI 2=O2_REFN 3=O2_REFN,panel FINE rheostat (set 50%)
-RV206,100kB,,Alpha 9mm vertical,new,1=AGND 2=O2_WFM 3=O2_FMIN,panel FM depth
+RV206,100kA,"Alpha RD901F 9 mm, audio (log) taper",Alpha 9mm vertical,new,1=AGND 2=O2_WFM 3=O2_FMIN,panel FM depth
 U101,LM4040AIM3-10.0,"shunt reference 10.000 V, 0.1%",SOT-23,new,1=O1_REFP 2=AGND 3=AGND,"+10 V reference (cathode to REFP); pin 1 cathode, 2 anode (verify)"
 U102,LM4040AIM3-10.0,"shunt reference 10.000 V, 0.1%",SOT-23,new,1=AGND 2=O1_REFN 3=O1_REFN,"-10 V reference (anode to REFN); pin 1 cathode, 2 anode (verify)"
 U201,LM4040AIM3-10.0,"shunt reference 10.000 V, 0.1%",SOT-23,new,1=O2_REFP 2=AGND 3=AGND,"+10 V reference (cathode to REFP); pin 1 cathode, 2 anode (verify)"
