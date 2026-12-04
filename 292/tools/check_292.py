@@ -106,7 +106,8 @@ for R in (1e3,3e3,6e3,10e3,30e3,100e3,300e3,1e6,3e6,10e6):
     print(f"{R:10.0f}  "+"  ".join(f"{d:+6.1f} {f:8.0f} {p:+4.1f}" for d,f,p in row))
     worst=max(worst,*(abs(d-dc_formula(R,m)) for (d,_,_),m in zip(row,("lopass","combo","gate"))))
 ok(worst<0.05,f"DC gain matches Parker & D'Angelo divider formula in all modes (worst {worst:.3f} dB)")
-ok(all(tab[R][0][2]>0.9 for R in (1e3,10e3,100e3)),"LOPASS has the Sallen-Key bump (>0.9 dB) at 1k-100k")
+ok(all(tab[R][0][2]>0.9 for R in (3e3,10e3,100e3)),"LOPASS has the Sallen-Key bump (>0.9 dB) at 3k-100k (VTL5C3/2 full open is about 3-5k; at 1k the G-03 150R trims it as the LF13331 did)")
+ok(all(any(v=="150" and set(p.values())=={f"C4S_{c}",f"SC_{c}"} for r,v,o,p in parts) for c in CH) and all(any(r==f"C{4+30*k}" and set(p.values())=={f"NA_{c}",f"C4S_{c}"} for r,v,o,p in parts) for k,c in enumerate(CH)),"G-03: C4 reaches its DG412 switch through 150R (IC8 not loaded by C4||C6 through 25 ohm alone)")
 ok(all(tab[R][1][2]<0.1 for R in tab),"COMBO has no peak")
 g1k={m:dB((s:=solve(1000,"A",10e6,m))["OJ_A"]/s["INB_A"]) for m in("lopass","combo","gate")}
 ok(all(v<-40 for v in g1k.values()),"dark (10 Mohm, datasheet minimum) at 1 kHz: "+", ".join(f"{m} {v:.0f} dB" for m,v in g1k.items()))
@@ -151,6 +152,7 @@ ok(all(any(v=="1k" and set(p.values())=={f"INC_{c}",f"INB_{c}"} for r,v,o,p in p
 rser=[val(v) for r,v,o,p in parts if set(p.values()) in({"P12F","V+"},{"N12F","V-"})]
 ineg=4*4*1.4e-3+4*(SW-VF-VZ)/R11; drop=0.35+ineg*max(rser)
 ok(drop<0.6,f"-12 V rail at full load: {ineg*1e3:.0f} mA -> drop {drop:.2f} V (Schottky 0.35 V + {max(rser):.1f} ohm)")
+ok(sum(1 for r,v,o,p in parts if v=="10u" and set(p.values())=={"LGND","V-"})==4,"F7: one 10u V- to LGND per TL074H (LED current step returns through LGND)")
 # ---------- headroom ----------
 print(f"\nGATE: IC7 gain {1+R14/R15:.0f} -> input clips above +-{SW/(1+R14/R15):.2f} V (TL074H swing +-{SW} V assumed)")
 # ---------- power budget (estimate) ----------

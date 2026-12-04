@@ -41,7 +41,7 @@ for k,c in enumerate(CH):
     add(f"R{14+o}","15k","1977",p1=n("BUF"),p2=n("FB7"))
     add(f"R{15+o}","15k","1977",p1=n("FB7"),p2=n("SG"))                               # GATE: to AGND -> IC7 gain 2
     add(f"C{6+o}","220p","1977",p1=n("NA"),p2="AGND")                                 # drawn as a second "C3"
-    add(f"C{4+o}","4n7","1977",p1=n("NA"),p2=n("SC"))                                 # LOPASS: to OUT (Sallen-Key)
+    add(f"C{4+o}","4n7","1977",p1=n("NA"),p2=n("C4S"))                                # LOPASS: to OUT (Sallen-Key), through the G-03 150R to the switch
     add(f"R{16+o}","10k","1977",p1=n("NB"),p2=n("SS"))                                # GATE: to AGND
     add(f"C{5+o}","910p","1977",p1=n("NB"),p2="AGND")
     add(f"R{26+o}","4M7","1977",p1=n("NB"),p2="AGND")
@@ -99,20 +99,25 @@ for c in CH:
     add(new("R"),"4M7","new",p1=f"SC_{c}",p2="AGND")          # F4a: DC path for the C4 switch side while LOPASS is off (no pop)
 add(new("D"),"B5819W","new",pA="VL",pK="V+")                   # F3: VL never above V+ at power-down (DG412 abs max, 78L05 reverse)
 for u in range(5,9): add(new("C"),"100n","new",p1="VL",p2="AGND")   # F3: DG412 VL pin (GND pin = AGND)
+for u in range(1,5): add(new("C"),"10u","new",p1="LGND",p2="V-")    # F7: at each TL074H V- pin; the LED current step (IC9 sinks it to V-) returns through LGND, not the AGND decoupling
+# ---- Gemini review 2026-12-04 (SPEC 10, reviews/2026-12-04_gemini_circuit.md) ----
+for c in CH: add(new("R"),"150","new",p1=f"C4S_{c}",p2=f"SC_{c}")   # G-03: C4 to the DG412 (25 ohm) in series 150R = about the LF13331's 175 ohm, IC8 not driving C4||C6 bare
 for i,nn in enumerate(("V+","V-","VL","AGND","LGND","PGND","X_A","X_B","X_C","X_D"),1): add(f"TP{i}",nn,"new",p1=nn)
 # ---- purchasing spec (blank mpn = still to choose) ----
 def spec(ref,val,org):
     if ref.startswith("VC"): return "dual-LDR vactrol, one LED; match 4 (SPEC 7.1)","Xvive VTL5C3/2"
     if ref.startswith("RV") and "trim" in val: return "20k cermet trimmer, SMD 4 mm, top adjust","Bourns 3314J-1-203E"
     if ref.startswith("RV"): return "10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",""
-    if val=="0R": return "0R 0805 net tie",""
+    if val=="0R": return "0R 0603 net tie",""
     if ref in("R27","R57","R87","R117","R28","R58","R88","R118","R126") or val=="2R2" or ref in("R11","R41","R71","R101"): return "1% 1206 >=0.25W (output short / inrush / LED current)",""
-    if ref[0]=="R": return "1% 0805",""
+    if ref[0]=="R": return "1% 0603",""
     if val in("220p","4n7","910p"): return "C0G/NP0 50V 1206, 2% (sets the tone)",""
-    if val in("100p","22p","2n0"): return "C0G/NP0 50V 0805",""
-    if val=="1u" and org=="1977": return "PET film 63V, 5 mm pitch, body 7.2x4.5 max","WIMA MKS2 1u (body to confirm)"
+    if val in("100p","22p","2n0"): return "C0G/NP0 50V 0603",""
+    if val=="1u" and org=="1977": return "PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)","WIMA MKS2 1u 63V"
     if val=="22u": return "aluminium electrolytic 25V+ SMD 5x5.4 (part to choose)",""
-    if val in("1u","100n"): return "X7R 50V 0805",""
+    if val=="1u": return "X7R 25V 0603",""
+    if val=="100n": return "X7R 50V 0603",""
+    if val=="10u": return "X5R/X7R 25V 1206",""
     if val=="TL074H": return "SOIC-14; JFET input required (4.7M at IC8 input)","TL074HIDR"
     if val=="DG412": return "SOIC-16, on = logic high, VL = +5 V","DG412DY (Renesas/Vishay/Maxim)"
     if val=="78L05": return "SOT-89","78L05"

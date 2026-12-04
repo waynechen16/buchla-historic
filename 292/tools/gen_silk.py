@@ -9,7 +9,7 @@ PCB=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/"kicad/292.kicad_pcb"
 if not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest():
     sys.exit(f"{PCB.name} was edited by hand (or has no stamp): not touching it")
 REV="rev 0.1"; TITLE="292 QUAD LOPASS GATE"; BODY="2026-12  recreation of the Buchla 292C\n(c) 2026 Wayne Chen  CERN-OHL-S-2.0"
-A=dict(a.split("=") for a in sys.argv[2:] if "=" in a); SZ=.8; WREF=float(A.get("w",.6)); BM=float(A.get("body",.25)); LIM=float(A.get("lim",3.5))   # height: KiCad's default minimum; references are narrow so they fit beside the parts
+A=dict(a.split("=") for a in sys.argv[2:] if "=" in a); SZ=.8; WREF=float(A.get("w",.6)); BM=float(A.get("body",.25)); LIM=float(A.get("lim",4.5))   # height: KiCad's default minimum; references are narrow so they fit beside the parts
 mm=pcbnew.FromMM; T=pcbnew.ToMM; F_,B_=pcbnew.F_SilkS,pcbnew.B_SilkS
 b=pcbnew.LoadBoard(str(PCB)); FP={f.GetReference():f for f in b.GetFootprints()}
 def R(bb,m=0): return [T(bb.GetLeft())-m,T(bb.GetTop())-m,T(bb.GetRight())+m,T(bb.GetBottom())+m]

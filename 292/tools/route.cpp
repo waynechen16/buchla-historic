@@ -98,7 +98,7 @@ int main(int,char**a){ FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y
     if(L<0){ double r=VR+.45; around(x,y,r,r,[&](int c,double a,double b){ if(hypot(a-x,b-y)<r) novia[c]=1;}); } } }
  for(auto&p:P){ double m=p.f?.45:.37; around(p.x,p.y,p.w/2+m,p.h/2+m,[&](int c,double x,double y){if(dist(p,x,y)<m)novia[c]=1;}); int g=p.net>=0?N[p.net].grp:0; if(g)around(p.x,p.y,p.w/2+.8,p.h/2+.8,[&](int c,double x,double y){if(dist(p,x,y)<.8)shal[g][c]=1;}); }
  vector<int> ord; for(int i=0;i<nn;i++)if(N[i].mode!=2&&(N[i].pads.size()>1))ord.push_back(i);
- if(nrp){ if(nfx){ ord.clear(); for(int x:RR) if(N[x].pads.size()>1) ord.push_back(x);} for(auto&t:RP){ Net q; q.cls=N[(int)t[0]].cls; q.grp=0; q.mode=0; q.hard=0; q.as=(int)t[0]; N.push_back(q); R.emplace_back(); int ni=N.size()-1;
+ if(nrp||nrr){ if(nfx){ ord.clear(); for(int x:RR) if(N[x].pads.size()>1) ord.push_back(x);} for(auto&t:RP){ Net q; q.cls=N[(int)t[0]].cls; q.grp=0; q.mode=0; q.hard=0; q.as=(int)t[0]; N.push_back(q); R.emplace_back(); int ni=N.size()-1;
    for(int e=0;e<2;e++){ Pad p; p.net=ni; p.x=t[1+3*e]; p.y=t[2+3*e]; p.w=p.h=.1; p.rnd=1; p.f=(int)t[3+3*e]; p.cx=lround((p.x-X0)/G); p.cy=lround((p.y-Y0)/G); P.push_back(p); N[ni].pads.push_back(P.size()-1);} ord.push_back(ni);} nn=N.size(); }
  auto span=[&](int n){double a=1e9,b=-1e9,c=1e9,d=-1e9;for(int p:N[n].pads){a=min(a,P[p].x);b=max(b,P[p].x);c=min(c,P[p].y);d=max(d,P[p].y);}return b-a+d-c;};
  sort(ord.begin(),ord.end(),[&](int x,int y){int gx=N[x].mode==1,gy=N[y].mode==1; if(gx!=gy)return gx<gy; return span(x)<span(y);});
@@ -120,7 +120,7 @@ int main(int,char**a){ FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y
   sort(R[n].vias.begin(),R[n].vias.end()); R[n].vias.erase(unique(R[n].vias.begin(),R[n].vias.end()),R[n].vias.end());
   for(int v:R[n].vias){nv++;fprintf(o,"V %d %.3f %.3f\n",N[n].as>=0?N[n].as:n,X0+(v%NX)*G,Y0+(v/NX)*G);} }
  // AGND stitching on a 7 mm grid (nearest free spot within 2 mm), outside the PGND pour
- if(nrp&&nfx){ fclose(o); int ok=count_if(ord.begin(),ord.end(),[&](int n){return R[n].ok;}); fprintf(stderr,"repair: %d of %d nets routed (%d links), best conflicts %d, clashing after clean-up %ld\n",ok,(int)ord.size(),nrp,best,c2); return 0; }
+ if((nrp||nrr)&&nfx){ fclose(o); int ok=count_if(ord.begin(),ord.end(),[&](int n){return R[n].ok;}); fprintf(stderr,"repair: %d of %d nets routed (%d links), best conflicts %d, clashing after clean-up %ld\n",ok,(int)ord.size(),nrp,best,c2); return 0; }
  int ag=-1; for(int i=0;i<nn;i++)if(N[i].mode==1)ag=i; vector<int> used=R[ag].vias; int ns=0;
  for(int n=0;n<nn;n++)if(n!=ag&&N[n].mode!=2)for(int v:R[n].vias)used.push_back(v);
  for(double y=Y0+3;y<Y1-2;y+=7)for(double x=X0+3;x<X1-2;x+=7){ int bc=-1;double bd=1e9; around(x,y,2,2,[&](int c,double a,double d){ double e=hypot(a-x,d-y); if(e>=bd||e>2)return; if(a>PZ[0]-.6&&a<PZ[2]+.6&&d>PZ[1]-.6&&d<PZ[3]+.6)return; if(novia[c])return; for(int l=0;l<2;l++){int o=own[l][1][c]; if(o!=-1&&o!=ag)return; if(occ[l][1][c])return;} for(int v:used)if(hypot(v%NX-c%NX,v/NX-c/NX)<30)return; bd=e;bc=c;});

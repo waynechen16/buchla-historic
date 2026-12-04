@@ -25,6 +25,8 @@ def find(val,*nets):
     m=[r for r in NET if NET[r]["value"].split(" (")[0]==val and set(pins(r).values())==set(nets)]
     assert len(m)==1,(val,nets,m); return m[0]
 dec=[r for r in NET if NET[r]["value"]=="100n"]            # U1..U8 in order: (V+,AGND), (AGND,V-)
+ten=[r for r in NET if NET[r]["value"]=="10u"]             # F7: U1..U4, V- to LGND
+TEN=set(ten)
 # ---------------- placement ----------------
 # panel parts: (x, y) of the panel hole; anchor = footprint point that sits on it, angle
 P={}; FRONT=set()
@@ -56,7 +58,8 @@ def core(c,k):
        C(6):t(5.5,-4),C(4):t(5.5,-6),R(16):t(5.5,-2),C(5):t(9,-4,90),R(26):t(9,0,90),
        R(25):t(5.5,2),find("22p",f"OUT_{c}",f"FB8_{c}"):t(5.5,4),
        dec[2*k]:t(-3,-5.6,0),dec[2*k+1]:t(3,-5.6,0),dec[8+2*k]:t(5.5,10,0),dec[8+2*k+1]:t(-5,14,0)}
-    m[find("1k",f"INC_{c}",f"INB_{c}")]=t(-8,12,90); m[find("4M7",f"SC_{c}","AGND")]=t(5.5,-8,0); m[dec[16+k]]=t(3,20,0)   # review 2026-11-30
+    m[find("1k",f"INC_{c}",f"INB_{c}")]=t(-8,12,90); m[find("4M7",f"SC_{c}","AGND")]=t(5.5,-8,0); m[dec[16+k]]=t(3,20,0); m[ten[k]]=t(2.5,-9,0)   # review 2026-11-30 (ten: F7)
+    m[find("150",f"C4S_{c}",f"SC_{c}")]=t(9,-7.5,90)                                                       # review 2026-12-04 G-03: C4 -> 150R -> DG412
     tp=[r for r in NET if r.startswith("TP") and NET[r]["value"]==f"X_{c}"][0]; m[tp]=t(-9,-11)
     return m
 for k,c in enumerate(CH):
@@ -68,7 +71,7 @@ for k,c in enumerate(CH):
     T[f"R{29+o}"]=(62.0+4.5*k,74.0,90)                                             # into the ALL sum at U4 D
 T.update({"R124":(76.5,62.0,90),"R128":(76.5,57.0,90),"R126":(XCV+4.8,YOL+3.0,90),
    "U9":(20.0,95.0,0),find("1u","V+","LGND"):(18.5,91.0,0),find("1u","VL","LGND"):(22.0,91.0,0),find("B5819W","VL","V+"):(25.5,93.0,90)})
-# power entry, bottom left (fixed, not annealed): header, reverse diodes, 10R, 10u, the two 0R ground ties. PZ = PGND pour.
+# power entry, bottom left (fixed, not annealed): header, series Schottkys, 2R2, 22u, the two 0R ground ties. PZ = PGND pour.
 PWR={"J14":(12.0,113.4,90),find("B5819W","+12V","P12F"):(3.6,99.0,0),find("2R2","P12F","V+"):(8.4,99.0,0),
    find("B5819W","N12F","-12V"):(3.6,102.1,0),find("2R2","N12F","V-"):(8.4,102.1,0),
    find("22u","V+","PGND"):(13.6,104.3,90),find("22u","PGND","V-"):(19.65,104.3,90),find("0R","AGND","PGND"):(3.6,105.2,0),find("0R","LGND","PGND"):(8.4,105.2,0)}
@@ -230,6 +233,7 @@ for k in range(8):
     DEC+= [(dec[2*k],"V+",u,pv),(dec[2*k+1],"V-",u,pn)]
 DEC+= [(dec[16+k],"VL",f"U{5+k}","12") for k in range(4)]
 DEC+= [(find("1u","V+","LGND"),"V+","U9","3"),(find("1u","VL","LGND"),"VL","U9","1")]
+DEC+= [d for k in range(4) for d in((ten[k],"V-",f"U{k+1}","11"),(ten[k],"LGND",f"D{1+30*k}","net:LGND"))]   # F7: V- end at the TL074H, LGND end at that channel's LED return (zener)
 def padxy(ref,num=None,net=None):
     x,y,v=pos[ref]
     for px,py,_,_,n,nm in var[ref][v][3]:
@@ -243,7 +247,10 @@ def ncost(n):
     for a_,b_ in fixed.get(n,()): xs.append(a_); ys.append(b_)
     return NW[n]*(max(xs)-min(xs)+max(ys)-min(ys)) if len(xs)>1 else 0
 def dcost(d):
-    c,n,u,pn=d; a_=padxy(c,net=n); b_=padxy(u,num=pn); return 4.0*math.dist(a_,b_)
+    c,n,u,pn=d; a_=padxy(c,net=n); b_=padxy(u,net=pn[4:]) if pn.startswith("net:") else padxy(u,num=pn)
+    e=math.dist(a_,b_)
+    if c in TEN: return (0.5 if n=="LGND" else 1.0)*(0.5*e+20.0*max(0.0,e-17.0))   # F7 bulk 10u: anywhere within ~17 mm (check: 20 mm), a light pull only
+    return 4.0*e+20.0*max(0.0,e-3.0)                                                 # beyond 3 mm a 100n/1u does little: pull hard
 byref={}
 for n in pnets:
     for ref in pnets[n]: byref.setdefault(ref,[]).append(n)
@@ -251,12 +258,31 @@ dby={}
 for d in DEC: dby.setdefault(d[0],[]).append(d); dby.setdefault(d[2],[]).append(d)
 cur={n:ncost(n) for n in pnets}; dcur={d:dcost(d) for d in DEC}
 total=sum(cur.values())+sum(dcur.values()); print("cost before anneal",round(total))
-random.seed(int(ARG.get("seed",5))); refs=[r for r in T if r not in PWR]
-steps=int(ARG.get("steps",400000))
+random.seed(int(ARG.get("seed",8))); refs=[r for r in T if r not in PWR]
+steps=int(ARG.get("steps",800000))
 for it in range(steps):
     t=8.0*(0.02/8.0)**(it/steps); ref=random.choice(refs); x,y,v=pos[ref]
     r_=random.random()
-    if r_<0.15: nv=random.randrange(len(var[ref])); nx,ny=x,y
+    if r_<0.25:                                                                # swap with a neighbour: lets a part get through a crowd (a decoupling cap to its IC pin)
+        near=set()
+        for c in cells([x-6,y-6,x+6,y+6]): near|=grid.get(c,set())
+        near=sorted(r2 for r2 in near if r2!=ref and r2 in pos and r2 not in PWR)   # sorted: same seed, same board
+        if not near: continue
+        ref2=random.choice(near); x2,y2,v2=pos[ref2]
+        take(ref); take(ref2)
+        if ok_at(ref,x2,y2,v):
+            put(ref,x2,y2,v)
+            if ok_at(ref2,x,y,v2):
+                put(ref2,x,y,v2)
+                ns=set(byref.get(ref,()))|set(byref.get(ref2,())); dz=set(dby.get(ref,()))|set(dby.get(ref2,()))
+                new={n:ncost(n) for n in ns}; dnew={d:dcost(d) for d in dz}
+                delta=sum(new[n]-cur[n] for n in new)+sum(dnew[d]-dcur[d] for d in dnew)
+                if delta<=0 or random.random()<math.exp(-delta/t):
+                    cur.update(new); dcur.update(dnew); total+=delta; continue
+                take(ref2)
+            take(ref)
+        put(ref,x,y,v); put(ref2,x2,y2,v2); continue
+    if r_<0.40: nv=random.randrange(len(var[ref])); nx,ny=x,y
     else:
         s_=max(.25,3.0*t/8.0*6); nx=round((x+random.gauss(0,s_))*4)/4; ny=round((y+random.gauss(0,s_))*4)/4; nv=v
     take(ref)
@@ -268,6 +294,53 @@ for it in range(steps):
         put(ref,nx,ny,nv); cur.update(new); dcur.update(dnew); total+=delta
     else: put(ref,x,y,v)
 print("cost after anneal",round(sum(cur.values())+sum(dcur.values())))
+# polish: a decoupling cap still far from its IC pin tries every free spot (any turn) near that pin, or a swap with a part
+# sitting there (within 7 / 6 mm); the best move that lowers the cost is kept. Repeated until nothing improves.
+def trial(moves):
+    """moves: [(ref,x,y,v)]; returns the cost change, leaving the parts there (caller undoes)"""
+    rs=[m[0] for m in moves]; old=[(r,*pos[r]) for r in rs]
+    for r in rs: take(r)
+    for i,(r,x,y,v) in enumerate(moves):
+        if not ok_at(r,x,y,v): 
+            for r2 in rs[:i]: take(r2)
+            for r2,x2,y2,v2 in old: put(r2,x2,y2,v2)
+            return None,old
+        put(r,x,y,v)
+    ns=set().union(*(byref.get(r,()) for r in rs)); dz=set().union(*(dby.get(r,()) for r in rs))
+    new={n:ncost(n) for n in ns}; dnew={d:dcost(d) for d in dz}
+    return (sum(new[n]-cur[n] for n in new)+sum(dnew[d]-dcur[d] for d in dnew),new,dnew),old
+def undo(moves,old):
+    for r,*_ in moves: take(r)
+    for r,x,y,v in old: put(r,x,y,v)
+DECREF={d[0] for d in DEC}
+for rnd in range(4):
+    better=0
+    for d in sorted(DEC,key=lambda d:-dcur[d]):
+        c,n,u,pn=d
+        if n=="LGND" or c in TEN or dcost(d)<=4.0*3.5: continue
+        px,py=padxy(u,net=pn[4:]) if pn.startswith("net:") else padxy(u,num=pn); best=None
+        opts=[]
+        for v in range(len(var[c])):
+            for i in range(-28,29):
+                for j in range(-28,29):
+                    if i*i+j*j<=784: opts.append([(c,px+i*.25,py+j*.25,v)])        # within 7 mm (THT keepouts can fill the first few)
+        near=set()
+        for cc in cells([px-6,py-6,px+6,py+6]): near|=grid.get(cc,set())
+        for r2 in sorted(near):
+            if r2==c or r2 in DECREF or r2 in PWR or r2 in THB or r2 not in pos: continue
+            x2,y2,v2=pos[r2]; xc,yc,vc=pos[c]
+            for v in range(len(var[c])):
+                for w in range(len(var[r2])): opts.append([(c,x2,y2,v),(r2,xc,yc,w)])
+        for mv in opts:
+            res,old=trial(mv)
+            if res is None: continue
+            if res[0]<-0.5 and (best is None or res[0]<best[0][0]): best=(res,mv)
+            undo(mv,old)
+        if best:
+            (delta,new,dnew),mv=best; res,old=trial(mv); cur.update(new); dcur.update(dnew); better+=1
+    print(f"polish round {rnd+1}: {better} decoupling caps moved nearer")
+    if not better: break
+print("cost after polish",round(sum(cur.values())+sum(dcur.values())))
 for ref,(x,y,v) in pos.items():
     fp=FP[ref]; fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(0)
     if not fp.IsFlipped(): fp.Flip(V(0,0),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
@@ -343,14 +416,16 @@ def stitch():
             ks=[k for k in range(len(isl)) if isl[k][0]==pcbnew.B_Cu and isl[k][1].Outline(isl[k][2]).PointInside(q.GetPosition())]
             for k in ks[1:]: par[f_(k)]=f_(ks[0])
     added=0
+    vp=[(pcbnew.ToMM(t.GetPosition().x)-OFF[0],pcbnew.ToMM(t.GetPosition().y)-OFF[1]) for t in b.GetTracks() if t.Type()==pcbnew.PCB_VIA_T]
     for yy in [Y0+1+.5*j for j in range(int((Y1-Y0-2)/.5))]:
         for xx in [X0+1+.5*i for i in range(int((X1-X0-2)/.5))]:
             if PZ[0]-.6<xx<PZ[2]+.6 and PZ[1]-.6<yy<PZ[3]+.6: continue
+            if any(abs(xx-p[0])<.9 and abs(yy-p[1])<.9 for p in vp): continue    # hole-to-hole: never next to another via
             c=V(xx,yy); ring=[V(xx+.32*math.cos(a*math.pi/4),yy+.32*math.sin(a*math.pi/4)) for a in range(8)]+[c]
             ks=[k for k in range(len(isl)) if all(inside(k,q) for q in ring)]
             fs=[k for k in ks if isl[k][0]==pcbnew.F_Cu]; bs=[k for k in ks if isl[k][0]==pcbnew.B_Cu]
             if fs and bs and f_(fs[0])!=f_(bs[0]):
-                v=pcbnew.PCB_VIA(b); v.SetPosition(c); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets[gn("AGND")]); b.Add(v); par[f_(fs[0])]=f_(bs[0]); added+=1
+                v=pcbnew.PCB_VIA(b); v.SetPosition(c); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets[gn("AGND")]); b.Add(v); par[f_(fs[0])]=f_(bs[0]); added+=1; vp.append((xx,yy))
     roots={f_(k) for k in range(len(isl))}
     return added,len(roots)
 # AGND pieces the stitching could not reach: route a real AGND track from each stranded cluster to the main one
@@ -384,8 +459,11 @@ EXTRA=[]
 for att in range(int(ARG.get('attempts',1))):
     if att: clear_copper()
     if "tracks" in ARG:                                                        # tracks= : take the copper of an earlier run of the same seed/gap (skips the long first route)
-        for t_ in pcbnew.LoadBoard(ARG["tracks"]).GetTracks():
+        old_=list(pcbnew.LoadBoard(ARG["tracks"]).GetTracks())
+        ends_={(p_.x,p_.y) for t_ in old_ if t_.Type()!=pcbnew.PCB_VIA_T for p_ in (t_.GetStart(),t_.GetEnd())}
+        for t_ in old_:
             v_=t_.Type()==pcbnew.PCB_VIA_T; s_,e_=t_.GetStart(),t_.GetEnd(); P_=lambda q:(pcbnew.ToMM(q.x)-OFF[0],pcbnew.ToMM(q.y)-OFF[1])
+            if v_ and (s_.x,s_.y) not in ends_: continue                         # stitching vias (no track) are made again by stitch()
             if v_: v=pcbnew.PCB_VIA(b); v.SetPosition(V(*P_(s_))); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(nets[t_.GetNetname()]); b.Add(v)
             else: k=pcbnew.PCB_TRACK(b); k.SetStart(V(*P_(s_))); k.SetEnd(V(*P_(e_))); k.SetLayer(t_.GetLayer()); k.SetWidth(t_.GetWidth()); k.SetNet(nets[t_.GetNetname()]); b.Add(k)
     else:
@@ -458,6 +536,54 @@ for rnd in range(80):
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 print("AGND clusters left:",len(clusters()))
 board_save()
+# DRC clean-up: a dangling stub is deleted; at a crossing / clearance / short the nets with copper within a radius are
+# pulled up and rerouted (route.cpp repair mode, no links; everything else is a wall). Kept only if all route clean.
+BADV={"tracks_crossing","clearance","shorting_items","track_dangling","hole_to_hole"}
+def drc_bad():
+    with tempfile.TemporaryDirectory() as d:
+        f=pathlib.Path(d)/"d.json"; subprocess.run([CLI,"pcb","drc","--format","json","-o",str(f),str(PCB)],check=True,capture_output=True)
+        return [v for v in json.loads(f.read_text())["violations"] if v["type"] in BADV]
+seen=set(); stuck=set(); at_=lambda v:(round(v["items"][0]["pos"]["x"]-OFF[0],1),round(v["items"][0]["pos"]["y"]-OFF[1],1))
+for rnd in range(30):
+    bad_=drc_bad(); todo_=[v for v in bad_ if at_(v) not in stuck]
+    if not todo_: break
+    tu={t_.m_Uuid.AsString():t_ for t_ in b.GetTracks()}; v=todo_[0]
+    if v["type"]=="track_dangling":
+        for i in v["items"]:
+            if i["uuid"] in tu: b.Remove(tu[i["uuid"]])
+        print("  removed a dangling stub at",v["items"][0]["pos"]); board_save(); continue
+    if v["type"]=="hole_to_hole":                                              # two vias of one net side by side: keep one, join the other's spot to it on both layers
+        vv=[tu[i["uuid"]] for i in v["items"] if i["uuid"] in tu and tu[i["uuid"]].Type()==pcbnew.PCB_VIA_T]
+        if len(vv)==2 and vv[0].GetNetname()==vv[1].GetNetname():
+            a_,d_=vv[0].GetPosition(),vv[1].GetPosition(); n_=vv[1].GetNetname(); b.Remove(vv[1])
+            for L in LY: k=pcbnew.PCB_TRACK(b); k.SetStart(d_); k.SetEnd(a_); k.SetLayer(L); k.SetWidth(mm(.25)); k.SetNet(nets[n_]); b.Add(k)
+            b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); board_save(); print("  merged two vias at",v["items"][0]["pos"]); continue
+        print("  could not clear",v["type"],"at",at_(v)); stuck.add(at_(v)); continue
+    px,py=v["items"][0]["pos"]["x"]-OFF[0],v["items"][0]["pos"]["y"]-OFF[1]
+    own_={tu[i["uuid"]].GetNetname() for i in v["items"] if i["uuid"] in tu}
+    done_=False
+    for rad in (1.0,2.0,3.5,5.0):
+        if (round(px,1),round(py,1),rad) in seen: continue
+        seen.add((round(px,1),round(py,1),rad))
+        rip=set(n_ for n_ in own_ if n_ not in NORIP and n_ in idx)
+        for t_ in b.GetTracks():
+            n_=t_.GetNetname(); q=T_(t_)
+            if n_ not in NORIP and n_ in idx and segd(q[2:4],q[4:6],(px,py),(px,py))<rad: rip.add(n_)
+        gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
+        for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+        fx=[f"{idx[q[0]]} {q[1]} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f} {q[5]:.3f} {q[6]:.3f}" for q in map(T_,b.GetTracks()) if q[0] in idx]
+        (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+["0",str(len(rip))]+[str(idx[n_]) for n_ in sorted(rip)]))
+        r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":"60"})
+        msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]; print(f"  {v['type']} at ({px:.1f},{py:.1f}): {rad} mm, {len(rip)} nets pulled;",msg[-1] if msg else r_.stderr[-300:])
+        m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
+        if m and m.group(1)==m.group(2) and m.group(3)=="0":
+            add_route(tmp/"rout.txt"); b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); board_save()
+            if len(drc_bad())<len(bad_): done_=True; break
+            for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+        for q in gone: mk(*q)
+        b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); board_save()
+    if not done_: print("  could not clear",v["type"],"at",at_(v)); stuck.add(at_(v))
+print("DRC copper findings left:",len(drc_bad()))
 # ---- project rules (kept in the .kicad_pro so KiCad and kicad-cli use the same numbers; as 206) ----
 if PCB==ROOT/"kicad/292.kicad_pcb":
     pro=ROOT/"kicad/292.kicad_pro"; d=json.loads(pro.read_text())

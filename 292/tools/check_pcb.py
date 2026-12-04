@@ -60,6 +60,17 @@ ok(set(gz)=={"AGND","PGND"},f"pours: AGND (whole board, both sides) and PGND (po
 ties=[r for r in NET if NET[r]["value"]=="0R"]
 nets=lambda r:{q.GetNetname() for q in F[r].Pads()}
 ok(sorted(tuple(sorted(nets(r))) for r in ties)==[("AGND","PGND"),("LGND","PGND")],"AGND and LGND meet PGND only through the two 0R ties")
+# decoupling (gen_pcb.py DEC): each cap's supply pad near its IC supply pin; F7 10u V- end at its TL074H
+dec=[r for r in NET if NET[r]["value"]=="100n"]; ten=[r for r in NET if NET[r]["value"]=="10u"]
+npad=lambda r,n:xy([q for q in F[r].Pads() if q.GetNetname().lstrip("/")==n][0].GetPosition())
+dd={}
+for k in range(8):
+    u=f"U{k+1}"; pv,pn=("4","11") if k<4 else ("13","4")
+    dd[dec[2*k]]=math.dist(npad(dec[2*k],"V+"),pad(u,pv)); dd[dec[2*k+1]]=math.dist(npad(dec[2*k+1],"V-"),pad(u,pn))
+    if k<4: dd[ten[k]]=math.dist(npad(ten[k],"V-"),pad(u,pn))
+lim=lambda r:20.0 if r in ten else 7.0                                     # F7 10u is bulk: 20 mm (user, 2026-12-04)
+far_=sorted(((round(v,1),r) for r,v in dd.items() if v>lim(r)),reverse=True)
+ok(len(ten)==4 and not far_,f"decoupling: 100n per op-amp / DG412 supply pin within 7 mm (worst {max(v for r,v in dd.items() if r not in ten):.1f}), F7 10u at each TL074H V- within 20 mm (worst {max(dd[r] for r in ten):.1f}); far {far_}")
 # silk references (tools/gen_silk.py): shown on the part's own side, never on a part of that side
 SL=lambda r:pcbnew.B_SilkS if F[r].IsFlipped() else pcbnew.F_SilkS
 bodyb={r:box(cy(r,pcbnew.B_CrtYd if F[r].IsFlipped() else pcbnew.F_CrtYd)) for r in F}

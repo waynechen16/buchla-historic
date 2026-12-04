@@ -119,14 +119,14 @@ def hook(ref,lid,x,y,rot,mir,unit,skip=()):
             pwr(net,*E,d)
         else: label(net,*E,{(1,0):0,(-1,0):180,(0,-1):90,(0,1):270}[d])
 # ---------------- symbols and footprints per part ----------------
-FP={"R":"Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
-    "C":"Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder","C1206":"Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
-    "film":"Capacitor_THT:C_Rect_L7.2mm_W4.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2","CP":"Capacitor_SMD:CP_Elec_5x5.4",
+FP={"R":"Resistor_SMD:R_0603_1608Metric","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+    "C":"Capacitor_SMD:C_0603_1608Metric","C1206":"Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
+    "film":"Capacitor_THT:C_Rect_L7.2mm_W5.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2","CP":"Capacitor_SMD:CP_Elec_5x5.4",
     "D":"Diode_SMD:D_SOD-123","LED":"LED_THT:LED_D3.0mm","TL074H":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
     "DG412":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","78L05":"Package_TO_SOT_SMD:SOT-89-3",
     "J":"292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard","J14":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "SW":"292:SW_Toggle_Dailywell_2MS1_SPDT","RV":"292:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",
-    "TRIM":"Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical","VC":"OptoDevice:PerkinElmer_VTL5Cx2","TP":"TestPoint:TestPoint_Pad_D1.5mm"}
+    "TRIM":"Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical","VC":"292:PerkinElmer_VTL5Cx2_Drill0.9","TP":"TestPoint:TestPoint_Pad_D1.5mm"}
 DS={"TL074H":"https://www.ti.com/lit/gpn/TL074H","DG412":"https://www.renesas.com/us/en/document/dst/dg411-dg412-dg413-datasheet"}
 def sym(ref):
     r=NET[ref]; v=r["value"]; c=re.match(r"[A-Z]+",ref)[0]; sp=r["spec"]
@@ -207,8 +207,8 @@ for k,c in enumerate(CH):
     y3=by+G(48); text("MODE: up LOPASS / centre COMBO / down GATE (lines drive DG412 switches below)",bx,y3-G(5),1.5)
     part(f"SW{k+1}",bx+G(8),y3)
     for i,r in enumerate(pull+r15+leds): part(r,bx+G(22+6*i),y3,90 if r in leds else 0)
-    rev=[r for r in extra if NET[r]["value"] in("1k","4M7")]
-    text("Review 2026-11-30: 1k into IC7 + (input protection); 4M7 holds the C4 switch side at 0 V",bx+G(66),y3-G(5),1.3)
+    rev=[r for r in extra if NET[r]["value"] in("1k","4M7","150")]
+    text("Reviews: 1k into IC7 + (input protection); 4M7 holds the C4 switch side at 0 V; 150R C4 to switch (2026-12-04 G-03)",bx+G(66),y3-G(5),1.3)
     for i,r in enumerate(rev): part(r,bx+G(72+8*i),y3)
 # ---------------- common strip ----------------
 YS=G(130)
@@ -232,8 +232,8 @@ part("J14",G(222),YS+G(14))
 for i,r in enumerate(newp("B5819W")+newp("2R2")+newp("22u")+newp("0R")):
     part(r,G(240+6*i),YS+G(14),90 if r[0]=="D" else 0)
 part("U9",G(296),YS+G(14))
-for i,r in enumerate(newp("1u")): part(r,G(240+6*i),YS+G(32))
-text("Decoupling: one 100n per supply pin, next to U1-U8",G(210),YS+G(40),1.5)
+for i,r in enumerate(newp("1u")+newp("10u")): part(r,G(240+6*i),YS+G(32))   # 10u: F7, V- to LGND at each TL074H
+text("Decoupling: one 100n per supply pin, next to U1-U8; 10u V- to LGND at U1-U4 (LED current)",G(210),YS+G(40),1.5)
 for i,r in enumerate(newp("100n")): part(r,G(214+6.5*(i%7)),YS+G(48+12*(i//7)))
 text("Power flags",G(270),YS+G(40),1.5)
 for i,n in enumerate(("+12V","-12V","PGND","AGND","LGND")):
