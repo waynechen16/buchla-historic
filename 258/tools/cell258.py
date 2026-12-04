@@ -64,8 +64,11 @@ def cell(variant="euro", shape="saw", fm_pos=0.0):
     add("R15", "R", 60.4e3, ("N2", "SNG"), note="1%")
     # scale divider to expo reference base
     if e:
-        add("R17", "R", 30.9e3, ("N2", "B1"), NEW, "1%; divider ratio = original 4.99k||68k / 150R")
-        add("R18", "PTC", 1e3, ("B1", "0"), NEW, "1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3")
+        # 1k PTC + 220R in series (2026-12-04, review F-06): 4110 ppm/K alone over-compensated (+0.79 % scale over 27 -> 40 C);
+        # 1220R at 3370 ppm/K matches 1/T; R17 scaled with it (37.4k / 1.22k = 30.9k / 1k)
+        add("R17", "R", 37.4e3, ("N2", "B1"), NEW, "0.1% 25 ppm; divider ratio = original 4.99k||68k / 150R")
+        add("R18", "PTC", 1e3, ("B1", "N18"), NEW, "1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3")
+        add("R72", "R", 220, ("N18", "0"), NEW, "in series with the PTC: effective 3370 ppm/K (review F-06)")
     else:
         add("R17", "R", 4.99e3, ("N2", "B1"), note="1%")
         add("R17A", "R", 68e3, ("N2", "B1"), note="62k or 68k as necessary")
