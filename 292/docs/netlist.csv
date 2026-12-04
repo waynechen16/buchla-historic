@@ -1,6 +1,6 @@
 ref,value,origin,pins,spec,mpn
 RV1,10k lin,1977,1=AGND;2=W_A;3=V+;MP=AGND,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",
-R2,120k (1977: 150k),1977,1=W_A;2=SUM_A,1% 0603,
+R2,110k (1977: 150k),1977,1=W_A;2=SUM_A,1% 0603,
 R3,470k,1977,1=CVJ_A;2=CVC_A,1% 0603,
 C1,2n0,1977,1=CVC_A;2=SUM_A,C0G/NP0 50V 0603,
 R4,100k,1977,1=CVJ_A;2=SUM_A,1% 0603,
@@ -41,7 +41,7 @@ J2,3.5mm jack,new,T=CVJ_A;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398S
 J3,3.5mm jack,new,T=OJ_A;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J15,3.5mm jack,new,T=OJ2_A;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 RV31,10k lin,1977,1=AGND;2=W_B;3=V+;MP=AGND,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",
-R32,120k (1977: 150k),1977,1=W_B;2=SUM_B,1% 0603,
+R32,110k (1977: 150k),1977,1=W_B;2=SUM_B,1% 0603,
 R33,470k,1977,1=CVJ_B;2=CVC_B,1% 0603,
 C31,2n0,1977,1=CVC_B;2=SUM_B,C0G/NP0 50V 0603,
 R34,100k,1977,1=CVJ_B;2=SUM_B,1% 0603,
@@ -82,7 +82,7 @@ J5,3.5mm jack,new,T=CVJ_B;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398S
 J6,3.5mm jack,new,T=OJ_B;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J16,3.5mm jack,new,T=OJ2_B;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 RV61,10k lin,1977,1=AGND;2=W_C;3=V+;MP=AGND,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",
-R62,120k (1977: 150k),1977,1=W_C;2=SUM_C,1% 0603,
+R62,110k (1977: 150k),1977,1=W_C;2=SUM_C,1% 0603,
 R63,470k,1977,1=CVJ_C;2=CVC_C,1% 0603,
 C61,2n0,1977,1=CVC_C;2=SUM_C,C0G/NP0 50V 0603,
 R64,100k,1977,1=CVJ_C;2=SUM_C,1% 0603,
@@ -123,7 +123,7 @@ J8,3.5mm jack,new,T=CVJ_C;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398S
 J9,3.5mm jack,new,T=OJ_C;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J17,3.5mm jack,new,T=OJ2_C;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 RV91,10k lin,1977,1=AGND;2=W_D;3=V+;MP=AGND,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",
-R92,120k (1977: 150k),1977,1=W_D;2=SUM_D,1% 0603,
+R92,110k (1977: 150k),1977,1=W_D;2=SUM_D,1% 0603,
 R93,470k,1977,1=CVJ_D;2=CVC_D,1% 0603,
 C91,2n0,1977,1=CVC_D;2=SUM_D,C0G/NP0 50V 0603,
 R94,100k,1977,1=CVJ_D;2=SUM_D,1% 0603,
@@ -203,14 +203,14 @@ C158,100n,new,1=V+;2=AGND,X7R 50V 0603,
 C159,100n,new,1=AGND;2=V-,X7R 50V 0603,
 C160,100n,new,1=V+;2=AGND,X7R 50V 0603,
 C161,100n,new,1=AGND;2=V-,X7R 50V 0603,
-R150,1k,new,1=INC_A;2=INB_A,1% 0603,
-R151,4M7,new,1=SC_A;2=AGND,1% 0603,
-R152,1k,new,1=INC_B;2=INB_B,1% 0603,
-R153,4M7,new,1=SC_B;2=AGND,1% 0603,
-R154,1k,new,1=INC_C;2=INB_C,1% 0603,
-R155,4M7,new,1=SC_C;2=AGND,1% 0603,
-R156,1k,new,1=INC_D;2=INB_D,1% 0603,
-R157,4M7,new,1=SC_D;2=AGND,1% 0603,
+R150,2k2,new,1=INC_A;2=INB_A,1% 0603,
+R151,10M,new,1=SC_A;2=AGND,1% 0603,
+R152,2k2,new,1=INC_B;2=INB_B,1% 0603,
+R153,10M,new,1=SC_B;2=AGND,1% 0603,
+R154,2k2,new,1=INC_C;2=INB_C,1% 0603,
+R155,10M,new,1=SC_C;2=AGND,1% 0603,
+R156,2k2,new,1=INC_D;2=INB_D,1% 0603,
+R157,10M,new,1=SC_D;2=AGND,1% 0603,
 D144,B5819W,new,A=VL;K=V+,Schottky 40V 1A SOD-123,B5819W
 C162,100n,new,1=VL;2=AGND,X7R 50V 0603,
 C163,100n,new,1=VL;2=AGND,X7R 50V 0603,

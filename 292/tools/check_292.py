@@ -136,7 +136,8 @@ for t in(0,10e3,20e3):
 k0,k1=VZ/R9*R4,VZ/(R9+20e3)*R4
 ok(k1<8<k0 and k1<10<k0,f"trimmer puts the knee anywhere in {k1:.1f}-{k0:.1f} V (covers 8 V and 10 V)")
 ifull=(SW-VF-VZ)/R11; ok(10e-3<ifull<20e-3,f"full-open LED current at +-12 V: {ifull*1e3:.1f} mA (VTL5C3/2 LED max 40 mA)")
-kmax=VCC*R4/R2; ok(kmax>=VZ/(R9+10e3)*R4,f"OFFSET knob alone reaches {kmax:.1f} V equivalent, past the mid-trim knee {VZ/(R9+10e3)*R4:.1f} V")
+VP=VCC-0.6-0.4   # worst V+: -12/+12 rail low 0.6 V, D142 + R146 drop 0.4 V (G-06)
+kmax=VP*R4/R2; ok(kmax>=10.0,f"OFFSET knob alone (V+ {VP:.1f} V) reaches {kmax:.1f} V equivalent: 10 V and past the mid-trim knee {VZ/(R9+10e3)*R4:.1f} V")
 # negative CV: D130.. clamp holds IC9 output at +0.6 V, so LED reverse bias <= 0.6 V
 cl=[r for r,v,o,p in parts if v=="1N4148W"]
 ok(len(cl)==4 and all(byref[r][3]["A"].startswith("DRV_") and byref[r][3]["K"].startswith("SUM_") for r in cl),"IC9 output clamp diode per channel (LED reverse bias <= 0.6 V on negative CV)")
@@ -147,8 +148,8 @@ ok(VL>=2.4,"logic high = VL 5 V >= DG412 VIH 2.4 V"); print(f"mode LED current {
 ok(all(byref[f"RV{1+30*k}"][3]["3"]=="V+" and byref[f"RV{1+30*k}"][3]["1"]=="AGND" for k in range(4)),"OFFSET pots: pin 3 (CW end) = V+, clockwise = max as on the panel")
 ok(any(p.get("A")=="VL" and p.get("K")=="V+" for r,v,o,p in parts),"VL clamp diode to V+ (VL never above V+ at power-down)")
 ok(all(sum(1 for r,v,o,p in parts if v=="100n" and set(p.values())=={"VL","AGND"})==4 for _ in [0]),"one 100n on VL per DG412")
-ok(all(any(v=="4M7" and set(p.values())=={f"SC_{c}","AGND"} for r,v,o,p in parts) for c in CH),"C4 switch side has a DC path to AGND while LOPASS is off")
-ok(all(any(v=="1k" and set(p.values())=={f"INC_{c}",f"INB_{c}"} for r,v,o,p in parts) for c in CH),"1k in series into each IC7 input")
+ok(all(any(v=="10M" and set(p.values())=={f"SC_{c}","AGND"} for r,v,o,p in parts) for c in CH),"C4 switch side has a DC path to AGND while LOPASS is off")
+ok(all(any(v=="2k2" and set(p.values())=={f"INC_{c}",f"INB_{c}"} for r,v,o,p in parts) for c in CH),"2k2 in series into each IC7 input")
 rser=[val(v) for r,v,o,p in parts if set(p.values()) in({"P12F","V+"},{"N12F","V-"})]
 ineg=4*4*1.4e-3+4*(SW-VF-VZ)/R11; drop=0.35+ineg*max(rser)
 ok(drop<0.6,f"-12 V rail at full load: {ineg*1e3:.0f} mA -> drop {drop:.2f} V (Schottky 0.35 V + {max(rser):.1f} ohm)")

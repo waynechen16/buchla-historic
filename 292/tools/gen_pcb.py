@@ -58,7 +58,7 @@ def core(c,k):
        C(6):t(5.5,-4),C(4):t(5.5,-6),R(16):t(5.5,-2),C(5):t(9,-4,90),R(26):t(9,0,90),
        R(25):t(5.5,2),find("22p",f"OUT_{c}",f"FB8_{c}"):t(5.5,4),
        dec[2*k]:t(-3,-5.6,0),dec[2*k+1]:t(3,-5.6,0),dec[8+2*k]:t(5.5,10,0),dec[8+2*k+1]:t(-5,14,0)}
-    m[find("1k",f"INC_{c}",f"INB_{c}")]=t(-8,12,90); m[find("4M7",f"SC_{c}","AGND")]=t(5.5,-8,0); m[dec[16+k]]=t(3,20,0); m[ten[k]]=t(2.5,-9,0)   # review 2026-11-30 (ten: F7)
+    m[find("2k2",f"INC_{c}",f"INB_{c}")]=t(-8,12,90); m[find("10M",f"SC_{c}","AGND")]=t(5.5,-8,0); m[dec[16+k]]=t(3,20,0); m[ten[k]]=t(2.5,-9,0)   # review 2026-11-30 (ten: F7)
     m[find("150",f"C4S_{c}",f"SC_{c}")]=t(9,-7.5,90)                                                       # review 2026-12-04 G-03: C4 -> 150R -> DG412
     tp=[r for r in NET if r.startswith("TP") and NET[r]["value"]==f"X_{c}"][0]; m[tp]=t(-9,-11)
     return m

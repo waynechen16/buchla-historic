@@ -207,8 +207,8 @@ for k,c in enumerate(CH):
     y3=by+G(48); text("MODE: up LOPASS / centre COMBO / down GATE (lines drive DG412 switches below)",bx,y3-G(5),1.5)
     part(f"SW{k+1}",bx+G(8),y3)
     for i,r in enumerate(pull+r15+leds): part(r,bx+G(22+6*i),y3,90 if r in leds else 0)
-    rev=[r for r in extra if NET[r]["value"] in("1k","4M7","150")]
-    text("Reviews: 1k into IC7 + (input protection); 4M7 holds the C4 switch side at 0 V; 150R C4 to switch (2026-12-04 G-03)",bx+G(66),y3-G(5),1.3)
+    rev=[r for r in extra if NET[r]["value"] in("2k2","10M","150")]
+    text("Reviews: 2k2 into IC7 + (input protection); 10M holds the C4 switch side at 0 V; 150R C4 to switch (2026-12-04 G-03)",bx+G(66),y3-G(5),1.3)
     for i,r in enumerate(rev): part(r,bx+G(72+8*i),y3)
 # ---------------- common strip ----------------
 YS=G(130)

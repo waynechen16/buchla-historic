@@ -23,7 +23,7 @@ for k,c in enumerate(CH):
     o=30*k; n=lambda s:f"{s}_{c}"
     # control path: panel OFFSET + CV jack -> IC9 inverting summer with the LED inside the loop
     add(f"RV{1+o}","10k lin","1977",p1="AGND",p2=n("W"),p3="V+",pMP="AGND")          # 1977: from +15 V. Pin 3 = CW end: clockwise = max (panel zero left, max right)
-    add(f"R{2+o}","120k (1977: 150k)","1977",p1=n("W"),p2=n("SUM"))                  # +12 V knob still reaches the knee
+    add(f"R{2+o}","110k (1977: 150k)","1977",p1=n("W"),p2=n("SUM"))                  # knob at V+ (11.0 V after D142/R146) still reaches 10 V (G-06)
     add(f"R{3+o}","470k","1977",p1=n("CVJ"),p2=n("CVC"))
     add(f"C{1+o}","2n0","1977",p1=n("CVC"),p2=n("SUM"))                              # scan reads ".002" (TW redraw: 2.0n)
     add(f"R{4+o}","100k","1977",p1=n("CVJ"),p2=n("SUM"))
@@ -95,8 +95,8 @@ for u in range(1,9):
     add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")
 # ---- design review 2026-11-30 (SPEC 10): added after the first layout, numbered after the power parts so earlier refs stay ----
 for c in CH:
-    add(new("R"),"1k","new",p1=f"INC_{c}",p2=f"INB_{c}")      # F6: into IC7 (+); limits clamp current (hot-plug, unpowered module)
-    add(new("R"),"4M7","new",p1=f"SC_{c}",p2="AGND")          # F4a: DC path for the C4 switch side while LOPASS is off (no pop)
+    add(new("R"),"2k2","new",p1=f"INC_{c}",p2=f"INB_{c}")     # F6: into IC7 (+); limits clamp current (hot-plug, unpowered module); 2k2 G-12
+    add(new("R"),"10M","new",p1=f"SC_{c}",p2="AGND")          # F4a: DC path for the C4 switch side while LOPASS is off (no pop); 10M G-05
 add(new("D"),"B5819W","new",pA="VL",pK="V+")                   # F3: VL never above V+ at power-down (DG412 abs max, 78L05 reverse)
 for u in range(5,9): add(new("C"),"100n","new",p1="VL",p2="AGND")   # F3: DG412 VL pin (GND pin = AGND)
 for u in range(1,5): add(new("C"),"10u","new",p1="LGND",p2="V-")    # F7: at each TL074H V- pin; the LED current step (IC9 sinks it to V-) returns through LGND, not the AGND decoupling
