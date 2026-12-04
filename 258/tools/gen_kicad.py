@@ -321,6 +321,7 @@ FP = {"0805R": "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
       "1206R": "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
       "0603R": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
       "0805C": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",
+      "0603C": "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
       "1206C": "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
       "D5": "Capacitor_SMD:CP_Elec_5x5.4",
       "SOD-123": "Diode_SMD:D_SOD-123", "SOD-323": "Diode_SMD:D_SOD-323_HandSoldering",
@@ -522,9 +523,9 @@ def draw_cell(n):
     W = 119.38
     yA = block(sh, "CV INPUTS AND SUMMING (IC1 inverter, IC2 summer)", X[0], 20.32, W,
                c("J1", "J3", "J5", "|", "RV1", "RV2", "RV3", "RV4", "R10", "R70", "|", "IC1:1", "IC1:2",
-                 "R1", "R2", "R3", "R4", "R9", "R11", "R12", "R13", "R14", "R15", "R69"), n)
+                 "R1", "R2", "R3", "R4", "R9", "R11", "R12", "C13", "R13", "R14", "R15", "C14", "R69"), n)
     yB = block(sh, "EXPO CONVERTER (IC3 BCM847BS matched NPN pair) AND HF COMPENSATION", X[0], yA + 5.08, W,
-               c("IC3:1", "IC3:2", "R19", "|", "R17", "R18", "R68", "C11"), n)
+               c("IC3:1", "IC3:2", "R19", "|", "R17", "R18", "R72", "R68", "C11"), n)
     yC = block(sh, "REFERENCE CURRENT AND LINEAR FM", X[0], yB + 5.08, W,
                c("Q1", "Q12", "J2", "RV6", "|", "R21", "C12", "D1", "R20B", "R20", "C1", "R16"), n)
     yD = block(sh, "TRIANGLE CORE (Q2/Q3 steering, IC6 BCM857BS PNP mirror, C3)", X[1], 20.32, W,
@@ -559,7 +560,7 @@ def draw_cell(n):
              "Value, Part, Origin (1973 / new) and Note fields come from docs/netlist.csv.",
              "Starred parts (B2580C table), all fitted, JP1-JP3 select:",
              "  SAW = R34, R44, R58     SQUARE = R40, R43, R71 (square value of R58)",
-             "Keep the PTC R18 in thermal contact with the NPN pair IC3. C3: C0G 1 %."]
+             "Keep the PTC R18 in thermal contact with the NPN pair IC3. C3: C0G 5 %."]
     y = yL + 6.35
     for i, t in enumerate(notes):
         sh.text(t, X[0], y + 4.45 * i, 1.4)

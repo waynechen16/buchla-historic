@@ -107,6 +107,8 @@ def rows_for_cell(n):
                 pkg = "1206"
             elif r == "R69":
                 pkg = "0603"                           # the 0.1 % 25 ppm part is stocked in 0603 only
+            elif r == "R72":
+                pkg = "0603"                           # fits beside the PTC on the one-side card
             rows.append((ref(r), fmt(val), part, pkg, tag, {"1": net(nodes[0]), "2": net(nodes[1])}, note))
         elif kind == "PTC":
             rows.append((ref(r), "1k", "PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)", "0603", tag,
@@ -185,6 +187,10 @@ def rows_for_cell(n):
         (ref("C11"), "1n", "C0G", "0805", NEW, {"1": N("B1"), "2": "AGND"},
          "expo stability (MEMS: 1nF at R18 wiper, added in 258B)"),
         (ref("C12"), "1n", "C0G", "0805", NEW, {"1": N("VP_L"), "2": N("RC")}, "expo stability: across R21 (MEMS)"),
+        # OPA2172 (10 MHz, was 741) with its summing nodes out on the link to the panel pots: a feedback cap on each half
+        # (2026-12-04, review F-02); corners 48 kHz / 80 kHz, far above any CV
+        (ref("C13"), "33p", "C0G", "0603", NEW, {"1": N("N1"), "2": N("SNI")}, "across R%d12: IC1A stability" % n),
+        (ref("C14"), "33p", "C0G", "0603", NEW, {"1": N("N2"), "2": N("SNG")}, "across R%d15: IC1B stability" % n),
     ]
     # cell rails: everything in the cell runs from the local filtered rails
     for i, row in enumerate(rows):

@@ -11,6 +11,8 @@ C109,100n,X7R,0805,new,1=O1_VP_L 2=AGND,IC4 decoupling
 C110,100n,X7R,0805,new,1=AGND 2=O1_VN_L,IC4 decoupling
 C111,1n,C0G,0805,new,1=O1_B1 2=AGND,"expo stability (MEMS: 1nF at R18 wiper, added in 258B)"
 C112,1n,C0G,0805,new,1=O1_VP_L 2=O1_RC,expo stability: across R21 (MEMS)
+C113,33p,C0G,0603,new,1=O1_N1 2=O1_SNI,across R112: IC1A stability
+C114,33p,C0G,0603,new,1=O1_N2 2=O1_SNG,across R115: IC1B stability
 C115,1u,X7R,0805,new,1=O1_REFP 2=AGND,
 C116,1u,X7R,0805,new,1=AGND 2=O1_REFN,
 C201,4.7u,"4.7uF 63V PET film, WIMA MKS2C044701 (5 mm pitch, 7.2 x 11 x 18 mm tall)",film 5 mm,1973,1=O2_N16 2=O2_WFM,"film, low leakage: its DC leakage would add to the ~16 uA reference current (SPEC 7.2)"
@@ -25,6 +27,8 @@ C209,100n,X7R,0805,new,1=O2_VP_L 2=AGND,IC4 decoupling
 C210,100n,X7R,0805,new,1=AGND 2=O2_VN_L,IC4 decoupling
 C211,1n,C0G,0805,new,1=O2_B1 2=AGND,"expo stability (MEMS: 1nF at R18 wiper, added in 258B)"
 C212,1n,C0G,0805,new,1=O2_VP_L 2=O2_RC,expo stability: across R21 (MEMS)
+C213,33p,C0G,0603,new,1=O2_N1 2=O2_SNI,across R212: IC1A stability
+C214,33p,C0G,0603,new,1=O2_N2 2=O2_SNG,across R215: IC1B stability
 C215,1u,X7R,0805,new,1=O2_REFP 2=AGND,
 C216,1u,X7R,0805,new,1=AGND 2=O2_REFN,
 C301,10u,electrolytic 25V,D5,new,1=+12V_F 2=AGND,
@@ -112,8 +116,8 @@ R113,100k,,0805,1973,1=O1_N1 2=O1_SNG,1%
 R114,10k,,0805,1973,1=O1_P2 2=AGND,IC2+ to 0
 R115,60k4,,0805,1973,1=O1_N2 2=O1_SNG,1%
 R116,33k,,0805,1973,1=O1_N16 2=O1_RC,
-R117,30k9,,0805,new,1=O1_N2 2=O1_B1,1%; divider ratio = original 4.99k||68k / 150R
-R118,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)",0603,new,1=O1_B1 2=AGND,"1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3"
+R117,37k4,,0805,new,1=O1_N2 2=O1_B1,0.1% 25 ppm; divider ratio = original 4.99k||68k / 150R
+R118,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)",0603,new,1=O1_B1 2=O1_N18,"1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3"
 R119,1M,,Bourns 3224W,1973,1=O1_N68 2=O1_M 3=O1_M,"trim, HF"
 R120,6k8,,0805,1973,1=O1_EE 2=O1_VN_L,
 R120B,33k,,0805,1973,1=O1_NQ1 2=O1_VN_L,33k Q1 collector to -15
@@ -164,6 +168,7 @@ R168,2M7,,0805,new,1=O1_B1 2=O1_N68,scaled with the divider impedance; R19 optim
 R169,97k6,,0603,new,1=O1_VOCT 2=O1_N69,"1 V/oct input, 0.1% 25 ppm"
 R170,20k,,Bourns 3224W,new,1=O1_N69 2=O1_SNG 3=O1_SNG,"trim, 1 V/oct scale"
 R171,2k2,,0805,new,1=O1_S10 2=O1_JC3,* SQUARE value of R58
+R172,220R,,0603,new,1=O1_N18 2=AGND,in series with the PTC: effective 3370 ppm/K (review F-06)
 R174,270R,,0805,new,1=+12V_F 2=O1_REFP,load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference
 R175,2k2,,0805,new,1=O1_REFN 2=-12V_F,"load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"
 R201,180k,,0805,1973,1=O2_CV1 2=O2_W1,"panel, CV1 input"
@@ -179,8 +184,8 @@ R213,100k,,0805,1973,1=O2_N1 2=O2_SNG,1%
 R214,10k,,0805,1973,1=O2_P2 2=AGND,IC2+ to 0
 R215,60k4,,0805,1973,1=O2_N2 2=O2_SNG,1%
 R216,33k,,0805,1973,1=O2_N16 2=O2_RC,
-R217,30k9,,0805,new,1=O2_N2 2=O2_B1,1%; divider ratio = original 4.99k||68k / 150R
-R218,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)",0603,new,1=O2_B1 2=AGND,"1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3"
+R217,37k4,,0805,new,1=O2_N2 2=O2_B1,0.1% 25 ppm; divider ratio = original 4.99k||68k / 150R
+R218,1k,"PTC Vishay TFPT0603L1001F, +4110 ppm/K (was ERA-V33J102V 3300 ppm, not on Taobao)",0603,new,1=O2_B1 2=O2_N18,"1k PTC (TFPT, ~4110 ppm/K) against the NPN pair IC3"
 R219,1M,,Bourns 3224W,1973,1=O2_N68 2=O2_M 3=O2_M,"trim, HF"
 R220,6k8,,0805,1973,1=O2_EE 2=O2_VN_L,
 R220B,33k,,0805,1973,1=O2_NQ1 2=O2_VN_L,33k Q1 collector to -15
@@ -231,6 +236,7 @@ R268,2M7,,0805,new,1=O2_B1 2=O2_N68,scaled with the divider impedance; R19 optim
 R269,97k6,,0603,new,1=O2_VOCT 2=O2_N69,"1 V/oct input, 0.1% 25 ppm"
 R270,20k,,Bourns 3224W,new,1=O2_N69 2=O2_SNG 3=O2_SNG,"trim, 1 V/oct scale"
 R271,2k2,,0805,new,1=O2_S10 2=O2_JC3,* SQUARE value of R58
+R272,220R,,0603,new,1=O2_N18 2=AGND,in series with the PTC: effective 3370 ppm/K (review F-06)
 R274,270R,,0805,new,1=+12V_F 2=O2_REFP,load 1.05 mA (FREQ 10k); +11.4 V rail worst case still leaves 4 mA for the reference
 R275,2k2,,0805,new,1=O2_REFN 2=-12V_F,"load 0.07 mA (FINE, offset); 0.66 mA at -11.45 V, still > 0.1 mA LM4040 minimum at -10.8 V (was 4k7)"
 R301,10R,,1206,new,1=+12V_D 2=+12V_F,

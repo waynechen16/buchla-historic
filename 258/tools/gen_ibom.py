@@ -43,7 +43,10 @@ with open(ROOT / "fab/258-vco-oneside_bom.csv", newline="") as f:
     lines = {r["JLCPCB Part #"]: [d.strip() for d in r["Designator"].split(",")] for r in csv.DictReader(f)}
 with open(ROOT / "docs/bom/258_vco_oneside_jlc_quote.csv", newline="") as f:
     q = list(csv.DictReader(f))
+stale = [r["LCSC"] for r in q if r["LCSC"] not in lines]   # in the cart that was read, no longer on the BOM (a part changed since)
 for r in q:
+    if r["LCSC"] in stale:
+        continue
     for ref in lines[r["LCSC"]]:
         quote[ref] = f'${r["Ext. Price USD"]} / {r["Qty ordered"]} pcs'
         # what one fitted part costs: the line's total over the boards ordered and the parts one board uses
@@ -107,7 +110,8 @@ with tempfile.TemporaryDirectory() as d:
         if board == "vco-oneside":
             info = (f"JLCPCB 報價（購物車 {CART['date']}，{CART['boards']} 片）：已選零件 {len(q)} 種 ${parts_total:.2f}；"
                     f"PCBA 小計 ${CART['pcba']:.2f}（含零件、貼片與工程費）；PCB ${CART['pcb']:.2f}"
-                    + (f"；不在這次購物車：{', '.join(missing)}" if missing else ""))
+                    + (f"；不在這次購物車：{', '.join(missing)}" if missing else "")
+                    + (f"；購物車裡已不用的料號：{', '.join(stale)}" if stale else ""))
         else:
             info = "控制板不由 JLCPCB 貼片，全部手焊"
         (web / "userheader.html").write_text(

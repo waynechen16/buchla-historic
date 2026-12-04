@@ -277,6 +277,8 @@ if WHICH == "vco" and ONE_SIDE:
     put("expo", "IC103", 32.7, 29.6)                  # the two pairs where the THAT340 sat on the hand-placed card
     put("expo", "IC106", 32.7, 33.6)
     put("expo", "R118", 42.0, R[2]); put("expo", "C111", 44.5, R[2])
+    # new on the hand-placed card (2026-12-04): feedback caps in the summing row, the PTC's series 220R beside it
+    put("summing", "C113", 14.0, 23.8); put("summing", "C114", 21.6, 23.8); put("expo", "R172", 36.7, 29.4)
     lay("expo", R[1], 43.6, "Q101 Q112 D101")
     lay("expo", R[4], 41.0, "C103 Q105 Q102 Q103")      # C103 is tall: clear of the core row above it
     put("expo", "C101", 49.5, 14.6, "B", 90)           # lying down along the top edge
@@ -368,7 +370,9 @@ print(f"ratsnest {sum(math.hypot(a[0] - c[0], a[1] - c[1]) for _, a, c in ratsne
 
 
 # --from-board: parts moved on purpose from where the hand-placed board has them (panel mm, angle)
-MOVED = {"R118": (34.95, 30.45, 90)}                   # PTC next to the NPN pair IC103 (2026-12-03; was 10.7 mm away)
+MOVED = {"R118": (34.95, 30.45, 90),                  # PTC next to the NPN pair IC103 (2026-12-03; was 10.7 mm away)
+         # the summing row opened up for the feedback caps C113 / C114 (2026-12-04, review F-02)
+         "R113": (16.3, 23.8, -90), "R115": (19.3, 23.8, 90), "R117": (23.9, 23.8, 90)}
 if FROM:                                               # the hand-placed board decides: side, turn and position of every part
     OLDB = pcbnew.LoadBoard(str(PCB))
     OLDF = {f.GetReference(): f for f in OLDB.GetFootprints()}
