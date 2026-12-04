@@ -291,12 +291,15 @@ text("Circuit after drawing B2810A (Buchla & Associates, 281A rev 10/16/78) with
 text("Refs: channels A/B = drawing numbers (top/bottom section), C/D = +200; new parts from 400. Remote (Buchla 300) not built. Mode switches SW1 SW2 SW4 SW5: Salecom T812, panel mounted and wired (SPEC 8.2).",G(8),YS+G(47),1.6)
 # board to board (SPEC 6): pin header Jn (control board rear) mates with socket Jn+10 (main board front), same nets pin for pin
 YB2=YS+G(56); x=G(10)
-text("BOARD TO BOARD (SPEC 6): pin headers J31-J36 on the control board rear mate with sockets J41-J46 on the main board front (H1-H6, same nets pin for pin; H5 H6 mechanical, AGND)",G(8),YB2+G(1),2.2,True)
-for h in range(1,7):
+text("BOARD TO BOARD (SPEC 6): pin headers J31-J34 on the control board rear mate with sockets J41-J44 on the main board front (H1-H4, same nets pin for pin; H3 pin 7 = key); top-corner M3 standoffs: SMT MH1 MH2 on the control board, holes MH11 MH12 on the main board",G(8),YB2+G(1),2.2,True)
+for h in range(1,5):
     for ref in(f"J{30+h}",f"J{40+h}"):
         lid=sym(ref,NET[ref])[0]; use(lid); tp=max(-P[1] for _,P,_ in geo(lid,0,0,0,None,1)); x=row([ref],x,YB2+G(9)+tp,G(1))
     x+=G(3)
-box(G(6),YB2-G(2),x,YB2+G(22))
+for k in(1,2):
+    for ref in(f"MH{k}",f"MH{10+k}"):
+        lid=sym(ref,NET[ref])[0]; use(lid); tp=max(-P[1] for _,P,_ in geo(lid,0,0,0,None,1)); x=row([ref],x,YB2+G(9)+tp,G(1))
+box(G(6),YB2-G(2),x,YB2+G(25))
 # every unit of every part placed exactly once
 need={(ref,u) for ref in NET for u in {v[0] for v in (use(sym(ref,NET[ref])[0]) or PINS[sym(ref,NET[ref])[0]]).values()}-{0}}
 assert need==DONE,("unplaced",sorted(need-DONE)[:20],"extra",sorted(DONE-need)[:20])
@@ -352,6 +355,16 @@ pps=["(footprint \"C_PPS_Panasonic_ECHU_6041\"","\t(version 20241229)","\t(gener
      "\t(fp_line (start -1.2 2.16) (end 1.2 2.16) (stroke (width 0.12) (type solid)) (layer \"F.SilkS\"))"]
 pps+= [f"\t(pad \"{n}\" smd roundrect (at {x} 0) (size 2.0 3.8) (layers \"F.Cu\" \"F.Paste\" \"F.Mask\") (roundrect_rratio 0.125))" for n,x in(("1",-2.9),("2",2.9))]
 (fpd/"C_PPS_Panasonic_ECHU_6041.kicad_mod").write_text("\n".join(pps+[")"])+"\n")
+# SMT standoff (SPEC 6): brass nickel-plated, M3 internal thread, body D5.5 x 11, locating pin D4 x 1.5, soldered on the control
+# board rear (footprint side = mounting side). Plated D4.2 hole for the pin (AGND, like the standoff), ring D6.3 with paste.
+so=["(footprint \"Standoff_SMT_M3_D5.5_Pin4\"","\t(version 20241229)","\t(generator \"gen_kicad\")","\t(layer \"F.Cu\")",
+    "\t(descr \"SMT standoff M3 internal thread, D5.5 x 11 mm, locating pin D4 x 1.5 mm (pin shorter than a 1.6 mm board)\")","\t(attr smd)",
+    "\t(property \"Reference\" \"REF**\" (at 0 -4.2 0) (layer \"F.SilkS\") (effects (font (size 1 1) (thickness 0.15))))",
+    "\t(property \"Value\" \"Standoff_SMT_M3_D5.5_Pin4\" (at 0 4.2 0) (layer \"F.Fab\") (effects (font (size 1 1) (thickness 0.15))))",
+    "\t(fp_circle (center 0 0) (end 2.75 0) (stroke (width 0.1) (type solid)) (fill no) (layer \"F.Fab\"))",
+    "\t(fp_circle (center 0 0) (end 3.4 0) (stroke (width 0.05) (type solid)) (fill no) (layer \"F.CrtYd\"))",
+    "\t(pad \"1\" thru_hole circle (at 0 0) (size 6.3 6.3) (drill 4.2) (layers \"*.Cu\" \"*.Mask\" \"F.Paste\"))"]
+(fpd/"Standoff_SMT_M3_D5.5_Pin4.kicad_mod").write_text("\n".join(so+[")"])+"\n")
 pot=fpd/"Potentiometer_Alpha_RD901F-40_Single_Vertical_MP.kicad_mod"
 if not pot.exists():
     t=(SS/"footprints/Potentiometer_THT.pretty/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.kicad_mod").read_text()

@@ -168,20 +168,32 @@ for c in "ABCD":
     add(new("R"),"470","new",p1=f"{c}_C",p2=f"{c}_CR")          # keeps IC1c out of current limit when C2 hits the clamp
     add(new("D"),"BAS416","new",pA="AGND",pK=f"{c}_ACC")        # resets the trigger coupling cap on each falling edge
 
-# board to board (2026-12-03, SPEC 6): control board (panel parts, trigger network, output / lamp parts, pot loads) and
-# main board (everything else) joined by six 2.54 mm connectors H1-H6. Pin header J31-J36 on the control board rear,
-# socket J41-J46 on the main board front; header Jn and socket Jn+10 carry the same nets pin for pin.
-# Pin numbers, seen from the front: 2-row vertical (H1, H2) row k from the top: 2k-1 left, 2k right;
-# 2-row horizontal (H3, H4) column k from the left: 2k-1 top, 2k bottom; 1-row (H5, H6) pin k from the left.
-# A PULSE pin has AGND above and below it in its column; H5 / H6 are mechanical (upper left, between the A/B decay pots).
-def half(c,pw): return [(f"{c}_N20",f"{c}_WD"),(f"{c}_SWC","AGND"),(f"{c}_WA",f"{c}_PULSE"),(f"{c}_CVA","AGND"),(f"{c}_CVD",f"{c}_OUT"),("AGND",pw)]
+# board to board (2026-12-03, SPEC 6; pins revised after the 2026-12-04 review): control board (panel parts, trigger network,
+# cycle diodes, output / lamp parts, pot loads) and main board (everything else) joined by four 2.54 mm connectors H1-H4 and
+# three M2.5 x 11 mm standoffs. Pin header J31-J34 on the control board rear, socket J41-J44 on the main board front; header Jn
+# and socket Jn+10 carry the same nets pin for pin. Tables below are seen from the front:
+#   H1, H2 (2-row vertical): row k from the top as (left, right). KiCad's PinSocket on F (and PinHeader on B) puts pin 1 on the
+#     RIGHT at 0 deg, so row k is pins (2k, 2k-1): 2k-1 right, 2k left (the mirror cannot be built, review F1).
+#   H3, H4 (2-row horizontal): column k from the left as (top, bottom) = pins (2k-1, 2k) (socket at 90 deg).
+# Every PULSE pin has AGND above, below and across; N20 and WD are apart (review F3). KEY = H3 pin 7: pin pulled from the
+# header, socket hole plugged; with H3 6 columns wide any 2.54 mm shift or a 180 deg turn hits it (review F2).
+def half(c,pw): return [(f"{c}_N20","AGND"),("AGND",f"{c}_PULSE"),(f"{c}_WA","AGND"),(f"{c}_CVA",f"{c}_WD"),(f"{c}_CVD",f"{c}_OUT"),("AGND",pw)]
 B2B={1:half("A","VREF")+half("B","V+"),2:half("C","VREF")+half("D","V+"),
-     3:[("AGND","V+"),("AGND","QAB14"),("AGND","AGND"),("AGND","AGND"),("AGND","QCD14"),("B_OUT","ORAB_W")],
-     4:[("ORCD_W","ORAB"),("D_OUT","AGND"),("AGND","AGND"),("AGND","ORCD"),("AGND","AGND")],
-     5:[("AGND",)]*4,6:[("AGND",)]*4}
+     3:[("AGND","V+"),("AGND","QAB14"),("AGND","AGND"),("NC","AGND"),("AGND","QCD14"),("B_OUT","ORAB_W")],
+     4:[("AGND","ORAB_J"),("ORCD_W","AGND"),("D_OUT","AGND"),("AGND","AGND"),("AGND","ORCD_J")]}
+VERT={1,2}
 for h,tab in B2B.items():
-    pins={f"p{i+1}":n for i,n in enumerate(n for t in tab for n in t)}
-    for base,kind in((30,"pin header"),(40,"socket")): add(f"J{base+h}",f"{len(tab[0])}x{len(tab)} {kind}","new",**pins)
+    pins={f"p{i+1}":n for i,n in enumerate(n for t in tab for n in (t[::-1] if h in VERT else t))}
+    for base,kind in((30,"pin header"),(40,"socket")): add(f"J{base+h}",f"2x{len(tab)} {kind}","new",**pins)
+# standoffs (review F6, user 2026-12-04): the bottom corners are held by H3 / H4 and the middle by H1 / H2, so the two top corners
+# get one SMT standoff each: brass nickel-plated M3 x D5.5 x 11 with a D4 x 1.5 locating pin, soldered on the control board rear
+# under jack J1 / J5 (pin shorter than the board, nothing reaches the front), M3 x 6 screw from the main board rear. Pads on AGND.
+STANDOFF={1:(4.75,20.25),2:(76.0,20.25)}                     # panel mm seen from the front
+for k in STANDOFF:
+    add(f"MH{k}","M3 SMT standoff","new",p1="AGND"); add(f"MH{10+k}","M3 standoff hole","new",p1="AGND")
+# control board V+ decoupling (review F10): lamps and the trigger caps C101.. switch V+ there; one 100n beside each V+ pin of H1 / H2
+CTLDEC=[new("C"),new("C")]
+for c in CTLDEC: add(c,"100n","new",p1="V+",p2="AGND")
 
 def spec(ref,val):
     if val=="TL074H": return "SOIC-14","TL074HIDR"
@@ -203,19 +215,25 @@ def spec(ref,val):
     if val=="SP3T on-on-on": return ("Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board "
                                      "through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3"),"T812-SEBQ-T1-3-H"
     if val=="2x5 Eurorack power": return "2x5 2.54 mm shrouded",""
-    if val.endswith("pin header"): return f"H{int(ref[1:])-30}: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",""
-    if val.endswith("socket"): return f"H{int(ref[1:])-40}: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",""
+    if val.endswith("pin header"): return f"H{int(ref[1:])-30}: 2.54 mm pin header, vertical THT; control board rear, soldered on its front"+("; pull pin 7 (key)" if ref=="J33" else ""),""
+    if val.endswith("socket"): return f"H{int(ref[1:])-40}: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)"+("; plug hole 7 (key)" if ref=="J43" else ""),""
+    if val=="M3 SMT standoff": return "control board rear: SMT standoff, brass nickel-plated, M3 internal thread, D5.5 x 11, locating pin D4 x 1.5 (Taobao 655855111684)",""
+    if val=="M3 standoff hole": return "main board: M3 hole, M3 x 6 screw into the control board standoff",""
     if ref.startswith("C"):
         # C1/C4 integrator, C2/C5 pulse: PPS film (50V C0G MLCC this large in 1210 is not stocked; C2 sits at ~20 V)
         if val=="180n": return "PPS film 50V, Panasonic ECHU(X) 6041 (2416) SMD, 2%","ECHU1H184GX9"     # the 5% JX9 is not sold
         if val=="220n": return "PPS film 50V, Panasonic ECHU(X) 6041 (2416) SMD, 5%","ECHU1H224JX9"
         if val in("47n","10n"): return "C0G 50V 1206, 5%",""
+        if val=="1u": return "X7R 50V 0805 (1u in the smaller size keeps only ~30-50 % at 10 V DC bias)",""
+        if ref in CTLDEC: return "X7R 50V 0603 (control board, beside the V+ pin of H1 / H2)",""
         if val=="10u": return "aluminium electrolytic 35V SMD",""
         return "X7R 50V 0603",""
     if ref.startswith("R"):
         if val in("10R","2R2"): return "1% 1206 >=0.25W",""
-        if val in("4.7M","2M2"): return "1% 0603 (keep the area clean: high impedance)",""
-        if ref in OUTR: return "1% 0805 (output series resistor: 0.1 W into a shorted jack)",""
+        if val=="4.7M": return "1% 0805 (expo reference current: keep the area clean, wash the flux)",""
+        if val=="2M2": return "1% 0603 (keep the area clean: high impedance)",""
+        if val=="470": return "1% 0805 thick film (C2 clamp pulse: ~0.7 W for ~0.1 ms each falling edge)",""
+        if ref in OUTR: return "1% 0805 thick film >= 0.125 W (105 mW into a shorted jack)",""
         return "1% 0603",""
     return "",""
 def ledspec(pins):   # original faceplate: amber quadrature lamp and red output lamp beside each channel letter

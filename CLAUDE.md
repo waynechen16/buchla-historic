@@ -11,7 +11,7 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 206 互動式 HTML BOM：`206/tools/gen_ibom.py`（KiCad 內附 python3）→ `206/docs/bom/206_ibom.html`；用 KiCad 7 已安裝的 InteractiveHtmlBom，在暫存資料夾修補後執行，不動到外掛本身
 - 281 網表的來源是 `281/tools/gen_netlist.py`；改完跑 `python3 -I 281/tools/gen_netlist.py && python3 -I 281/tools/check_281.py`，必須 ALL PASS（用 KiCad 內附的 libngspice 模擬，約 40 秒）
 - 281 電路圖由 `281/tools/gen_kicad.py` 產生（會覆蓋 `281/kicad/281.kicad_sch`；使用者手改後不可再跑）；符號/封裝/腳位對照在 `281/tools/kicad_map.py`；改完跑 `python3 -I 281/tools/check_kicad.py`，必須 ALL PASS
-- 281 是兩片 2 層板（control 板 + 主板，0603，主板零件全在背面，2026-12-03 決定，見 `281/docs/SPEC.md` §6）。擺放由 `281/tools/place_boards.py`（KiCad 內附 python3）產生 `281/docs/281_place_*.png` 與 `281_placement.json`，必須印出 header mechanical check: clear 與兩板 overlaps: none；板對板排針 J31–J36／排母 J41–J46 的腳位在 `gen_netlist.py` 的 B2B。`281/tools/gen_pcb.py`、`check_pcb.py` 仍是已放棄的單板版本，改寫前不要用
+- 281 是兩片 2 層板（control 板 + 主板，0603，主板零件全在背面，2026-12-03 決定，見 `281/docs/SPEC.md` §6）。擺放由 `281/tools/place_boards.py`（KiCad 內附 python3）產生 `281/docs/281_place_*.png` 與 `281_placement.json`，必須印出 header mechanical check: clear 與兩板 overlaps: none；板對板排針 J31–J34／排母 J41–J44 的腳位在 `gen_netlist.py` 的 B2B（H1/H2 腳號照 KiCad 封裝：2k−1 在右），上角 SMT 銅柱 MH1/MH2（control 板背面）與主板 M3 孔 MH11/MH12 在 STANDOFF；place_boards 用真實封裝檢查排針與排母逐腳對位。`281/tools/gen_pcb.py`、`check_pcb.py` 仍是已放棄的單板版本，改寫前不要用
 - 281 面板模擬圖由 `281/tools/gen_panel.py` 產生 `281/panel/281_review.svg/.png`（含零件 courtyard 與面板正面的重疊檢查，必須印出 overlaps: none）
 - `reference/` 唯讀
 - KiCad CLI：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`

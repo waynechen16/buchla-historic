@@ -13,7 +13,7 @@ R8,100k,1978,1=A_VB;2=AGND,1% 0603,
 Q1,PMP5201Y,1978,B1=A_VB;E1=A_E;C1=A_QC;B2=A_BR;E2=A_E;C2=A_QG,"PNP/PNP matched pair (VBE +-2 mV, hFE +-2%), SOT363-3, pins 1 B1 2 B2 3 C2 4 E2 5 E1 6 C1 (replaces AD821)",PMP5201Y
 Q2,MMBF4393,1978,G=A_QG;D=A_E;S=A_ZS,"N-JFET SOT-23, Idss >= 5 mA (replaces 2N4340)",MMBF4393
 D4,BZT52C7V5,1978,A=V-;K=A_ZS,zener SOD-123,BZT52C7V5
-R11,4.7M,1978,1=A_QG;2=V-,1% 0603 (keep the area clean: high impedance),
+R11,4.7M,1978,1=A_QG;2=V-,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 R12,6k8,1978,1=V+;2=A_E,1% 0603,
 RV14,5k trim,1978,1=VREF;2=A_TRW;3=A_TRW,"25-turn cermet trimmer, top adjust (3296W)",3296W-1-502LF
 R13,12k1,1978,1=A_TRW;2=A_BR,1% 0603,
@@ -54,14 +54,14 @@ IC1,TL074H,1978,1=A_A;2=A_N2;3=A_P3;4=V+;5=A_P5;6=A_N6;7=A_OUT;8=A_C;9=A_OUT;10=
 SW1,SP3T on-on-on,1978,C=A_N20;1=A_SWC;2=A_SWT;3=A_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
 D101,BAS416,1978,A=A_PULSE;K=A_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D102,BAS416,1978,A=A_TR;K=A_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
-R102,4.7M,1978,1=A_TR;2=V+,1% 0603 (keep the area clean: high impedance),
+R102,4.7M,1978,1=A_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 C101,47n,1978,1=A_TR;2=V+,"C0G 50V 1206, 5%",
 D404,BAS416,new,A=A_ACC;K=A_N20,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R402,1M,new,1=A_JTRIG;2=A_ACC,1% 0603,
 C401,10n,new,1=A_JTRIG;2=A_ACC,"C0G 50V 1206, 5%",
-R403,1k,new,1=A_OUT;2=A_OJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R403,1k,new,1=A_OUT;2=A_OJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 R404,100k,new,1=A_PULSE;2=AGND,1% 0603,
-R405,1k,new,1=A_PULSE;2=A_PJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R405,1k,new,1=A_PULSE;2=A_PJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 D405,BZT52C10,new,A=AGND;K=A_PJ,zener SOD-123,BZT52C10
 J1,3.5mm jack,new,T=A_JTRIG;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J2,3.5mm jack,new,T=A_CVA;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
@@ -82,7 +82,7 @@ R40,100k,1978,1=B_VB;2=AGND,1% 0603,
 Q4,PMP5201Y,1978,B1=B_VB;E1=B_E;C1=B_QC;B2=B_BR;E2=B_E;C2=B_QG,"PNP/PNP matched pair (VBE +-2 mV, hFE +-2%), SOT363-3, pins 1 B1 2 B2 3 C2 4 E2 5 E1 6 C1 (replaces AD821)",PMP5201Y
 Q5,MMBF4393,1978,G=B_QG;D=B_E;S=B_ZS,"N-JFET SOT-23, Idss >= 5 mA (replaces 2N4340)",MMBF4393
 D7,BZT52C7V5,1978,A=V-;K=B_ZS,zener SOD-123,BZT52C7V5
-R44,4.7M,1978,1=B_QG;2=V-,1% 0603 (keep the area clean: high impedance),
+R44,4.7M,1978,1=B_QG;2=V-,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 R45,6k8,1978,1=V+;2=B_E,1% 0603,
 RV47,5k trim,1978,1=VREF;2=B_TRW;3=B_TRW,"25-turn cermet trimmer, top adjust (3296W)",3296W-1-502LF
 R46,12k1,1978,1=B_TRW;2=B_BR,1% 0603,
@@ -123,14 +123,14 @@ IC5,TL074H,1978,1=B_A;2=B_N2;3=B_P3;4=V+;5=B_P5;6=B_N6;7=B_OUT;8=B_C;9=B_OUT;10=
 SW2,SP3T on-on-on,1978,C=B_N20;1=B_SWC;2=B_SWT;3=B_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
 D103,BAS416,1978,A=B_PULSE;K=B_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D104,BAS416,1978,A=B_TR;K=B_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
-R105,4.7M,1978,1=B_TR;2=V+,1% 0603 (keep the area clean: high impedance),
+R105,4.7M,1978,1=B_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 C102,47n,1978,1=B_TR;2=V+,"C0G 50V 1206, 5%",
 D409,BAS416,new,A=B_ACC;K=B_N20,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R407,1M,new,1=B_JTRIG;2=B_ACC,1% 0603,
 C402,10n,new,1=B_JTRIG;2=B_ACC,"C0G 50V 1206, 5%",
-R408,1k,new,1=B_OUT;2=B_OJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R408,1k,new,1=B_OUT;2=B_OJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 R409,100k,new,1=B_PULSE;2=AGND,1% 0603,
-R410,1k,new,1=B_PULSE;2=B_PJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R410,1k,new,1=B_PULSE;2=B_PJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 D410,BZT52C10,new,A=AGND;K=B_PJ,zener SOD-123,BZT52C10
 J6,3.5mm jack,new,T=B_JTRIG;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J7,3.5mm jack,new,T=B_CVA;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
@@ -174,7 +174,7 @@ R208,100k,1978,1=C_VB;2=AGND,1% 0603,
 Q201,PMP5201Y,1978,B1=C_VB;E1=C_E;C1=C_QC;B2=C_BR;E2=C_E;C2=C_QG,"PNP/PNP matched pair (VBE +-2 mV, hFE +-2%), SOT363-3, pins 1 B1 2 B2 3 C2 4 E2 5 E1 6 C1 (replaces AD821)",PMP5201Y
 Q202,MMBF4393,1978,G=C_QG;D=C_E;S=C_ZS,"N-JFET SOT-23, Idss >= 5 mA (replaces 2N4340)",MMBF4393
 D204,BZT52C7V5,1978,A=V-;K=C_ZS,zener SOD-123,BZT52C7V5
-R211,4.7M,1978,1=C_QG;2=V-,1% 0603 (keep the area clean: high impedance),
+R211,4.7M,1978,1=C_QG;2=V-,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 R212,6k8,1978,1=V+;2=C_E,1% 0603,
 RV214,5k trim,1978,1=VREF;2=C_TRW;3=C_TRW,"25-turn cermet trimmer, top adjust (3296W)",3296W-1-502LF
 R213,12k1,1978,1=C_TRW;2=C_BR,1% 0603,
@@ -215,14 +215,14 @@ IC201,TL074H,1978,1=C_A;2=C_N2;3=C_P3;4=V+;5=C_P5;6=C_N6;7=C_OUT;8=C_C;9=C_OUT;1
 SW4,SP3T on-on-on,1978,C=C_N20;1=C_SWC;2=C_SWT;3=C_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
 D301,BAS416,1978,A=C_PULSE;K=C_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D302,BAS416,1978,A=C_TR;K=C_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
-R302,4.7M,1978,1=C_TR;2=V+,1% 0603 (keep the area clean: high impedance),
+R302,4.7M,1978,1=C_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 C301,47n,1978,1=C_TR;2=V+,"C0G 50V 1206, 5%",
 D416,BAS416,new,A=C_ACC;K=C_N20,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R414,1M,new,1=C_JTRIG;2=C_ACC,1% 0603,
 C412,10n,new,1=C_JTRIG;2=C_ACC,"C0G 50V 1206, 5%",
-R415,1k,new,1=C_OUT;2=C_OJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R415,1k,new,1=C_OUT;2=C_OJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 R416,100k,new,1=C_PULSE;2=AGND,1% 0603,
-R417,1k,new,1=C_PULSE;2=C_PJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R417,1k,new,1=C_PULSE;2=C_PJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 D417,BZT52C10,new,A=AGND;K=C_PJ,zener SOD-123,BZT52C10
 J11,3.5mm jack,new,T=C_JTRIG;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J12,3.5mm jack,new,T=C_CVA;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
@@ -243,7 +243,7 @@ R240,100k,1978,1=D_VB;2=AGND,1% 0603,
 Q204,PMP5201Y,1978,B1=D_VB;E1=D_E;C1=D_QC;B2=D_BR;E2=D_E;C2=D_QG,"PNP/PNP matched pair (VBE +-2 mV, hFE +-2%), SOT363-3, pins 1 B1 2 B2 3 C2 4 E2 5 E1 6 C1 (replaces AD821)",PMP5201Y
 Q205,MMBF4393,1978,G=D_QG;D=D_E;S=D_ZS,"N-JFET SOT-23, Idss >= 5 mA (replaces 2N4340)",MMBF4393
 D207,BZT52C7V5,1978,A=V-;K=D_ZS,zener SOD-123,BZT52C7V5
-R244,4.7M,1978,1=D_QG;2=V-,1% 0603 (keep the area clean: high impedance),
+R244,4.7M,1978,1=D_QG;2=V-,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 R245,6k8,1978,1=V+;2=D_E,1% 0603,
 RV247,5k trim,1978,1=VREF;2=D_TRW;3=D_TRW,"25-turn cermet trimmer, top adjust (3296W)",3296W-1-502LF
 R246,12k1,1978,1=D_TRW;2=D_BR,1% 0603,
@@ -284,14 +284,14 @@ IC205,TL074H,1978,1=D_A;2=D_N2;3=D_P3;4=V+;5=D_P5;6=D_N6;7=D_OUT;8=D_C;9=D_OUT;1
 SW5,SP3T on-on-on,1978,C=D_N20;1=D_SWC;2=D_SWT;3=D_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
 D303,BAS416,1978,A=D_PULSE;K=D_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D304,BAS416,1978,A=D_TR;K=D_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
-R305,4.7M,1978,1=D_TR;2=V+,1% 0603 (keep the area clean: high impedance),
+R305,4.7M,1978,1=D_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
 C302,47n,1978,1=D_TR;2=V+,"C0G 50V 1206, 5%",
 D421,BAS416,new,A=D_ACC;K=D_N20,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R419,1M,new,1=D_JTRIG;2=D_ACC,1% 0603,
 C413,10n,new,1=D_JTRIG;2=D_ACC,"C0G 50V 1206, 5%",
-R420,1k,new,1=D_OUT;2=D_OJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R420,1k,new,1=D_OUT;2=D_OJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 R421,100k,new,1=D_PULSE;2=AGND,1% 0603,
-R422,1k,new,1=D_PULSE;2=D_PJ,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R422,1k,new,1=D_PULSE;2=D_PJ,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 D422,BZT52C10,new,A=AGND;K=D_PJ,zener SOD-123,BZT52C10
 J16,3.5mm jack,new,T=D_JTRIG;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J17,3.5mm jack,new,T=D_CVA;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
@@ -327,12 +327,12 @@ IC9,TL072H,new,1=VRO;2=VREFN;3=VR;4=V-;5=VR;6=VLN;7=VLO;8=V+,SOIC-8,TL072HIDR
 R426,33,new,1=VRO;2=VREF,1% 0603,
 R427,10k,new,1=VREF;2=VREFN,1% 0603,
 C423,10n,new,1=VRO;2=VREFN,"C0G 50V 1206, 5%",
-C424,1u,new,1=VREF;2=AGND,X7R 50V 0603,
+C424,1u,new,1=VREF;2=AGND,X7R 50V 0805 (1u in the smaller size keeps only ~30-50 % at 10 V DC bias),
 R428,22,new,1=VLO;2=VL,1% 0603,
 R70,10k,1978,1=VL;2=VLN,1% 0603,
 R429,10k,new,1=VLN;2=AGND,1% 0603,
 C425,10n,new,1=VLO;2=VLN,"C0G 50V 1206, 5%",
-C3,1u,1978,1=VL;2=AGND,X7R 50V 0603,
+C3,1u,1978,1=VL;2=AGND,X7R 50V 0805 (1u in the smaller size keeps only ~30-50 % at 10 V DC bias),
 J21,2x5 Eurorack power,new,1=-12V;2=-12V;3=AGND;4=AGND;5=AGND;6=AGND;7=AGND;8=AGND;9=+12V;10=+12V,2x5 2.54 mm shrouded,
 D425,B5819W,new,A=+12V;K=P12F,Schottky 40V 1A SOD-123,B5819W
 D426,B5819W,new,A=N12F;K=-12V,Schottky 40V 1A SOD-123,B5819W
@@ -346,36 +346,38 @@ RV401,10k lin,new,1=AGND;2=ORAB_W;3=B_OUT;MP=AGND,"9 mm vertical pot, 10k linear
 D427,BAS416,new,A=ORAB_A;K=ORAB,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D428,BAS416,new,A=ORAB_B;K=ORAB,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R432,100k,new,1=ORAB;2=V-,1% 0603,
-R433,1k,new,1=ORAB;2=ORAB_J,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R433,1k,new,1=ORAB;2=ORAB_J,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 J22,3.5mm jack,new,T=ORAB_J;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 RV402,10k lin,new,1=AGND;2=ORCD_W;3=D_OUT;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
 D429,BAS416,new,A=ORCD_C;K=ORCD,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D430,BAS416,new,A=ORCD_D;K=ORCD,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R434,100k,new,1=ORCD;2=V-,1% 0603,
-R435,1k,new,1=ORCD;2=ORCD_J,1% 0805 (output series resistor: 0.1 W into a shorted jack),
+R435,1k,new,1=ORCD;2=ORCD_J,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 J23,3.5mm jack,new,T=ORCD_J;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 IC11,TL074H,new,1=ORAB_A;2=ORAB;3=A_OUT;4=V+;5=ORAB_W;6=ORAB;7=ORAB_B;8=ORCD_C;9=ORCD;10=C_OUT;11=V-;12=ORCD_W;13=ORCD;14=ORCD_D,SOIC-14,TL074HIDR
 C430,100n,new,1=V+;2=AGND,X7R 50V 0603,
 C431,100n,new,1=AGND;2=V-,X7R 50V 0603,
 C432,100n,new,1=V+;2=AGND,X7R 50V 0603,
 C433,100n,new,1=AGND;2=V-,X7R 50V 0603,
-R436,470,new,1=A_C;2=A_CR,1% 0603,
+R436,470,new,1=A_C;2=A_CR,1% 0805 thick film (C2 clamp pulse: ~0.7 W for ~0.1 ms each falling edge),
 D431,BAS416,new,A=AGND;K=A_ACC,low-leakage diode SOD-323 (replaces 1N457),BAS416
-R437,470,new,1=B_C;2=B_CR,1% 0603,
+R437,470,new,1=B_C;2=B_CR,1% 0805 thick film (C2 clamp pulse: ~0.7 W for ~0.1 ms each falling edge),
 D432,BAS416,new,A=AGND;K=B_ACC,low-leakage diode SOD-323 (replaces 1N457),BAS416
-R438,470,new,1=C_C;2=C_CR,1% 0603,
+R438,470,new,1=C_C;2=C_CR,1% 0805 thick film (C2 clamp pulse: ~0.7 W for ~0.1 ms each falling edge),
 D433,BAS416,new,A=AGND;K=C_ACC,low-leakage diode SOD-323 (replaces 1N457),BAS416
-R439,470,new,1=D_C;2=D_CR,1% 0603,
+R439,470,new,1=D_C;2=D_CR,1% 0805 thick film (C2 clamp pulse: ~0.7 W for ~0.1 ms each falling edge),
 D434,BAS416,new,A=AGND;K=D_ACC,low-leakage diode SOD-323 (replaces 1N457),BAS416
-J31,2x12 pin header,new,1=A_N20;2=A_WD;3=A_SWC;4=AGND;5=A_WA;6=A_PULSE;7=A_CVA;8=AGND;9=A_CVD;10=A_OUT;11=AGND;12=VREF;13=B_N20;14=B_WD;15=B_SWC;16=AGND;17=B_WA;18=B_PULSE;19=B_CVA;20=AGND;21=B_CVD;22=B_OUT;23=AGND;24=V+,"H1: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
-J41,2x12 socket,new,1=A_N20;2=A_WD;3=A_SWC;4=AGND;5=A_WA;6=A_PULSE;7=A_CVA;8=AGND;9=A_CVD;10=A_OUT;11=AGND;12=VREF;13=B_N20;14=B_WD;15=B_SWC;16=AGND;17=B_WA;18=B_PULSE;19=B_CVA;20=AGND;21=B_CVD;22=B_OUT;23=AGND;24=V+,"H1: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
-J32,2x12 pin header,new,1=C_N20;2=C_WD;3=C_SWC;4=AGND;5=C_WA;6=C_PULSE;7=C_CVA;8=AGND;9=C_CVD;10=C_OUT;11=AGND;12=VREF;13=D_N20;14=D_WD;15=D_SWC;16=AGND;17=D_WA;18=D_PULSE;19=D_CVA;20=AGND;21=D_CVD;22=D_OUT;23=AGND;24=V+,"H2: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
-J42,2x12 socket,new,1=C_N20;2=C_WD;3=C_SWC;4=AGND;5=C_WA;6=C_PULSE;7=C_CVA;8=AGND;9=C_CVD;10=C_OUT;11=AGND;12=VREF;13=D_N20;14=D_WD;15=D_SWC;16=AGND;17=D_WA;18=D_PULSE;19=D_CVA;20=AGND;21=D_CVD;22=D_OUT;23=AGND;24=V+,"H2: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
-J33,2x6 pin header,new,1=AGND;2=V+;3=AGND;4=QAB14;5=AGND;6=AGND;7=AGND;8=AGND;9=AGND;10=QCD14;11=B_OUT;12=ORAB_W,"H3: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
-J43,2x6 socket,new,1=AGND;2=V+;3=AGND;4=QAB14;5=AGND;6=AGND;7=AGND;8=AGND;9=AGND;10=QCD14;11=B_OUT;12=ORAB_W,"H3: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
-J34,2x5 pin header,new,1=ORCD_W;2=ORAB;3=D_OUT;4=AGND;5=AGND;6=AGND;7=AGND;8=ORCD;9=AGND;10=AGND,"H4: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
-J44,2x5 socket,new,1=ORCD_W;2=ORAB;3=D_OUT;4=AGND;5=AGND;6=AGND;7=AGND;8=ORCD;9=AGND;10=AGND,"H4: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
-J35,1x4 pin header,new,1=AGND;2=AGND;3=AGND;4=AGND,"H5: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
-J45,1x4 socket,new,1=AGND;2=AGND;3=AGND;4=AGND,"H5: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
-J36,1x4 pin header,new,1=AGND;2=AGND;3=AGND;4=AGND,"H6: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
-J46,1x4 socket,new,1=AGND;2=AGND;3=AGND;4=AGND,"H6: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
+J31,2x12 pin header,new,1=AGND;2=A_N20;3=A_PULSE;4=AGND;5=AGND;6=A_WA;7=A_WD;8=A_CVA;9=A_OUT;10=A_CVD;11=VREF;12=AGND;13=AGND;14=B_N20;15=B_PULSE;16=AGND;17=AGND;18=B_WA;19=B_WD;20=B_CVA;21=B_OUT;22=B_CVD;23=V+;24=AGND,"H1: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
+J41,2x12 socket,new,1=AGND;2=A_N20;3=A_PULSE;4=AGND;5=AGND;6=A_WA;7=A_WD;8=A_CVA;9=A_OUT;10=A_CVD;11=VREF;12=AGND;13=AGND;14=B_N20;15=B_PULSE;16=AGND;17=AGND;18=B_WA;19=B_WD;20=B_CVA;21=B_OUT;22=B_CVD;23=V+;24=AGND,"H1: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
+J32,2x12 pin header,new,1=AGND;2=C_N20;3=C_PULSE;4=AGND;5=AGND;6=C_WA;7=C_WD;8=C_CVA;9=C_OUT;10=C_CVD;11=VREF;12=AGND;13=AGND;14=D_N20;15=D_PULSE;16=AGND;17=AGND;18=D_WA;19=D_WD;20=D_CVA;21=D_OUT;22=D_CVD;23=V+;24=AGND,"H2: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
+J42,2x12 socket,new,1=AGND;2=C_N20;3=C_PULSE;4=AGND;5=AGND;6=C_WA;7=C_WD;8=C_CVA;9=C_OUT;10=C_CVD;11=VREF;12=AGND;13=AGND;14=D_N20;15=D_PULSE;16=AGND;17=AGND;18=D_WA;19=D_WD;20=D_CVA;21=D_OUT;22=D_CVD;23=V+;24=AGND,"H2: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
+J33,2x6 pin header,new,1=AGND;2=V+;3=AGND;4=QAB14;5=AGND;6=AGND;7=NC;8=AGND;9=AGND;10=QCD14;11=B_OUT;12=ORAB_W,"H3: 2.54 mm pin header, vertical THT; control board rear, soldered on its front; pull pin 7 (key)",
+J43,2x6 socket,new,1=AGND;2=V+;3=AGND;4=QAB14;5=AGND;6=AGND;7=NC;8=AGND;9=AGND;10=QCD14;11=B_OUT;12=ORAB_W,"H3: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header); plug hole 7 (key)",
+J34,2x5 pin header,new,1=AGND;2=ORAB_J;3=ORCD_W;4=AGND;5=D_OUT;6=AGND;7=AGND;8=AGND;9=AGND;10=ORCD_J,"H4: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",
+J44,2x5 socket,new,1=AGND;2=ORAB_J;3=ORCD_W;4=AGND;5=D_OUT;6=AGND;7=AGND;8=AGND;9=AGND;10=ORCD_J,"H4: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",
+MH1,M3 SMT standoff,new,1=AGND,"control board rear: SMT standoff, brass nickel-plated, M3 internal thread, D5.5 x 11, locating pin D4 x 1.5 (Taobao 655855111684)",
+MH11,M3 standoff hole,new,1=AGND,"main board: M3 hole, M3 x 6 screw into the control board standoff",
+MH2,M3 SMT standoff,new,1=AGND,"control board rear: SMT standoff, brass nickel-plated, M3 internal thread, D5.5 x 11, locating pin D4 x 1.5 (Taobao 655855111684)",
+MH12,M3 standoff hole,new,1=AGND,"main board: M3 hole, M3 x 6 screw into the control board standoff",
+C434,100n,new,1=V+;2=AGND,"X7R 50V 0603 (control board, beside the V+ pin of H1 / H2)",
+C435,100n,new,1=V+;2=AGND,"X7R 50V 0603 (control board, beside the V+ pin of H1 / H2)",

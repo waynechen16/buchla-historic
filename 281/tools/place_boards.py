@@ -21,6 +21,7 @@ FPN={c.get("ref"):c.find("footprint").text for c in T.iter("comp")}
 brd=pcbnew.CreateEmptyBoard(); FP={}
 for r,n in FPN.items():
     lib,name=n.split(":"); fp=pcbnew.FootprintLoad(str(ROOT/"kicad/281.pretty") if lib=="281" else f"{FPL}/{lib}.pretty",name); fp.SetReference(r); brd.Add(fp); FP[r]=fp
+CTLDEC=sorted(r for r in NET if "beside the V+ pin" in NET[r]["spec"]); assert len(CTLDEC)==2,CTLDEC
 def padnet(r,p): n=NETX.get((r,p.GetNumber()),""); return "" if n.startswith("unconnected") or n=="NC" else n
 # ---------------- front parts at their panel holes ----------------
 for r,(k,x,y,a) in FRONT.items():
@@ -40,41 +41,46 @@ CW,CH=11.63,12.90; CUT=[(XI2-CW/2,ROW[c]+DSW-CH/2,XI2+CW/2,ROW[c]+DSW+CH/2) for 
 # ---------------- which board ----------------
 def suf(r): return {v.split("_",1)[1] for v in PIN[r].values() if re.match(r"[ABCD]_",v)}
 def chan(r): return "".join(sorted({v[0] for v in PIN[r].values() if re.match(r"[ABCD]_",v)}))
-HREF={f"J{b+h}" for b in(30,40) for h in range(1,7)}             # board-to-board header / socket pairs, placed from POS below
+HREF={f"J{b+h}" for b in(30,40) for h in range(1,5)}|{f"MH{k}" for k in(1,2,11,12)}   # board-to-board pairs and standoffs, placed from POS / STANDOFF below
 def cgroup(r):
     """group of a control-board part, None for a main-board part"""
     if r in HREF: return None
     if r in FRONT: return "front"
     s=suf(r); nets=set(PIN[r].values())
-    if s&{"SWT","TR","ACC","JTRIG"}: return "trig"                      # trigger network, at the mode switch and the trigger jack
+    if r in CTLDEC: return "dec"                                        # V+ decoupling beside the V+ pin of H1 / H2 (review F10)
+    if s&{"SWT","TR","ACC","JTRIG","SWC"}: return "trig"                # trigger network and cycle diode, at the mode switch and the trigger jack
     if s&{"OJ","PJ","LB","LE","LED"}: return "out"                      # 1k output resistors, pulse clamp, lamp driver
     if "VREF" in nets and s&{"WA","WD"} and len(nets)==2: return "pot"  # R108 / R112: load on the wiper
-    if nets&{"QABLK","QCDLK","ORAB_J","ORCD_J"}: return "out"
+    if nets&{"QABLK","QCDLK"}: return "out"                             # (R433 / R435 at the OR'S jacks: main board, beside IC11, review F4)
     return None
 CTL={r:cgroup(r) for r in PIN if cgroup(r)}; MAIN=[r for r in PIN if r not in CTL and r not in HREF]
 def nets_on(parts): return {v for r in parts for v in PIN[r].values() if v not in("NC",)}
 CROSS=nets_on(CTL)&nets_on(MAIN)
-# ---------------- headers: (centre, pins, vertical?, rows of (left,right) or columns of (top,bottom)) ----------------
-# ---------------- headers: pin tables from the netlist (gen_netlist.py B2B: pin header J30+n on the control board, socket J40+n on the
-# main board); here only where each sits and how it is turned. 2-row: rows of (left, right) when vertical, columns of (top, bottom)
-# when horizontal = pin pairs (2k-1, 2k); 1-row: pin k from the left ----------------
-POS={"H1":((48.5,(ROW["A"]+ROW["B"])/2),True),"H2":((48.5,(ROW["C"]+ROW["D"])/2),True),"H3":((10.25,106.0),False),"H4":((70.5,105.4),False),
-     # single-row 1x4 in the upper part (mechanical, all AGND). H5 sits in the 2.4 mm slot between J1 and J2; the same slot on the
-     # right holds the lamps, so H6 is the nearest free place (between the decay pots of A and B)
-     "H5":((8.9,ROW["A"]),False),"H6":((60.25,(ROW["A"]+ROW["B"])/2),False)}
-def tab(ref):
-    n=int(NET[ref]["value"][0]); P=[PIN[ref][str(i+1)] for i in range(len(PIN[ref]))]; return [tuple(P[i:i+n]) for i in range(0,len(P),n)]
-HDR={h:(pos,vert,tab(f"J{30+int(h[1:])}")) for h,(pos,vert) in POS.items()}
-HPIN={}; HCRT={}                                           # header -> [(x,y,net)], courtyard
-for h,((cx,cy),vert,tab) in HDR.items():
-    n=len(tab); pts=[]
-    for i,t in enumerate(tab):
-        u=(i-(n-1)/2)*2.54
-        if len(t)==1: pts.append((cx,cy+u,t[0]) if vert else (cx+u,cy,t[0])); continue
-        a,c=t
-        pts+=[(cx-1.27,cy+u,a),(cx+1.27,cy+u,c)] if vert else [(cx+u,cy-1.27,a),(cx+u,cy+1.27,c)]
-    HPIN[h]=pts; xs=[p[0] for p in pts]; ys=[p[1] for p in pts]; HCRT[h]=(min(xs)-1.82,min(ys)-1.82,max(xs)+1.82,max(ys)+1.82)
-hn={p[2] for v in HPIN.values() for p in v}
+# ---------------- headers: the real KiCad footprints. Socket J40+n on the main board front (F), pin header J30+n on the control
+# board rear (flipped); the socket is turned so pin 1 is top right (vertical, 0 deg) or top left (horizontal, 90 deg) like the
+# B2B tables in gen_netlist.py, the header is turned until every pin number sits on its socket pin. Standoffs MH1-3 / MH11-13. ----
+POS={"H1":((48.5,(ROW["A"]+ROW["B"])/2),0),"H2":((48.5,(ROW["C"]+ROW["D"])/2),0),"H3":((10.25,106.0),90),"H4":((70.5,105.4),90)}
+STANDOFF={1:(4.75,20.25),2:(76.0,20.25)}                 # top corners (user 2026-12-04): bottom corners are held by H3 / H4
+SOR=3.4                                                   # keep-out half size: control rear D6.3 ring pad (courtyard D6.8); main rear M3 head D6.4 pad
+HPIN={}; HCRT={}; HDR={}
+def padpos(fp): return {p.GetNumber():XY(p.GetPosition()) for p in fp.Pads()}
+for h,((cx,cy),a) in POS.items():
+    so=FP[f"J{40+int(h[1:])}"]; hd=FP[f"J{30+int(h[1:])}"]
+    so.SetOrientationDegrees(a); so.SetPosition(V(0,0)); P=padpos(so); mx=(min(x for x,y in P.values())+max(x for x,y in P.values()))/2; my=(min(y for x,y in P.values())+max(y for x,y in P.values()))/2
+    so.SetPosition(V(cx-mx,cy-my)); P=padpos(so)
+    want=(lambda q:q["1"][0]>q["2"][0] and abs(q["1"][1]-q["2"][1])<.01) if a==0 else (lambda q:q["1"][1]<q["2"][1] and abs(q["1"][0]-q["2"][0])<.01)
+    assert want(P) and P["1"][1]<=min(y for x,y in P.values())+.01 and P["1"][0]<=min(x for x,y in P.values())+.01+(2.54 if a==0 else 0),(h,"socket pin 1 not where the B2B table puts it")
+    hd.Flip(V(0,0),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+    for ha in(0,90,180,270):
+        hd.SetOrientationDegrees(ha); hd.SetPosition(V(0,0)); Q=padpos(hd); t=(P["1"][0]-Q["1"][0],P["1"][1]-Q["1"][1])
+        if all(abs(Q[k][0]+t[0]-P[k][0])<.01 and abs(Q[k][1]+t[1]-P[k][1])<.01 for k in P): hd.SetPosition(V(*t)); break
+    else: sys.exit(f"{h}: no rotation of the flipped pin header lands on the socket pin for pin")
+    HDR[h]=((cx,cy),a==0,ha); HPIN[h]=[(x,y,padnet(f"J{40+int(h[1:])}",q) or "NC") for q in so.Pads() for x,y in [XY(q.GetPosition())]]
+    xs=[p[0] for p in HPIN[h]]; ys=[p[1] for p in HPIN[h]]; HCRT[h]=(min(xs)-1.82,min(ys)-1.82,max(xs)+1.82,max(ys)+1.82)
+for k,(x,y) in STANDOFF.items():
+    for r in(f"MH{k}",f"MH{10+k}"): FP[r].SetPosition(V(x,y))
+SCRT={k:(x-SOR,y-SOR,x+SOR,y+SOR) for k,(x,y) in STANDOFF.items()}
+hn={p[2] for v in HPIN.values() for p in v}-{"NC"}
 assert hn==CROSS,("header nets differ from the nets shared by the boards",sorted(hn-CROSS),sorted(CROSS-hn))
 hit=lambda a,c:a[0]<c[2] and c[0]<a[2] and a[1]<c[3] and c[1]<a[3]
 mech=[]
@@ -84,6 +90,10 @@ for h,pts in HPIN.items():                                 # header joints are s
         mech+=[f"{h} pin under {r}" for r,c in FCRT.items() if hit(q,c)]
     mech+=[f"{h} body on a front part's solder joint" for q in FTHT if hit(HCRT[h],(q[0]-.3,q[1]-.3,q[2]+.3,q[3]+.3))]
     mech+=[f"{h} in a cutout" for c in CUT if hit(HCRT[h],c)]
+for k,(x,y) in STANDOFF.items():                           # SMT standoff on the control board rear, under jack J1 / J5: its D6.3 plated pad
+    mech+=[f"standoff {k} pad on a front part's pin" for c in FTHT if hit((x-3.15,y-3.15,x+3.15,y+3.15),(c[0]-.3,c[1]-.3,c[2]+.3,c[3]+.3))]   # also shows on F
+for k,q in SCRT.items():
+    mech+=[f"standoff {k} on H{h}" for h,c in HCRT.items() if hit(q,c)]+[f"standoff {k} in a cutout" for c in CUT if hit(q,c)]
 print("header mechanical check:",sorted(set(mech)) or "clear")
 # ---------------- geometry of movable parts (all on a rear face: flipped), GAP around multi-pin SMD parts ----------------
 GAP=.3; GEO={}
@@ -94,7 +104,7 @@ for r in MOVC+MAIN:
         fp.SetOrientationDegrees(a); fp.SetPosition(V(0,0)); bb=fp.GetCourtyard(pcbnew.B_CrtYd).BBox(); c=XY(bb.GetCenter())
         m=GAP if len(fp.Pads())>=3 and not any(p.GetDrillSize().x for p in fp.Pads()) else 0
         GEO[r][a]=(pcbnew.ToMM(bb.GetWidth())/2+m,pcbnew.ToMM(bb.GetHeight())/2+m,[(p.GetNumber(),XY(p.GetPosition())[0]-c[0],XY(p.GetPosition())[1]-c[1],padnet(r,p)) for p in fp.Pads()],c)
-HIZ=re.compile(r"\w_(QG|TR|ACC|INT|IABC|P10|N6)$"); MV=re.compile(r"\w_(VB|NA|ND)$"); PWR={"V+":.05,"V-":.05,"VL":.05,"VREF":.15}
+HIZ=re.compile(r"\w_(QG|TR|ACC|INT|IABC|P10|N6)$|^(VLN|VREFN)$"); MV=re.compile(r"\w_(VB|NA|ND)$"); PWR={"V+":.05,"V-":.05,"VL":.05,"VREF":.15}   # HIZ includes the reference buffers' inverting inputs (review F11)
 def rect(r,x,y,a): hw,hh=GEO[r][a][:2]; return (x-hw,y-hh,x+hw,y+hh)
 def pads(r,S): x,y,a=S[r]; return [(x+dx,y+dy,n) for pn,dx,dy,n in GEO[r][a][2]]
 def pinxy(r,pn,S): x,y,a=S[r]; return next((x+dx,y+dy) for q,dx,dy,n in GEO[r][a][2] if q==pn)
@@ -169,12 +179,15 @@ def place(name,mov,REG,OBS,S,fixpts,steps):
     print(f"{name}: {len(mov)} parts, {steps} steps, {time.time()-t0:.0f} s, wire length {sum(c/W[n] for n,c in cost.items() if W[n]>=1):.0f} mm (signal nets, half-perimeter)")
     return {n:(cost[n]/W[n],W[n]) for n in N}
 # ================= control board =================
-SC={}; OBSC=[(q[0]-.5,q[1]-.5,q[2]+.5,q[3]+.5) for q in FTHT]+list(HCRT.values())
+SC={}; OBSC=[(q[0]-.5,q[1]-.5,q[2]+.5,q[3]+.5) for q in FTHT]+list(HCRT.values())+list(SCRT.values())
 OBSC+=[(c[0]-.9,(Y0-1 if c[1]-Y0<1 else c[1]-.9),c[2]+.9,c[3]+.9) for c in CUT]
 REGC={}
 for r in MOVC:
     c=chan(r) or {"R103":"B","R303":"D"}.get(r,"")
     REGC[r]=[(X0+.4,ROW[c]-11.6,X1-.4,ROW[c]+11.6)] if c in ROW else [(X0+.4,Y0+.4,X1-.4,Y1-.4)]
+    if CTL[r]=="out" and c in ROW: REGC[r]=[(52.0,ROW[c]-11.6,X1-.4,ROW[c]+11.6)]   # output, pulse clamp, lamp parts right of H1 / H2, by their jacks (review F5)
+    if CTL[r]=="dec":                                     # beside the V+ pin of H1 (C434) / H2 (C435)
+        x,y,_=next(p for p in HPIN["H1" if r==CTLDEC[0] else "H2"] if p[2]=="V+"); REGC[r]=[(x-4.5,y-3.5,x+4.5,y+4.5)]
 fixc=[(x,y,n) for h in HPIN.values() for x,y,n in h]+[(*XY(p.GetPosition()),padnet(r,p)) for r in FRONT for p in FP[r].Pads() if padnet(r,p)]
 NC_=place("control",MOVC,REGC,OBSC,SC,fixc,int(600000*KS))
 # ================= main board =================
@@ -183,7 +196,7 @@ mir=lambda g:(g[0],2*M-g[3],g[2],2*M-g[1])
 RA={"expo":(7.3,16.0,18.5,29.3),"ota":(18.8,20.3,38.5,29.3),"cv":(38.8,20.3,XL1,M),"top":(7.3,Y0+.4,XL1,20.1),
     "right":(XR0,Y0+.4,XR1,M),"capL":(XL0,Y0+.4,XL1,M),"mid":(XL0,25.0,XL1,2*M-25.0),"pair":(XR0,Y0+.4,XR1,2*M-Y0-.4)}
 FIXA={"IC4":(19.0,M,("1","up")),"IC2":(31.0,M,("1","up")),"IC1":(27.5,16.2,("1","down")),"IC5":(27.5,2*M-16.2,("1","up")),
-      "IC3":(60.2,16.2,("1","down")),"IC7":(60.2,2*M-16.2,("1","up")),"RV14":(4.3,14.88,None),"RV47":(4.3,2*M-21.0,None)}
+      "IC3":(60.2,16.2,("1","down")),"IC7":(60.2,2*M-16.2,("1","up")),"RV14":(4.3,28.75,None),"RV47":(4.3,2*M-21.0,None)}
 def mgroup(r):
     if r in TIE:
         ic=TIE[r][0]; return "mid" if ic in("IC4","IC2","IC204","IC202") else ("capL" if PIN[ic].get("7","").endswith("_OUT") else "right")
@@ -205,8 +218,7 @@ for r in ABP:
     s=sig(r,ren); assert s in CDSIG and CDSIG[s]!=r,("no C/D twin for",r); AB2CD[r]=CDSIG[s]
 for c,(ic,pn) in TIE.items():                              # decoupling caps follow their IC
     if ic in AB2CD: ABP.append(c); AB2CD[c]=next(k for k,v in TIE.items() if v==(AB2CD[ic],pn))
-HM={"H5":1.5,"H6":1.5}                                     # single-row sockets: 1.7 mm pad + 0.65 mm (RV14, 10.13 mm long, fits between H5 and the top edge)
-OBSM=[(min(p[0] for p in v)-HM.get(h,1.7),min(p[1] for p in v)-HM.get(h,1.7),max(p[0] for p in v)+HM.get(h,1.7),max(p[1] for p in v)+HM.get(h,1.7)) for h,v in HPIN.items()]
+OBSM=[(min(p[0] for p in v)-1.7,min(p[1] for p in v)-1.7,max(p[0] for p in v)+1.7,max(p[1] for p in v)+1.7) for h,v in HPIN.items()]+list(SCRT.values())
 SM={}; REGM={}; GRP={}
 for r,(x,y,want) in FIXA.items():
     for a in(90,270):
@@ -228,15 +240,18 @@ place("main A/B block",[r for r in ABP if r not in SM],REGM,OBSM,SM,fixm,int(250
 for r,o in AB2CD.items(): SM[o]=[SM[r][0],SM[r][1]+PITCH,SM[r][2]]; GRP[o]=GRP[r]
 YS=2*M-Y0-.4+PITCH+.2                                      # bottom strip: power, reference, OR'S
 REST=[r for r in MAIN if r not in SM]
-FIXB={"J21":(40.0,(YS+Y1)/2+.3,(0,90)),"IC11":(57.2,110.9,(90,270)),"IC9":(70.5,114.4,(90,))}
+FIXB={"J21":(40.0,(YS+Y1)/2+.3,(0,90)),"IC11":(57.2,110.9,(90,270)),"IC9":(70.5,114.4,(90,)),
+      "R70":(69.86,109.5,(0,)),                         # VL feedback right above IC9 pin 6 (VLN), review F11
+      "IC10":(64.8,112.3,(0,90))}                         # LM4040 between IC11 and IC9, beside IC9 pin 5 (VR): the corner is full
 for r,(x,y,aa) in FIXB.items():
-    SM[r]=[x,y,min(aa,key=lambda a:GEO[r][a][1])] if r=="J21" else [x,y,aa[0]]; GRP[r]="fixed"
-RB={"power":[(XL0,YS,29.0,Y1-.4)],"ors":[(51.0,YS,63.4,Y1-.4)],"ref":[(63.6,YS,XR1,Y1-.4)]}
+    SM[r]=[x,y,min(aa,key=lambda a:GEO[r][a][1])] if r=="J21" else [x,y,min(aa,key=lambda a:GEO[r][a][0])] if r=="IC10" else [x,y,aa[0]]; GRP[r]="fixed"
+RB={"power":[(XL0,YS,29.0,Y1-.4)],"ors":[(51.0,YS,63.4,Y1-.4),(29.2,YS,50.8,Y1-.4)],"ref":[(63.6,YS,XR1,Y1-.4),(51.0,YS,63.4,Y1-.4)]}   # OR'S may spill left around J21 (R433 / R435 joined it), the reference into OR'S (C3 / C424 0805)
 for r in REST:
     if r in SM: continue
     n=set(PIN[r].values())
     g="ors" if any(v.startswith("OR") for v in n) or TIE.get(r,("",))[0]=="IC11" else "power" if n&{"+12V","-12V","P12F","N12F"} or TIE.get(r,("",))[0] in("R430","R431") else "ref"
     GRP[r]=g; REGM[r]=RB[g]
+    if r in("C3","C424","R426","R427","R428","R429","C423","C425"): REGM[r]=RB["ref"][:1]   # buffer loops and filter caps stay by IC9, not in the spill area
 NM=place("main bottom strip",[r for r in REST if r not in SM],REGM,OBSM,SM,fixm,int(500000*KS))
 # ---------------- checks and numbers ----------------
 def overlaps(S,OBS):
@@ -297,9 +312,12 @@ def hdr_svg(side):
     for h,pts in HPIN.items():
         o.append(R_(HCRT[h],"#fff8e1","#f57f17",.2)); vert=HDR[h][1]; o.append(T_(HCRT[h][0]+.3,HCRT[h][1]-.5,h+(" socket" if side=="main" else " pin header"),1.5,"#e65100","start",True))
         for x,y,n in pts:
-            o.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".85" fill="{"#222" if n=="AGND" else "#f57f17" if n in("V+","VREF") else "#1565c0"}"/>')
+            o.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".85" fill="{"#222" if n=="AGND" else "#f57f17" if n in("V+","VREF") else "#fff" if n=="NC" else "#1565c0"}"'+(' stroke="#c00" stroke-width=".3"' if n=="NC" else "")+'/>')
             if vert: left=x<HDR[h][0][0]; o.append(T_(x+(-1.1 if left else 1.1),y+.33,n,1.0,"#000","end" if left else "start"))
-            else: top=y<HDR[h][0][1]; o.append(T_(x+.33,y+(-1.2 if top else 1.2),n,1.0,"#000","start" if top else "end",rotv=True))
+            else: top=y<HDR[h][0][1]; o.append(T_(x+.33,y+(-1.2 if top else 1.2),n if n!="NC" else "KEY",1.0,"#000" if n!="NC" else "#c00","start" if top else "end",rotv=True))
+    for k,(x,y) in STANDOFF.items():                       # M2.5 standoff: keep-out square, 5.6 mm pad, 2.7 mm hole
+        o.append(R_(SCRT[k],"#eceff1","#37474f",.15,".6 .4")); o.append(f'<circle cx="{x}" cy="{y}" r="2.8" fill="#b0bec5" stroke="#37474f" stroke-width=".15"/><circle cx="{x}" cy="{y}" r="1.35" fill="#fff"/>')
+        o.append(T_(x,y+SOR+1.4,f"MH{k} (back, under the jacks)" if side=="control" else f"MH{10+k} (M3 hole)",1.1,"#37474f","start" if x<W/2 else "end",bold=True))
     return o
 def outline():
     c=CUT[0]; return f'M{X0} {Y0} L{c[0]} {Y0} L{c[0]} {c[3]} L{c[2]} {c[3]} L{c[2]} {Y0} L{X1} {Y0} L{X1} {Y1} L{X0} {Y1}Z'

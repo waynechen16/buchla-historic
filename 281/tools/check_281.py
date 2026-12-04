@@ -40,7 +40,7 @@ ok(nC==2*4+1+2*2,f"drawing capacitors fitted: {nC} (C1,C2,C4,C5 x2 + C3 + C101,C
 ok(sum(1 for r,v,o,_ in parts if r.startswith("RV") and "lin" in v)==10,"10 panel pots (8 attack/decay + 2 OR'S level)")
 PT={r:(v,p) for r,v,o,p in parts}; hs=sorted(r for r,(v,p) in PT.items() if v.endswith("pin header"))
 bb=[r for r in hs if PT.get(f"J{int(r[1:])+10}")!=(PT[r][0].replace("pin header","socket"),PT[r][1])]
-ok(hs==[f"J{30+h}" for h in range(1,7)] and not bb,f"board to board: pin headers {hs}, each with socket J(n+10) on the same nets pin for pin; wrong {bb}")
+ok(hs==[f"J{30+h}" for h in range(1,5)] and not bb,f"board to board: pin headers {hs}, each with socket J(n+10) on the same nets pin for pin; wrong {bb}")
 jt=Counter(p["TN"] for r,v,_,p in parts if v=="3.5mm jack"); ok(jt=={"AGND":12,"NC":10},f"22 jacks: 12 inputs (normalled to AGND), 8 channel outputs + 2 OR'S {dict(jt)}")
 
 # ---------------- SPICE ----------------
@@ -190,7 +190,7 @@ def spice(knob=None,trim=None,mode=None,quad=None,drive=None,load=True,vsup=12.0
                 L+= [f"S{ref}q {P['2']} {P['1']} qon 0 SWRST",f"S{ref}l {P['2']} {P['3']} qoff 0 SWRST"]
             else: L.append(f"R{ref} {P['2']} {P['3']} 1")
         elif v=="2x5 Eurorack power": L+= [f"R{ref}a {P['1']} n12v 0.05",f"R{ref}b {P['10']} p12v 0.05"]
-        elif v.endswith(("pin header","socket")): pass          # board to board: both halves on the same nets
+        elif v.endswith(("pin header","socket","standoff hole","SMT standoff")): pass          # board to board: both halves on the same nets
         else: raise SystemExit(f"no model for {ref} {v}")
     for i,(n_,v_) in enumerate((force or {}).items()): L.append(f"VF{i} {nn(n_)} 0 dc {v_}")
     # simulation only: hold every latch reset (G2 high) for the first 5 ms of the power-up ramp so each run starts at rest

@@ -3,7 +3,7 @@ The netlist keeps logical pin names (A/K, B/C/E, D/G/S, E1/B1/C1 ...); KiCad sym
 pins: netlist pin name -> KiCad pin number (identity when missing). nc: KiCad pins the netlist does not list."""
 import re
 FP={"R":"Resistor_SMD:R_0603_1608Metric","R0805":"Resistor_SMD:R_0805_2012Metric","R1206":"Resistor_SMD:R_1206_3216Metric",
-    "C":"Capacitor_SMD:C_0603_1608Metric","C1206":"Capacitor_SMD:C_1206_3216Metric",
+    "C":"Capacitor_SMD:C_0603_1608Metric","C0805":"Capacitor_SMD:C_0805_2012Metric","C1206":"Capacitor_SMD:C_1206_3216Metric",
     "C1210":"Capacitor_SMD:C_1210_3225Metric","CP":"Capacitor_SMD:CP_Elec_5x5.4",
     "CPPS":"281:C_PPS_Panasonic_ECHU_6041",
     "SOD323":"Diode_SMD:D_SOD-323","SOD123":"Diode_SMD:D_SOD-123","LED":"LED_SMD:LED_0805_2012Metric",
@@ -23,7 +23,7 @@ def sym(ref,row):
     if c=="R": return "Device:R",FP["R1206" if "1206" in sp else "R0805" if "0805" in sp else "R"],{},()
     if c=="C":
         if v=="10u": return "Device:C_Polarized",FP["CP"],{},()
-        return "Device:C",FP["CPPS" if "6041" in sp else "C1210" if "1210" in sp else "C1206" if "1206" in sp else "C"],{},()
+        return "Device:C",FP["CPPS" if "6041" in sp else "C1210" if "1210" in sp else "C1206" if "1206" in sp else "C0805" if "0805" in sp else "C"],{},()
     if c=="RV": return ("Device:R_Potentiometer_Trim",FP["TRIM"],{},()) if "trim" in v else ("Device:R_Potentiometer_MountingPin",FP["RV"],{},())
     if c=="D":
         if v=="LED": return "Device:LED",FP["LED"],DIODE,()
@@ -40,7 +40,8 @@ def sym(ref,row):
         return {"TL074H":("Amplifier_Operational:TL074",FP["SO14"]),"TL072H":("Amplifier_Operational:TL072",FP["SO8"]),
                 "LM13700":("Amplifier_Operational:LM13700",FP["SO16"]),"CD4001B":("4xxx:4001",FP["SO14"]),
                 "CD4066B":("4xxx:4066",FP["SO14"])}[v]+({},())
-    if c=="J" and re.match(r"\dx\d+ (pin header|socket)$",v):      # board to board H1-H6 (SPEC 6)
+    if c=="MH": return "Mechanical:MountingHole_Pad",("281:Standoff_SMT_M3_D5.5_Pin4" if int(ref[2:])<10 else "MountingHole:MountingHole_3.2mm_M3_Pad"),{},()   # SMT standoff on the control board, M3 hole on the main board (SPEC 6)
+    if c=="J" and re.match(r"\dx\d+ (pin header|socket)$",v):      # board to board H1-H4 (SPEC 6)
         n,k,kind=re.match(r"(\d)x(\d+) (\w+)",v).groups(); L="PinHeader" if kind=="pin" else "PinSocket"
         return f"Connector_Generic:Conn_0{n}x{int(k):02d}"+("_Odd_Even" if n=="2" else ""),f"Connector_{L}_2.54mm:{L}_{n}x{int(k):02d}_P2.54mm_Vertical",{},()
     if c=="J": return ("Connector_Generic:Conn_02x05_Odd_Even",FP["J21"],{},()) if ref=="J21" else ("Connector_Audio:AudioJack2_SwitchT",FP["J"],{},())
