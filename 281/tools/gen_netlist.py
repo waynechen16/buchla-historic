@@ -6,7 +6,7 @@ channels C/D are the same two sections again with every number + 200 (SPEC 7).
 New parts are numbered from 400 (R400+, C400+, D400+, J1+, SW1+).
 Values changed from the drawing are listed in CHANGED and SPEC 5.
 """
-import csv, pathlib
+import re, csv, pathlib
 rows=[]
 def add(ref,val,origin,**p): rows.append([ref,val,origin,";".join(f"{k.lstrip('p')}={v}" for k,v in p.items())])
 cnt={"R":400,"C":400,"D":400,"J":0,"SW":0}
@@ -168,6 +168,21 @@ for c in "ABCD":
     add(new("R"),"470","new",p1=f"{c}_C",p2=f"{c}_CR")          # keeps IC1c out of current limit when C2 hits the clamp
     add(new("D"),"BAS416","new",pA="AGND",pK=f"{c}_ACC")        # resets the trigger coupling cap on each falling edge
 
+# board to board (2026-12-03, SPEC 6): control board (panel parts, trigger network, output / lamp parts, pot loads) and
+# main board (everything else) joined by six 2.54 mm connectors H1-H6. Pin header J31-J36 on the control board rear,
+# socket J41-J46 on the main board front; header Jn and socket Jn+10 carry the same nets pin for pin.
+# Pin numbers, seen from the front: 2-row vertical (H1, H2) row k from the top: 2k-1 left, 2k right;
+# 2-row horizontal (H3, H4) column k from the left: 2k-1 top, 2k bottom; 1-row (H5, H6) pin k from the left.
+# A PULSE pin has AGND above and below it in its column; H5 / H6 are mechanical (upper left, between the A/B decay pots).
+def half(c,pw): return [(f"{c}_N20",f"{c}_WD"),(f"{c}_SWC","AGND"),(f"{c}_WA",f"{c}_PULSE"),(f"{c}_CVA","AGND"),(f"{c}_CVD",f"{c}_OUT"),("AGND",pw)]
+B2B={1:half("A","VREF")+half("B","V+"),2:half("C","VREF")+half("D","V+"),
+     3:[("AGND","V+"),("AGND","QAB14"),("AGND","AGND"),("AGND","AGND"),("AGND","QCD14"),("B_OUT","ORAB_W")],
+     4:[("ORCD_W","ORAB"),("D_OUT","AGND"),("AGND","AGND"),("AGND","ORCD"),("AGND","AGND")],
+     5:[("AGND",)]*4,6:[("AGND",)]*4}
+for h,tab in B2B.items():
+    pins={f"p{i+1}":n for i,n in enumerate(n for t in tab for n in t)}
+    for base,kind in((30,"pin header"),(40,"socket")): add(f"J{base+h}",f"{len(tab[0])}x{len(tab)} {kind}","new",**pins)
+
 def spec(ref,val):
     if val=="TL074H": return "SOIC-14","TL074HIDR"
     if val=="TL072H": return "SOIC-8","TL072HIDR"
@@ -188,22 +203,26 @@ def spec(ref,val):
     if val=="SP3T on-on-on": return ("Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board "
                                      "through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3"),"T812-SEBQ-T1-3-H"
     if val=="2x5 Eurorack power": return "2x5 2.54 mm shrouded",""
+    if val.endswith("pin header"): return f"H{int(ref[1:])-30}: 2.54 mm pin header, vertical THT; control board rear, soldered on its front",""
+    if val.endswith("socket"): return f"H{int(ref[1:])-40}: 2.54 mm female socket, 8.5 mm body, vertical THT; main board front (stack 11 mm with the header)",""
     if ref.startswith("C"):
         # C1/C4 integrator, C2/C5 pulse: PPS film (50V C0G MLCC this large in 1210 is not stocked; C2 sits at ~20 V)
         if val=="180n": return "PPS film 50V, Panasonic ECHU(X) 6041 (2416) SMD, 2%","ECHU1H184GX9"     # the 5% JX9 is not sold
         if val=="220n": return "PPS film 50V, Panasonic ECHU(X) 6041 (2416) SMD, 5%","ECHU1H224JX9"
         if val in("47n","10n"): return "C0G 50V 1206, 5%",""
         if val=="10u": return "aluminium electrolytic 35V SMD",""
-        return "X7R 50V 0805",""
+        return "X7R 50V 0603",""
     if ref.startswith("R"):
         if val in("10R","2R2"): return "1% 1206 >=0.25W",""
-        if val in("4.7M","2M2"): return "1% 0805 (keep the area clean: high impedance)",""
-        return "1% 0805",""
+        if val in("4.7M","2M2"): return "1% 0603 (keep the area clean: high impedance)",""
+        if ref in OUTR: return "1% 0805 (output series resistor: 0.1 W into a shorted jack)",""
+        return "1% 0603",""
     return "",""
 def ledspec(pins):   # original faceplate: amber quadrature lamp and red output lamp beside each channel letter
     # 0805 on the panel board between the two OUTS jacks, under a 2 mm light pipe (no room for a 3 mm LED body, SPEC 6)
     return ("amber 0805 LED under 2 mm light pipe, quadrature lamp (one per channel of the pair)" if "LM" in pins
             else "red 0805 LED under 2 mm light pipe, channel output lamp"),""
+OUTR={r[0] for r in rows if r[0][0]=="R" and re.search(r"=(\w_OJ|\w_PJ|OR\w\w_J)(;|$)",r[3])}   # series resistors at the output jacks
 for r in rows: r+=list(ledspec(r[3]) if r[1]=="LED" else spec(r[0],r[1]))
 p=pathlib.Path(__file__).resolve().parents[1]/"docs/netlist.csv"
 with p.open("w",newline="") as f: w=csv.writer(f); w.writerow(["ref","value","origin","pins","spec","mpn"]); w.writerows(rows)

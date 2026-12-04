@@ -175,7 +175,7 @@ def extent(ref,unit=1,rot=None,mir=None):
         if len(o)>2 and o[2]=="left": r=max(r,o[0]+n)
         elif len(o)>2: l=max(l,-o[0]+n)
         else: l,r=max(l,n/2),max(r,n/2)
-    if ref[0]=="J" and ref!="J21": l=max(l,8)     # jack body left of its pins
+    if NET[ref]["value"]=="3.5mm jack": l=max(l,8)     # jack body left of its pins
     return l,max(r,3)
 NAMES={}                                          # jack ref -> panel name (drawn as text)
 def part(ref,x,y,unit=1,rot=None,mir=None):
@@ -187,7 +187,7 @@ def part(ref,x,y,unit=1,rot=None,mir=None):
     if r["mpn"]: ex["MPN"]=r["mpn"]
     if v in DS: ex["Datasheet"]=DS[v]
     use(lid); g=geo(lid,0,0,rot,mir,unit); top=max([-P[1] for _,P,_ in g]+[2.54]); rt,vt=textpos(ref,g,v)
-    place(lid,ref,v,x,y,rot,mir,unit,fp,extra=ex,rt=rt,vt=vt,hideval=c=="J" and ref!="J21")
+    place(lid,ref,v,x,y,rot,mir,unit,fp,extra=ex,rt=rt,vt=vt,hideval=r["value"]=="3.5mm jack")
     if ref in NAMES: text(NAMES[ref],x-4,y-top-10,1.5,True)
     if ref=="J21": return j21(lid,x,y)
     hook(ref,lid,x,y,rot,mir,unit)
@@ -266,7 +266,7 @@ for k,(X,Y) in enumerate((("A","B"),("C","D"))):
     by=Y0+k*G(118)
     channel(X,G(8),by,Y,True); channel(Y,G(8)+WCH+G(5),by,X,False); pairblock(X,Y,G(8)+2*(WCH+G(5)),by)
 YS=Y0+2*G(118); W=2*(WCH+G(5))+WPR
-box(G(6),YS-G(2),G(8)+W,YS+G(60))
+box(G(6),YS-G(2),G(8)+W,YS+G(52))
 text("REFERENCES: LM4040 5.000 V -> VREF (buffer, knobs and thresholds); x2 -> VL 10.0 V (CMOS supply, latch high level)",G(8),YS+G(1),2.2,True)
 ic9=pinned("TL072H","1","VRO")
 row([pinned("LM4040-5.0","K","VR"),F("V+","VR"),(ic9,1),F("VRO","VREF"),F("VREF","VREFN"),F("VRO","VREFN"),F("VREF","AGND",val="1u"),
@@ -287,8 +287,16 @@ for i,n in enumerate(("+12V","-12V","AGND","V+","V-","VL")):
     x=G(302+8*i); y=YS+G(36); pwr("FLAG",x,y,(0,-1)); wire((x,y),(x,y+G(2)))
     if n in PWR: pwr(n,x,y+G(2),(0,1))
     else: label(n,x,y+G(2),270)
-text("Circuit after drawing B2810A (Buchla & Associates, 281A rev 10/16/78) with Dave Brown's 2024 mods. Values and origin: docs/netlist.csv; deviations: docs/SPEC.md section 5.",G(8),YS+G(52),1.6)
-text("Refs: channels A/B = drawing numbers (top/bottom section), C/D = +200; new parts from 400. Remote (Buchla 300) not built. Mode switches SW1 SW2 SW4 SW5: Salecom T812, panel mounted and wired (SPEC 8.2).",G(8),YS+G(56),1.6)
+text("Circuit after drawing B2810A (Buchla & Associates, 281A rev 10/16/78) with Dave Brown's 2024 mods. Values and origin: docs/netlist.csv; deviations: docs/SPEC.md section 5.",G(8),YS+G(44),1.6)
+text("Refs: channels A/B = drawing numbers (top/bottom section), C/D = +200; new parts from 400. Remote (Buchla 300) not built. Mode switches SW1 SW2 SW4 SW5: Salecom T812, panel mounted and wired (SPEC 8.2).",G(8),YS+G(47),1.6)
+# board to board (SPEC 6): pin header Jn (control board rear) mates with socket Jn+10 (main board front), same nets pin for pin
+YB2=YS+G(56); x=G(10)
+text("BOARD TO BOARD (SPEC 6): pin headers J31-J36 on the control board rear mate with sockets J41-J46 on the main board front (H1-H6, same nets pin for pin; H5 H6 mechanical, AGND)",G(8),YB2+G(1),2.2,True)
+for h in range(1,7):
+    for ref in(f"J{30+h}",f"J{40+h}"):
+        lid=sym(ref,NET[ref])[0]; use(lid); tp=max(-P[1] for _,P,_ in geo(lid,0,0,0,None,1)); x=row([ref],x,YB2+G(9)+tp,G(1))
+    x+=G(3)
+box(G(6),YB2-G(2),x,YB2+G(22))
 # every unit of every part placed exactly once
 need={(ref,u) for ref in NET for u in {v[0] for v in (use(sym(ref,NET[ref])[0]) or PINS[sym(ref,NET[ref])[0]]).values()}-{0}}
 assert need==DONE,("unplaced",sorted(need-DONE)[:20],"extra",sorted(DONE-need)[:20])
@@ -324,9 +332,9 @@ t812=["(footprint \"SW_Salecom_T812_Wired\"","\t(version 20241229)","\t(generato
       "\t(attr through_hole)",
       "\t(property \"Reference\" \"REF**\" (at 0 -7.6 0) (layer \"F.SilkS\") (effects (font (size 1 1) (thickness 0.15))))",
       "\t(property \"Value\" \"SW_Salecom_T812_Wired\" (at 0 7.6 0) (layer \"F.Fab\") (effects (font (size 1 1) (thickness 0.15))))",
-      f"\t(fp_rect (start {-CW/2} {-CH_/2}) (end {CW/2} {CH_/2}) (stroke (width 0.05) (type solid)) (fill no) (layer \"Edge.Cuts\"))",
+      f"\t(fp_rect (start {-CW/2} {-CH_/2}) (end {CW/2} {CH_/2}) (stroke (width 0.05) (type solid)) (fill no) (layer \"Dwgs.User\"))",   # the cutout itself (with corner reliefs) is drawn by gen_pcb.py
       "\t(fp_rect (start -5.715 -6.35) (end 5.715 6.35) (stroke (width 0.1) (type solid)) (fill no) (layer \"F.Fab\"))",
-      f"\t(fp_rect (start {-CW/2-0.25} {-CH_/2-0.25}) (end {PX+1.05} {CH_/2+0.25}) (stroke (width 0.05) (type solid)) (fill no) (layer \"F.CrtYd\"))",
+      f"\t(fp_rect (start {-CW/2-0.25} {-CH_/2}) (end {PX+1.05} {CH_/2}) (stroke (width 0.05) (type solid)) (fill no) (layer \"F.CrtYd\"))",   # top/bottom = the cutout edge: the 12.70 body can only sit inside the 12.90 hole
       "\t(fp_text user \"C=lug2 1=lug6 2=lug4 4=lug1, jumper 3-5\" (at 0 0 90) (layer \"F.Fab\") (effects (font (size 0.8 0.8) (thickness 0.12))))"]
 t812+= [f"\t(pad \"{n}\" thru_hole {'rect' if n=='3' else 'circle'} (at {PX} {y}) (size 1.6 1.6) (drill 1.0) (layers \"*.Cu\" \"*.Mask\"))"
         for n,y in(("3",-3.81),("1",-1.27),("2",1.27),("4",3.81))]

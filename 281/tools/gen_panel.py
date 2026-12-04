@@ -10,14 +10,14 @@ from fontTools.pens.boundsPen import BoundsPen
 W,H=80.90,128.5; CX=W/2
 # ---- geometry (2026-11-30: KiCad jack courtyard, LEDs as 0805 under 2 mm light pipes) ----
 DJ=6.25; P=23.2; YC=[21.5+P*i for i in range(4)]       # channel rows; jacks at yc -/+ DJ, 2.5 mm free between them for the pipe
-XI,XI2,XK=(8.9,22.4),22.4,(35.8,59.0); XO=72.0           # inputs (left, right), mode switch, attack/decay knobs, outs
+XI,XI2,XK=(8.9,22.4),22.4,(35.8,58.9); XO=72.0           # inputs (left, right), mode switch, attack/decay knobs, outs
 DSW=-5.35                                                # mode switch below the jack line: centred between the jack courtyards (SPEC 8.2)
 XL=(69.0,75.0)                                           # amber quadrature lamp, red channel lamp (0805 + 2 mm light pipe)
 RULES=[6.0]+[y+12.5 for y in YC]+[121.0]
 YB=RULES[4]                                              # top of the bottom strip
-XQ=(5.5,16.5); YQ=114.0; XDIV=22.0                       # quadrature toggles, divider
-KB,KD=(27.5,113.5),(52.5,113.5)                          # OR'S level knobs (B into A, D into C)
-JAB,JCD=(40.5,113.5),(65.5,113.5)                        # OR'S outputs
+XQ=(5.5,16.5); YQ=114.0; XDIV=20.9                       # quadrature toggles, divider
+KB,KD=(26.0,113.5),(53.6,113.5)                          # OR'S level knobs (B into A, D into C); 2026-12-02 re-spaced for the pot lugs
+JAB,JCD=(40.45,113.5),(68.1,113.5)                       # OR'S outputs
 BOARD=(9.5,119.0); XM=1.0                                # assumed board edges (rails) and side margin
 SCREW=[(x,y) for x in(7.5,7.5+13*5.08) for y in(3,125.5)]; RACK=(5.6,3.2)
 SKIRT,DOTR,SMALL,RING=6.3,8.0,5.0,4.4; R_TOG,R_JACK,R_PIPE=2.5,3.1,1.0
@@ -29,14 +29,15 @@ for c,y in zip("ABCD",YC):
              (f"PULSE {c}",XO,y-DJ,RED,1),(f"OUT {c}",XO,y+DJ,BLUE,1)]
 JACKS+= [("A|B",*JAB,BLUE,-1),("C|D",*JCD,BLUE,-1)]
 # ---- mechanical check (board side): jacks turned 90 deg, KiCad WQP-PJ398SM courtyard 10 x 14.4 with the bushing 7.9 from the
-#      S-pad end; Alpha 9 mm pot 9.8 x 11; toggle 5.08 x 8.14 (2MS1 size, ON-ON-ON part TBD, SPEC 8.2);
+#      S-pad end; Alpha 9 mm pot: KiCad courtyard with pins and lugs (13.84 x 12.91; attack pins right, decay and OR'S pins up,
+#      as placed by gen_pcb.py); toggle 5.08 x 8.14 (2MS1 size, ON-ON-ON part TBD, SPEC 8.2);
 #      light pipe 2.0 mm over an 0805 LED: 2.0 x 2.0 keep-out ----
 TW,TH=2.54,4.07
 B=[(n,x-(7.9 if s<0 else 6.5),y-5,x+(7.9 if s>0 else 6.5),y+5) for n,x,y,_,s in JACKS]
 for c,y in zip("ABCD",YC):
-    B+= [(f"RV {c} att",XK[0]-4.9,y-5.5,XK[0]+4.9,y+5.5),(f"RV {c} dec",XK[1]-4.9,y-5.5,XK[1]+4.9,y+5.5),(f"SW {c} cutout",XI2-5.815,y+DSW-6.45,XI2+5.815,y+DSW+6.45),(f"SW {c} pads",XI2+7.15-0.8,y+DSW-4.61,XI2+7.15+0.8,y+DSW+4.61)]   # Salecom T812 body through a board cutout + 4 wire pads
+    B+= [(f"RV {c} att",XK[0]-5.14,y-6.46,XK[0]+8.70,y+6.46),(f"RV {c} dec",XK[1]-6.46,y-8.70,XK[1]+6.46,y+5.14),(f"SW {c} cutout",XI2-5.815,y+DSW-6.45,XI2+5.815,y+DSW+6.45),(f"SW {c} pads",XI2+7.15-0.8,y+DSW-4.61,XI2+7.15+0.8,y+DSW+4.61)]   # Salecom T812 body through a board cutout + 4 wire pads
     B+= [(f"PIPE {c}{i}",x-1,y-1,x+1,y+1) for i,x in enumerate(XL)]
-B+= [(f"SWQ{i}",x-TW,YQ-TH,x+TW,YQ+TH) for i,x in enumerate(XQ)]+[(f"RV OR{i}",x-4.9,y-5.5,x+4.9,y+5.5) for i,(x,y) in enumerate((KB,KD))]
+B+= [(f"SWQ{i}",x-TW,YQ-TH,x+TW,YQ+TH) for i,x in enumerate(XQ)]+[(f"RV OR{i}",x-6.46,y-8.70,x+6.46,y+5.14) for i,(x,y) in enumerate((KB,KD))]
 err=[]
 for i,a in enumerate(B):
     if a[1]<XM or a[3]>W-XM or a[2]<BOARD[0] or a[4]>BOARD[1]: err.append(f"{a[0]} outside board zone")
@@ -92,8 +93,8 @@ def ink():
     for x,(a,b) in zip(XQ,("AB","CD")): o+= [letter(a,x-2.6,YB+6.0),L(x-1.2,YB+6.0,x+1.2,YB+6.0,INK,.3),letter(b,x+2.6,YB+6.0)]
     for (kx,ky),(jx,jy),(a,b) in zip((KB,KD),(JAB,JCD),("AB","CD")):   # (a) and (b) through the level knob's resistor, ORed into the jack
         gx,gy=kx+5.6,YB+2.6
-        o+= [letter(a,kx-3.8,YB+1.9),P([(kx-2.5,YB+1.9),(gx+.35,YB+1.9),(gx+.35,gy-.6)]),
-             letter(b,kx-3.8,YB+4.6),P([(kx-2.5,YB+4.6),(kx-2.6,YB+4.6)]),zig(kx-2.6,kx+1.2,YB+4.6,3,.45),P([(kx+1.2,YB+4.6),(gx+.35,YB+4.6),(gx+.35,gy+.6)]),
+        o+= [letter(a,kx-3.65,YB+1.9),P([(kx-2.5,YB+1.9),(gx+.35,YB+1.9),(gx+.35,gy-.6)]),
+             letter(b,kx-3.65,YB+4.6),P([(kx-2.5,YB+4.6),(kx-2.6,YB+4.6)]),zig(kx-2.6,kx+1.2,YB+4.6,3,.45),P([(kx+1.2,YB+4.6),(gx+.35,YB+4.6),(gx+.35,gy+.6)]),
              P([(kx,ky-SMALL-.3),(kx-.7,YB+5.3)]),P([(kx-1.25,YB+5.65),(kx-.7,YB+5.3),(kx-.4,YB+5.9)]),
              orgate(gx,gy,.65),P([(gx+3.25,gy),(jx,gy),(jx,jy-RING-.25)])]
     o.append(text("OR'S",76.3,YQ+.9,2.0,6.0))
