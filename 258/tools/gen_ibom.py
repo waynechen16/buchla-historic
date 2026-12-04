@@ -24,8 +24,8 @@ BOARDS = {"control": "258-control", "vco-oneside": "258-vco-oneside"}
 CART = {"date": "2026-12-03", "boards": 5, "pcb": 4.00, "pcba": 117.69}
 # on the JLCPCB BOM but left unselected in the order on purpose (2026-12-03): too dear there, fitted by hand;
 # IC103 / IC106 (the matched pairs) bought on Taobao and fitted by hand as well (2026-12-03)
-# R120B 33k -> 24k (2026-12-04, review F-13): no longer the Taobao 33k, back to JLCPCB
-UNSELECTED = {"IC101", "U101", "U102", "Q111", "R116", "R124", "R132", "R110", "R119", "R145", "R161", "R170",
+# R120B 33k -> 24k (2026-12-04, review F-13) and R124 33k -> 47k (2026-12-04, review F-01): no longer the Taobao 33k, back to JLCPCB
+UNSELECTED = {"IC101", "U101", "U102", "Q111", "R116", "R132", "R110", "R119", "R145", "R161", "R170",
               "IC103", "IC106"}
 
 which = sys.argv[1:] or list(BOARDS)
