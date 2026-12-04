@@ -22,7 +22,7 @@ PLUGIN = pathlib.Path.home() / "Documents/KiCad/7.0/3rdparty/plugins/org_opensco
 BOARDS = {"control": "258-control", "vco-oneside": "258-vco-oneside"}
 # the JLCPCB cart (read 2026-12-04, after the new BOM / CPL upload): one-side VCO card, 5 boards;
 # parts per line in docs/bom/258_vco_oneside_jlc_quote.csv
-CART = {"date": "2026-12-04", "boards": 5, "pcb": 4.00, "pcba": 127.87}
+CART = {"date": "2026-12-04", "boards": 5, "pcb": 2.00, "pcba": 127.42}
 # on the JLCPCB BOM but left unselected in the order on purpose: too dear there, fitted by hand;
 # IC103 / IC106 (the matched pairs) bought on Taobao and fitted by hand as well (2026-12-03).
 # As the cart of 2026-12-04 shows it: R116 / R132 33k now placed by JLCPCB; R117 37.4k 0.1% left unselected
