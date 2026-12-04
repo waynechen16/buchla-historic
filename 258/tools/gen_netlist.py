@@ -33,6 +33,7 @@ PART = {
     "NJF_4339S": ("MMBFJ201 (select Vgs(off) 0.8-1.2 V)", "SOT-23", ("1", "3", "2")),
     "NJF_4341": ("MMBF5485 (select Vgs(off) 1.0-3.2 V)", "SOT-23", ("1", "3", "2")),   # sim 2026-12-04: outside 1.0-3.5 V SHAPE 0 or full saw is lost; 3.2 V leaves margin at -5 % rails (Gemini round 2)
     "Z6V": ("MMSZ5233B (6.0 V)", "SOD-123", ("2", "1")),  # anode, cathode -> A=2 K=1
+    "Z68": ("MMSZ5235B (6.8 V)", "SOD-123", ("2", "1")),  # 2026-12-04, review F-08
     "D": ("BAS416 (low leakage, matched pair)", "SOD-323", ("2", "1")),
 }
 
