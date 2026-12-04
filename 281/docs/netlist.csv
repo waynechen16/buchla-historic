@@ -381,3 +381,5 @@ MH2,M3 SMT standoff,new,1=AGND,"control board rear: SMT standoff, brass nickel-p
 MH12,M3 standoff hole,new,1=AGND,"main board: M3 hole, M3 x 6 screw into the control board standoff",
 C434,100n,new,1=V+;2=AGND,"X7R 50V 0603 (control board, beside the V+ pin of H1 / H2)",
 C435,100n,new,1=V+;2=AGND,"X7R 50V 0603 (control board, beside the V+ pin of H1 / H2)",
+R440,10k,new,1=V+;2=PWRL,1% 0603,
+D435,LED,new,A=PWRL;K=AGND,"white 0805 LED under 2 mm light pipe, power lamp (series position, panel 77.5 / 109.25)",

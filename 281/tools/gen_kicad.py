@@ -271,9 +271,9 @@ text("REFERENCES: LM4040 5.000 V -> VREF (buffer, knobs and thresholds); x2 -> V
 ic9=pinned("TL072H","1","VRO")
 row([pinned("LM4040-5.0","K","VR"),F("V+","VR"),(ic9,1),F("VRO","VREF"),F("VREF","VREFN"),F("VRO","VREFN"),F("VREF","AGND",val="1u"),
      (ic9,2),F("VLO","VL"),F("VL","VLN"),F("VLN","AGND"),F("VLO","VLN"),F("VL","AGND",val="1u"),(ic9,3)],G(10),YS+G(12))
-text("POWER: +/-12 V Eurorack, reverse-protected (B5819W) and filtered (2R2 / 10u) -> V+ / V-; one ground (AGND)",G(205),YS+G(1),2.2,True)
+text("POWER: +/-12 V Eurorack, reverse-protected (B5819W) and filtered (2R2 / 10u) -> V+ / V-; one ground (AGND); white power lamp",G(205),YS+G(1),2.2,True)
 part("J21",G(222),YS+G(14))
-row([F("+12V","P12F"),F("N12F","-12V"),F("P12F","V+"),F("N12F","V-")]+F("V+","AGND",val="10u",many=True)+F("AGND","V-",val="10u",many=True),G(240),YS+G(14))
+row([F("+12V","P12F"),F("N12F","-12V"),F("P12F","V+"),F("N12F","V-")]+F("V+","AGND",val="10u",many=True)+F("AGND","V-",val="10u",many=True)+[F("V+","PWRL"),F("PWRL","AGND")],G(240),YS+G(14))
 # OR'S (original faceplate; not on B2810A): A|B = max(A, level x B), C|D = max(C, level x D); TL074 IC11 super diodes
 XO_=G(318); text("OR'S (original faceplate, circuit designed here): super diodes into one node = max(X, level x Y)",XO_,YS+G(1),2.2,True)
 ic11=pinned("TL074H","3","A_OUT")

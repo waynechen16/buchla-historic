@@ -4,7 +4,7 @@ import csv, pathlib, re
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 g={}
 for line in (ROOT/"tools/gen_panel.py").read_text().splitlines():
-    if re.match(r"(W,H=|DJ=|XI,|DSW=|XL=|RULES=|YB=|XQ=|KB,|JAB,|BOARD=)",line): exec(line,g)
+    if re.match(r"(W,H=|DJ=|XI,|DSW=|XL=|RULES=|YB=|XQ=|KB,|JAB,|BOARD=|PWRL=)",line): exec(line,g)
 W,YC,DJ,XI,XI2,XK,XO,DSW,XL,RULES,YB=(g[k] for k in("W","YC","DJ","XI","XI2","XK","XO","DSW","XL","RULES","YB"))
 X0,X1=1.0,W-1.0; Y0,Y1=g["BOARD"]
 NET={r["ref"]:r for r in csv.DictReader((ROOT/"docs/netlist.csv").open())}
@@ -28,10 +28,11 @@ for r,p in PIN.items():
                             ("pot",*(g["KB"] if w=="ORAB_W" else g["KD"]),90)
     elif v=="SP3T on-on-on": FRONT[r]=("t812",XI2,ROW[p["C"][0]]+DSW,0)
     elif v=="SPDT": FRONT[r]=("tog",g["XQ"][0 if p["2"]=="QAB14" else 1],g["YQ"],180)   # lever up = common to pin 1 (AGND) = quadrature on, lamps lit
+    elif v=="LED" and p["A"]=="PWRL": FRONT[r]=("led",*g["PWRL"],0)                     # power lamp, series position
     elif v=="LED":
         k=p["K"]; c={"QABLM":"A","QABLK":"B","QCDLM":"C","QCDLK":"D"}.get(k)
         FRONT[r]=("led",XL[0],ROW[c],0) if c else ("led",XL[1],ROW[k[0]],0)
-assert len(FRONT)==22+10+6+8,len(FRONT)
+assert len(FRONT)==22+10+6+8+1,len(FRONT)
 TIE={}                                                    # decoupling cap -> (IC, supply pin)
 for grp,ics in((range(403,412),("IC1","IC5","IC4","IC2","IC3","IC7")),(range(414,423),("IC201","IC205","IC204","IC202","IC203","IC207"))):
     cs=[f"C{n}" for n in grp]; t=[(ics[0],"4"),(ics[0],"11"),(ics[1],"4"),(ics[1],"11"),(ics[2],"11"),(ics[2],"6"),(ics[3],"14"),(ics[4],"14"),(ics[5],"14")]

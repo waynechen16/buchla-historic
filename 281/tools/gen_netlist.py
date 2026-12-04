@@ -194,6 +194,10 @@ for k in STANDOFF:
 # control board V+ decoupling (review F10): lamps and the trigger caps C101.. switch V+ there; one 100n beside each V+ pin of H1 / H2
 CTLDEC=[new("C"),new("C")]
 for c in CTLDEC: add(c,"100n","new",p1="V+",p2="AGND")
+# power lamp (series convention 2026-12-04, README: every module at panel (77.5, 109.25), right edge above the bottom rail):
+# white 0805 on the control board front under the same 2 mm light pipe as the channel lamps, 10k from V+ (about 0.9 mA), cathode to AGND
+PWRLAMP=[new("R"),new("D")]
+add(PWRLAMP[0],"10k","new",p1="V+",p2="PWRL"); add(PWRLAMP[1],"LED","new",pA="PWRL",pK="AGND")
 
 def spec(ref,val):
     if val=="TL074H": return "SOIC-14","TL074HIDR"
@@ -238,6 +242,7 @@ def spec(ref,val):
     return "",""
 def ledspec(pins):   # original faceplate: amber quadrature lamp and red output lamp beside each channel letter
     # 0805 on the panel board between the two OUTS jacks, under a 2 mm light pipe (no room for a 3 mm LED body, SPEC 6)
+    if "A=PWRL" in pins: return "white 0805 LED under 2 mm light pipe, power lamp (series position, panel 77.5 / 109.25)",""
     return ("amber 0805 LED under 2 mm light pipe, quadrature lamp (one per channel of the pair)" if "LM" in pins
             else "red 0805 LED under 2 mm light pipe, channel output lamp"),""
 OUTR={r[0] for r in rows if r[0][0]=="R" and re.search(r"=(\w_OJ|\w_PJ|OR\w\w_J)(;|$)",r[3])}   # series resistors at the output jacks

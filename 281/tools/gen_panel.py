@@ -18,6 +18,7 @@ YB=RULES[4]                                              # top of the bottom str
 XQ=(5.5,16.5); YQ=114.0; XDIV=20.9                       # quadrature toggles, divider
 KB,KD=(26.0,113.5),(53.6,113.5)                          # OR'S level knobs (B into A, D into C); 2026-12-02 re-spaced for the pot lugs
 JAB,JCD=(40.45,113.5),(68.1,113.5)                       # OR'S outputs
+PWRL=(77.5,109.25)                                       # power lamp: the same spot on every module of the series (README, 2026-12-04), white 0805 + 2 mm pipe
 BOARD=(9.5,119.0); XM=1.0                                # assumed board edges (rails) and side margin
 SCREW=[(x,y) for x in(7.5,7.5+13*5.08) for y in(3,125.5)]; RACK=(5.6,3.2)
 SKIRT,DOTR,SMALL,RING=6.3,8.0,5.0,4.4; R_TOG,R_JACK,R_PIPE=2.5,3.1,1.0
@@ -37,6 +38,7 @@ B=[(n,x-(7.9 if s<0 else 6.5),y-5,x+(7.9 if s>0 else 6.5),y+5) for n,x,y,_,s in 
 for c,y in zip("ABCD",YC):
     B+= [(f"RV {c} att",XK[0]-5.14,y-6.46,XK[0]+8.70,y+6.46),(f"RV {c} dec",XK[1]-6.46,y-8.70,XK[1]+6.46,y+5.14),(f"SW {c} cutout",XI2-5.815,y+DSW-6.45,XI2+5.815,y+DSW+6.45),(f"SW {c} pads",XI2+7.15-0.8,y+DSW-4.61,XI2+7.15+0.8,y+DSW+4.61)]   # Salecom T812 body through a board cutout + 4 wire pads
     B+= [(f"PIPE {c}{i}",x-1,y-1,x+1,y+1) for i,x in enumerate(XL)]
+B+= [("PIPE PWR",PWRL[0]-1,PWRL[1]-1,PWRL[0]+1,PWRL[1]+1)]
 B+= [(f"SWQ{i}",x-TW,YQ-TH,x+TW,YQ+TH) for i,x in enumerate(XQ)]+[(f"RV OR{i}",x-6.46,y-8.70,x+6.46,y+5.14) for i,(x,y) in enumerate((KB,KD))]
 err=[]
 for i,a in enumerate(B):
@@ -45,10 +47,15 @@ for i,a in enumerate(B):
         if a[1]<b[3] and b[1]<a[3] and a[2]<b[4] and b[2]<a[4]: err.append(f"{a[0]} x {b[0]}")
 # panel front: jack colour rings, knob scales, toggle nuts, pipes
 FR=[(x,y,RING) for _,x,y,_,_ in JACKS]+[(x,y,DOTR+.45) for x in XK for y in YC]+[(XI2,y+DSW,4.62) for y in YC]+[(x,y,1.25) for x in XL for y in YC]
-FR+= [(x,YQ,4.0) for x in XQ]+[(x,y,SMALL) for x,y in(KB,KD)]
+FR+= [(x,YQ,4.0) for x in XQ]+[(x,y,SMALL) for x,y in(KB,KD)]+[(*PWRL,1.25)]
 for i,(x1,y1,r1) in enumerate(FR):
     for x2,y2,r2 in FR[i+1:]:
         if math.hypot(x1-x2,y1-y2)<r1+r2+.3: err.append(f"front ({x1},{y1}) x ({x2},{y2})")
+# power lamp vs ink: the OR'S label below it (cap 2.0, 6.0 wide, centred 76.3, baseline YQ+0.9, 12 deg slant) and the strip rule above
+ORS=(76.3-3.0-.5,YQ+.9-2.0,76.3+3.0+.5,YQ+.9)
+d=math.hypot(max(ORS[0]-PWRL[0],0,PWRL[0]-ORS[2]),max(ORS[1]-PWRL[1],0,PWRL[1]-ORS[3]))-1.25
+if d<1.0: err.append(f"power lamp {d:.2f} mm from OR'S")
+if PWRL[1]-1.25-YB<1.0: err.append("power lamp on the strip rule")
 print("overlaps:",err or "none")
 # ---- outlined text (from 206/tools/gen_panel.py) ----
 SF="/System/Library/Fonts/Supplemental/"
@@ -103,7 +110,7 @@ def holes(f,s="none"):
     o=[R(x-RACK[0]/2,y-RACK[1]/2,*RACK,RACK[1]/2,f,s) for x,y in SCREW]
     o+= [C(x,y,3.6,f,s) for x in XK for y in YC]+[C(x,y,3.6,f,s) for x,y in(KB,KD)]          # 9 mm pot bushing M7
     o+= [C(XI2,y+DSW,3.2,f,s) for y in YC]+[C(x,YQ,R_TOG,f,s) for x in XQ]
-    o+= [C(x,y,R_PIPE,f,s) for x in XL for y in YC]+[C(x,y,R_JACK,f,s) for _,x,y,_,_ in JACKS]
+    o+= [C(x,y,R_PIPE,f,s) for x in XL for y in YC]+[C(*PWRL,R_PIPE,f,s)]+[C(x,y,R_JACK,f,s) for _,x,y,_,_ in JACKS]
     return "".join(o)
 def grad(i,st,v=0): return f'<linearGradient id="{i}" x1="0" y1="0" x2="{0 if v else 1}" y2="{1 if v else 0}">'+"".join(f'<stop offset="{a}" stop-color="{c}"/>' for a,c in st)+'</linearGradient>'
 def rad(i,st,cx=.38,cy=.32,r=.75): return f'<radialGradient id="{i}" cx="{cx}" cy="{cy}" r="{r}">'+"".join(f'<stop offset="{a}" stop-color="{c}"/>' for a,c in st)+'</radialGradient>'
@@ -112,7 +119,7 @@ DEFS=("<defs>"+grad("ch",[(0,"#87837b"),(.4,"#f7f5f0"),(1,"#6e6a63")])+grad("nk"
       +grad("sh",[(0,"#ffffff"),(.5,"#d9d7d1"),(1,"#bdbab2")],1)
       +rad("sk",[(0,"#4f8fe0"),(.7,"#1f5fb8"),(1,"#163f80")])+rad("cap",[(0,"#ffffff"),(.55,"#d6d6d6"),(1,"#8f8f8f")],.35,.3,.8)
       +rad("ledr",[(0,"#ffb3a8"),(.45,"#e3261b"),(1,"#7a0d07")],.4,.35,.7)+rad("ledo",[(0,"#9a4b44"),(1,"#3d0a07")],.4,.35,.7)
-      +rad("leda",[(0,"#ffe8a0"),(.45,"#f0a81c"),(1,"#8a5306")],.4,.35,.7)+rad("ledao",[(0,"#a07a3a"),(1,"#4a3008")],.4,.35,.7)
+      +rad("ledw",[(0,"#ffffff"),(.5,"#eef3ff"),(1,"#8e97aa")],.4,.35,.7)+rad("leda",[(0,"#ffe8a0"),(.45,"#f0a81c"),(1,"#8a5306")],.4,.35,.7)+rad("ledao",[(0,"#a07a3a"),(1,"#4a3008")],.4,.35,.7)
       +"</defs>")
 def metal():
     o=[R(0,0,W,H,.2,"url(#sh)")]
@@ -147,6 +154,7 @@ def parts():
         o+= [led(XL[0],y,(1,1,0,0)[i],True),led(XL[1],y,(1,0,1,0)[i])]
     for x,pos in zip(XQ,(1,1)): o.append(toggle(x,YQ,"url(#tl)","#55524c",pos,"#f2c01c"))
     o+= [bknob(*KB,-35,SMALL,3.6),bknob(*KD,20,SMALL,3.6)]
+    o.append(C(*PWRL,R_PIPE+.25,"#3a3a3a","#888",.12)+C(*PWRL,R_PIPE,"url(#ledw)")+C(*PWRL,2.2,"#ffffff").replace('/>',' opacity=".25"/>'))   # power lamp, lit
     o+= [jack(x,y,c) for _,x,y,c,_ in JACKS]
     return "".join(o)
 def drill():

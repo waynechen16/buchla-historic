@@ -6,12 +6,17 @@ Everything is in panel mm seen from the FRONT (same as gen_panel.py), for both b
   main board (11 mm behind the control board, pin header + socket): four channel cores, OR'S, reference, power; all parts on
       the rear face, sockets on the front face.
 Structure, not global optimisation: every part has a function group, every group a fixed rectangle. Inside its rectangle a
-part is placed by a seeded local search on wire length. The A/B block is placed once and copied to C/D (+46.4 mm)."""
+part is placed by a seeded local search on wire length. The A/B block is placed once and copied to C/D (+46.4 mm).
+--keep: every part already in docs/281_placement.json stays exactly where it is; only parts missing there are placed
+(added parts, e.g. the power lamp resistor R440, 2026-12-04), so a small netlist change does not re-shuffle reviewed boards."""
 import collections, json, math, pathlib, random, re, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 import pcbnew
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent)); from pcb_front import *
 ARG=dict(a.split("=") for a in sys.argv[1:] if "=" in a); SEED=int(ARG.get("seed",1)); KS=float(ARG.get("k",1.0))
+KEEP={}
+if "--keep" in sys.argv:
+    _old=json.loads((pathlib.Path(__file__).resolve().parents[1]/"docs/281_placement.json").read_text()); KEEP={**_old["control"],**_old["main"]}
 CLI="/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"; FPL="/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 V=lambda x,y:pcbnew.VECTOR2I(pcbnew.FromMM(x),pcbnew.FromMM(y)); XY=lambda p:(pcbnew.ToMM(p.x),pcbnew.ToMM(p.y))
 with tempfile.TemporaryDirectory() as d:
@@ -48,6 +53,7 @@ def cgroup(r):
     if r in FRONT: return "front"
     s=suf(r); nets=set(PIN[r].values())
     if r in CTLDEC: return "dec"                                        # V+ decoupling beside the V+ pin of H1 / H2 (review F10)
+    if "PWRL" in nets: return "lamp"                                    # power lamp D435 (front) and its 10k R440 (rear, beside it)
     if s&{"SWT","TR","ACC","JTRIG","SWC"}: return "trig"                # trigger network and cycle diode, at the mode switch and the trigger jack
     if s&{"OJ","PJ","LB","LE","LED"}: return "out"                      # 1k output resistors, pulse clamp, lamp driver
     if "VREF" in nets and s&{"WA","WD"} and len(nets)==2: return "pot"  # R108 / R112: load on the wiper
@@ -115,6 +121,10 @@ def pinxy(r,pn,S): x,y,a=S[r]; return next((x+dx,y+dy) for q,dx,dy,n in GEO[r][a
 def place(name,mov,REG,OBS,S,fixpts,steps):
     """seeded local search. mov: parts to place; REG[r]: rectangles a part may sit in; OBS: blocked rectangles; S: positions
     (parts already in S stay); fixpts: [(x,y,net)] of headers / front pads. Cost: weighted half-perimeter per net + decoupling ties."""
+    for r in mov:                                         # --keep: parts already placed stay
+        if r in KEEP: S[r]=list(KEEP[r])
+    mov=[r for r in mov if r not in S]
+    if not mov: steps=0
     random.seed(SEED); cells=lambda q:[(i,j) for i in range(int(q[0]//3),int(q[2]//3)+1) for j in range(int(q[1]//3),int(q[3]//3)+1)]
     OG={}; G={}
     for o in OBS:
@@ -192,6 +202,7 @@ for r in MOVC:
     if CTL[r]=="out" and c in ROW: REGC[r]=[(52.0,ROW[c]-11.6,X1-.4,ROW[c]+11.6)]   # output, pulse clamp, lamp parts right of H1 / H2, by their jacks (review F5)
     if CTL[r]=="dec":                                     # beside the V+ pin of H1 (C434) / H2 (C435)
         x,y,_=next(p for p in HPIN["H1" if r==CTLDEC[0] else "H2"] if p[2]=="V+"); REGC[r]=[(x-4.5,y-3.5,x+4.5,y+4.5)]
+    if CTL[r]=="lamp": REGC[r]=[(66.0,100.0,X1-.4,Y1-.4)]   # R440 behind the power lamp (bottom right corner)
 fixc=[(x,y,n) for h in HPIN.values() for x,y,n in h]+[(*XY(p.GetPosition()),padnet(r,p)) for r in FRONT for p in FP[r].Pads() if padnet(r,p)]
 NC_=place("control",MOVC,REGC,OBSC,SC,fixc,int(600000*KS))
 # ================= main board =================
@@ -298,10 +309,13 @@ for h in POS:
     for r,b_,fl in((f"J{30+int(h[1:])}","control",True),(f"J{40+int(h[1:])}","main",False)): FPOS[r]=[b_,fl,*[round(v,4) for v in XY(FP[r].GetPosition())],round(FP[r].GetOrientationDegrees(),3)]
 for k,(x,y) in STANDOFF.items(): FPOS[f"MH{k}"]=["control",True,x,y,0]; FPOS[f"MH{10+k}"]=["main",False,x,y,0]
 assert set(FPOS)==set(PIN),("parts without a board",sorted(set(PIN)-set(FPOS)))
+if KEEP:                                                   # --keep: same key order as the old file, new parts at the end (small diff)
+    def _order(d,old): return {**{k:d[k] for k in old if k in d},**{k:v for k,v in d.items() if k not in old}}
+    FPOS,SC,SM=_order(FPOS,_old["fp"]),_order(SC,_old["control"]),_order(SM,_old["main"]); GRP=_order(GRP,_old["main_group"]); CTL=_order(CTL,_old["control_group"])
 (ROOT/f"docs/281_placement.json").write_text(json.dumps({"fp":FPOS,"control":SC,"main":SM,"headers":{h:[[round(x,3),round(y,3),n] for x,y,n in v] for h,v in HPIN.items()},
     "control_group":{r:g for r,g in CTL.items()},"main_group":GRP},indent=1)+"\n")
 # ---------------- pictures (seen from the front) ----------------
-COL={"expo":"#c2185b","cv":"#2e7d32","ota":"#1565c0","top":"#ef6c00","right":"#6a1b9a","capL":"#00838f","mid":"#00838f","fixed":"#546e7a",
+COL={"lamp":"#6a1b9a","expo":"#c2185b","cv":"#2e7d32","ota":"#1565c0","top":"#ef6c00","right":"#6a1b9a","capL":"#00838f","mid":"#00838f","fixed":"#546e7a",
      "power":"#b71c1c","ref":"#827717","ors":"#4e342e","trig":"#ef6c00","out":"#6a1b9a","pot":"#2e7d32"}
 def R_(q,fill,stroke="#222",sw=.08,dash="",op=1.0): return f'<rect x="{q[0]:.2f}" y="{q[1]:.2f}" width="{q[2]-q[0]:.2f}" height="{q[3]-q[1]:.2f}" fill="{fill}" fill-opacity="{op}" stroke="{stroke}" stroke-width="{sw}"'+(f' stroke-dasharray="{dash}"' if dash else "")+'/>'
 def T_(x,y,s,fs,fill="#111",anchor="middle",bold=False,rotv=False): return f'<text x="{x:.2f}" y="{y:.2f}" font-family="Helvetica" font-size="{fs:.2f}" fill="{fill}" text-anchor="{anchor}"'+(' font-weight="bold"' if bold else "")+(f' transform="rotate(-90 {x:.2f} {y:.2f})"' if rotv else "")+f'>{s}</text>'
