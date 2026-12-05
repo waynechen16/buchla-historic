@@ -63,7 +63,8 @@ ROT = {
 }
 # SMD parts kept off the assembly files (no stock at JLCPCB in this package on 2026-12-04)
 HAND = {("2n0", C06): "2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by hand (C1/31/61/91, R3/C1 network)",
-        ("910p", C12): "910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"}
+        ("910p", C12): "910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU",
+        ("PWR LED", "LED_0805_2012Metric"): "power lamp, white 0805 on the FRONT under the 2 mm light pipe: assembly is bottom only; fit by hand"}
 
 
 def main():

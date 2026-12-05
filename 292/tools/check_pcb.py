@@ -9,7 +9,7 @@ def ok(c,m):
     global bad; bad+=not c; print("PASS" if c else "FAIL",m)
 g={}
 for l in (ROOT/"tools/gen_panel.py").read_text().splitlines():
-    if re.match(r"(COL=|X_CV=|Y_OU|OUT_DX=|Y_MODE|Y_CV=|Y_KNOB=|LED_DX|BOARD=)",l): exec(l,g)
+    if re.match(r"(COL=|X_CV=|Y_OU|OUT_DX=|Y_MODE|Y_CV=|Y_KNOB=|LED_DX|BOARD=|PWR_LED=)",l): exec(l,g)
 COL,XCV,YOU,YOL,ODX,YM,YI,YCV,YK,LDX,LDY=(g[k] for k in("COL","X_CV","Y_OU","Y_OL","OUT_DX","Y_MODE","Y_IN","Y_CV","Y_KNOB","LED_DX","LED_DY"))
 with tempfile.TemporaryDirectory() as d:
     j=pathlib.Path(d)/"d.json"; subprocess.run([CLI,"pcb","drc","--schematic-parity","--severity-all","--format","json","-o",str(j),str(PCB)],check=True,capture_output=True); D=json.loads(j.read_text())
@@ -32,14 +32,15 @@ for k,(c,x) in enumerate(zip("ABCD",COL)):
     for net,y in((f"LPL_{c}",YM-LDY),(f"GATEL_{c}",YM+LDY)):
         r=led(net); p1,p2=pad(r,"1"),pad(r,"2"); at(r,((p1[0]+p2[0])/2,p1[1]),x+LDX,y)
 at("J13",jk("J13"),XCV,YOL)
+lamp=[r for r in NET if NET[r]["value"]=="PWR LED"][0]; p1,p2=pad(lamp,"1"),pad(lamp,"2"); at(lamp,((p1[0]+p2[0])/2,(p1[1]+p2[1])/2),*g["PWR_LED"])   # series power lamp under its light pipe
 ok(not e,f"panel parts at gen_panel.py positions; wrong {e[:4]}")
 w=[f"SW{k+1}" for k in range(4) if not pad(f"SW{k+1}","1")[1]>pad(f"SW{k+1}","3")[1]]
 w+= [r for r in F if r.startswith("J") and r!="J14" and not pad(r,"S")[1]>pad(r,"T")[1]]
-w+= [r for r in F if NET.get(r,{}).get("value")=="LED" and not pad(r,"1")[0]<pad(r,"2")[0]]
+w+= [r for r in F if NET.get(r,{}).get("value") in("LED","PWR LED") and not pad(r,"1")[0]<pad(r,"2")[0]]
 ok(not w,f"toggle pin 1 (LOPASS) down = lever up for LOPASS, jack S down, LED cathode left; wrong {w}")
 side=lambda r:"B" if F[r].IsFlipped() else "F"
 front=[r for r in F if side(r)=="F"]; panel={r for r in front if not r.startswith("VC")}
-ok(all(side(f"VC{k+1}")=="F" for k in range(4)) and all(side(r)=="B" for r in F if r not in front),"vactrols and panel parts on the front, everything else on the back")
+ok(all(side(f"VC{k+1}")=="F" for k in range(4)) and side(lamp)=="F" and all(side(r)=="B" for r in F if r not in front),"vactrols, panel parts and the power lamp on the front, everything else on the back")
 cy=lambda r,L:F[r].GetCourtyard(L).BBox()
 def box(bb): return [pcbnew.ToMM(bb.GetLeft())-OFF[0],pcbnew.ToMM(bb.GetTop())-OFF[1],pcbnew.ToMM(bb.GetRight())-OFF[0],pcbnew.ToMM(bb.GetBottom())-OFF[1]]
 hit=lambda a,c:a[0]<c[2]-1e-6 and c[0]<a[2]-1e-6 and a[1]<c[3]-1e-6 and c[1]<a[3]-1e-6

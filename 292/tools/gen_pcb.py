@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 import pcbnew
 ROOT=pathlib.Path(__file__).resolve().parents[1]; CLI="/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 ARG=dict(a.split("=",1) for a in sys.argv[1:] if "=" in a)                  # steps=, seed=, gap=, out= (a trial board elsewhere)
+# place=<board>: every part already on that board keeps its exact spot and side (no anneal); with tracks=<the same board> its copper
+# is kept too, and only the new parts' pads get links, routed by local rip-up (a small addition without re-placing the board)
 PCB=pathlib.Path(ARG["out"]) if "out" in ARG else ROOT/"kicad/292.kicad_pcb"; STAMP=PCB.parent/f".{PCB.stem}_pcb.sha256"; FPL="/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 if PCB.exists() and "--force" not in sys.argv and (not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest()):
     sys.exit("292.kicad_pcb was edited after generation; not overwriting (--force to override)")
@@ -34,7 +36,7 @@ OFF=(50.0,30.0); mm=pcbnew.FromMM
 def V(x,y): return pcbnew.VECTOR2I(mm(x+OFF[0]),mm(y+OFF[1]))
 g={}
 for line in (ROOT/"tools/gen_panel.py").read_text().splitlines():
-    if re.match(r"(W,H=|COL=|X_CV=|Y_OU|OUT_DX=|Y_MODE|Y_CV=|Y_KNOB=|LED_DX|BOARD=)",line): exec(line,g)
+    if re.match(r"(W,H=|COL=|X_CV=|Y_OU|OUT_DX=|Y_MODE|Y_CV=|Y_KNOB=|LED_DX|BOARD=|PWR_LED=)",line): exec(line,g)
 W,COL,XCV,YOU,YOL,ODX,YM,YI,YCV,YK,LDX,LDY=(g[k] for k in("W","COL","X_CV","Y_OU","Y_OL","OUT_DX","Y_MODE","Y_IN","Y_CV","Y_KNOB","LED_DX","LED_DY"))
 X0,X1,Y0,Y1=0.45,80.45,*g["BOARD"]; CH="ABCD"
 NET={r["ref"]:r for r in csv.DictReader((ROOT/"docs/netlist.csv").open())}
@@ -96,8 +98,12 @@ PWR={"J14":(12.0,113.4,90),find("B5819W","+12V","P12F"):(3.6,99.0,0),find("2R2",
    find("22u","V+","PGND"):(13.6,104.3,90),find("22u","PGND","V-"):(19.65,104.3,90),find("0R","AGND","PGND"):(3.6,105.2,0),find("0R","LGND","PGND"):(8.4,105.2,0)}
 tps=sorted((r for r in NET if r.startswith("TP") and not NET[r]["value"].startswith("X_")),key=lambda r:int(r[2:]))
 for r in tps: PWR[r]=(21.0,98.6,0) if NET[r]["value"]=="PGND" else (2.4,40.0+4.0*tps.index(r),0)
+PWR[find("10k","V+","PWRL")]=(77.0,106.0,90)                                  # series power lamp (2026-12-04): its resistor, back, beside the lamp
 T.update(PWR); PZ=(0.9,97.5,22.9,118.4)
-missing=set(NET)-set(P)-set(T)-FRONT; assert not missing,missing
+# the power lamp: 0805 on the front under the panel's light pipe. Kept out of P (the panel parts) so it changes nothing in the
+# vactrol and back-part placement; nothing on the back is near it
+LAMP={find("PWR LED","PWRL","LGND"):g["PWR_LED"]}
+missing=set(NET)-set(P)-set(T)-FRONT-set(LAMP); assert not missing,missing
 # ---------------- netlist from the schematic ----------------
 with tempfile.TemporaryDirectory() as d:
     f=pathlib.Path(d)/"n.xml"; subprocess.run([CLI,"sch","export","netlist","--format","kicadxml",str(ROOT/"kicad/292.kicad_sch"),"-o",str(f)],check=True,capture_output=True)
@@ -134,6 +140,7 @@ for ref,(x,y) in P.items():
     if ref in PANEL:
         ax,ay,r=ANCH[re.match("[A-Z]+",ref)[0]]; fp.Move(pcbnew.VECTOR2I(mm(x-ax),mm(y-ay))); fp.Rotate(V(x,y),pcbnew.EDA_ANGLE(r,pcbnew.DEGREES_T))
     else: fp.SetPosition(V(x,y))
+for ref,(x,y) in LAMP.items(): FP[ref].SetPosition(V(x,y)); FP[ref].SetOrientationDegrees(0)   # cathode (pad 1) left
 # vactrols: nearest spot (any quarter turn) clear of the panel parts' bodies and pads, inside the board
 for k,c in enumerate(CH):
     ref=f"VC{k+1}"; fp=FP[ref]; tx,ty=VC[c]; best=None
@@ -278,7 +285,7 @@ for d in DEC: dby.setdefault(d[0],[]).append(d); dby.setdefault(d[2],[]).append(
 cur={n:ncost(n) for n in pnets}; dcur={d:dcost(d) for d in DEC}
 total=sum(cur.values())+sum(dcur.values()); print("cost before anneal",round(total))
 random.seed(int(ARG.get("seed",8))); refs=[r for r in T if r not in PWR]
-steps=int(ARG.get("steps",800000))
+steps=int(ARG.get("steps",0 if "place" in ARG else 800000))
 for it in range(steps):
     t=8.0*(0.02/8.0)**(it/steps); ref=random.choice(refs); x,y,v=pos[ref]
     r_=random.random()
@@ -364,6 +371,19 @@ for ref,(x,y,v) in pos.items():
     fp=FP[ref]; fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(0)
     if not fp.IsFlipped(): fp.Flip(V(0,0),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     fp.SetOrientationDegrees(var[ref][v][0]); q=bbox(fp,True); fp.Move(pcbnew.VECTOR2I(mm(x-(q[0]+q[2])/2),mm(y-(q[1]+q[3])/2)))
+NEWP=[]
+if "place" in ARG:
+    ob={f.GetReference():(f.IsFlipped(),f.GetOrientation(),f.GetPosition()) for f in pcbnew.LoadBoard(ARG["place"]).GetFootprints()}
+    NEWP=sorted(r for r in FP if r not in ob)
+    for r,fp in FP.items():
+        if r not in ob: continue
+        fl,an,ps=ob[r]
+        if fp.IsFlipped()!=fl: fp.Flip(fp.GetPosition(),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+        fp.SetOrientation(an); fp.SetPosition(ps)
+    nb=[r for r in NEWP if FP[r].IsFlipped()]
+    clash=[(r,r2) for r in nb for r2 in FP if r2!=r and FP[r2].IsFlipped() and hit(bbox(FP[r],True),bbox(FP[r2],True))]
+    print(f"place=: {len(FP)-len(NEWP)} parts kept from {ARG['place']}; new {NEWP}; new back parts overlapping {clash or 'none'}")
+    assert not clash,clash
 print("placement problems:",err or "none")
 # ---------------- outline ----------------
 def seg(x1,y1,x2,y2):
@@ -553,6 +573,63 @@ for rnd in range(80):
         a_,r2=stitch()
         if not a_: break
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+# place=: the new parts' pads (not on a pour) get links to the nearest copper of their net (or to the net's other new pad),
+# each routed by local rip-up like the AGND links above; kept only if it routes with no conflicts
+def reaches(q):
+    """a track end on one of the pad's copper layers, or a via, inside the pad (KiCad's connectivity list ignores the layer here)"""
+    bb=q.GetBoundingBox(); n_=q.GetNetname()
+    for t_ in b.GetTracks():
+        if t_.GetNetname()!=n_: continue
+        if t_.Type()==pcbnew.PCB_VIA_T:
+            if bb.Contains(t_.GetPosition()): return True
+        elif q.IsOnLayer(t_.GetLayer()) and (bb.Contains(t_.GetStart()) or bb.Contains(t_.GetEnd())): return True
+    return False
+if NEWP:
+    NEWN={q.GetNetname() for r in NEWP for q in FP[r].Pads()}   # never pulled up by a later link: a reroute can lose a front-only pad
+    for r in NEWP:
+        for q in FP[r].Pads():
+            n_=q.GetNetname()
+            if not n_ or n_ in NORIP or n_ not in idx: continue
+            b.BuildConnectivity()
+            if reaches(q): continue                                            # already joined (the other end of a link just routed)
+            a=pts(q)[0]; cand_=[]
+            for t_ in b.GetTracks():
+                if t_.GetNetname()==n_: cand_+=pts(t_)
+            for r2,f2 in FP.items():
+                for q2 in f2.Pads():
+                    if q2.GetNetname()==n_ and not (r2==r and q2.GetNumber()==q.GetNumber()): cand_.append(pts(q2)[0]+(r2,))
+            if not cand_: continue
+            m_=min(cand_,key=lambda c:math.dist(a[:2],c[:2]))
+            ok_=False
+            for pr,rad in [(pr_,rad_) for pr_ in ((idx[n_],*a,*m_[:3]),(idx[n_],*m_[:3],*a)) for rad_ in (1.0,2.0,3.5,5.0)]:   # if a route does not reach the pad (layer), try the other way round
+                if ok_: break
+                rip=set()
+                for t_ in b.GetTracks():
+                    n2=t_.GetNetname()
+                    if n2 in NORIP or n2 not in idx or n2 in NEWN: continue
+                    qq=T_(t_)
+                    if segd(qq[2:4],qq[4:6],pr[1:3],pr[4:6])<rad: rip.add(n2)
+                gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
+                for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+                fx=[f"{idx[qq[0]]} {qq[1]} {qq[2]:.3f} {qq[3]:.3f} {qq[4]:.3f} {qq[5]:.3f} {qq[6]:.3f}" for qq in map(T_,b.GetTracks()) if qq[0] in idx]
+                (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+["1"," ".join(f"{v:.3f}" if isinstance(v,float) else str(v) for v in pr)]+[str(len(rip))]+[str(idx[x_]) for x_ in sorted(rip)]))
+                r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":"60"})
+                msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]
+                print(f"  new part {r} pad {q.GetNumber()} ({n_}) -> ({m_[0]:.1f},{m_[1]:.1f}): {rad} mm, {len(rip)} nets pulled;",msg[-1] if msg else r_.stderr[-300:])
+                m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
+                if m and m.group(1)==m.group(2) and m.group(3)=="0":
+                    before={t_.m_Uuid.AsString() for t_ in b.GetTracks()}
+                    add_route(tmp/"rout.txt"); b.BuildConnectivity()
+                    if reaches(q): ok_=True; continue
+                    print("    the route does not reach the pad; taken out")
+                    for t_ in [t_ for t_ in b.GetTracks() if t_.m_Uuid.AsString() not in before]: b.Remove(t_)
+                    for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+                for qq in gone: mk(*qq)
+            b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+            if not ok_: print("  could not link",r,q.GetNumber(),n_)
+    b.BuildConnectivity()
+    lost=[f"{r}.{q.GetNumber()}" for r in NEWP for q in FP[r].Pads() if q.GetNetname() in idx and q.GetNetname() not in NORIP and not reaches(q)]
+    print("new parts: pads without copper", lost or "none")
 print("AGND clusters left:",len(clusters()))
 board_save()
 # DRC clean-up: a dangling stub is deleted; at a crossing / clearance / short the nets with copper within a radius are

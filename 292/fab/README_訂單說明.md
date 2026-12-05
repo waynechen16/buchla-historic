@@ -3,7 +3,7 @@
 板子改過就要重跑：
 
 ```
-python3 -I 292/tools/gen_fab.py                       # → 292_jlcpcb.zip（Gerber + 鑽孔）
+python3 -I 292/tools/gen_fab.py                       # → 292_jlcpcb.zip、292-panel_jlcpcb.zip（Gerber + 鑽孔；可加 main／panel 只做其中一個）
 /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 292/tools/gen_jlc_smt.py
                                                       # → 292_bom.csv、292_cpl.csv、292_handfit.csv
 ```
@@ -11,10 +11,22 @@ python3 -I 292/tools/gen_fab.py                       # → 292_jlcpcb.zip（Ger
 | 檔案 | 內容 |
 |---|---|
 | `292_jlcpcb.zip` | 主板 Gerber + Excellon 鑽孔（每套 1 片） |
-| `292_bom.csv`、`292_cpl.csv` | SMT 貼片：BOM 32 種、175 個位置，**全部在背面（Bottom）** |
-| `292_handfit.csv` | 貼片件中 JLCPCB 沒有庫存、要自己焊的 8 顆 |
+| `292_bom.csv`、`292_cpl.csv` | SMT 貼片：BOM 32 種、176 個位置，**全部在背面（Bottom）** |
+| `292_handfit.csv` | 貼片件中 JLCPCB 沒有庫存、要自己焊的 9 顆（含正面的電源燈） |
+| `292-panel_jlcpcb.zip` | PCB 面板 Gerber（每套 1 片；開孔全在 Edge.Cuts，鑽孔檔是空的） |
 
-面板 PCB 還沒做（292 目前只有主板）。
+## 面板下單選項
+
+| JLCPCB 選項 | 設定 |
+|---|---|
+| 層數 | 2 |
+| 尺寸 | 80.90 × 128.50 mm（16 HP） |
+| 板厚 | 1.6 mm，FR-4 |
+| 防焊／絲印 | **黑色防焊、白色絲印**（系列風格「樂譜」） |
+| 表面處理 | **ENIG（沉金）**：金色圖案是防焊開窗露出的銅，噴錫會變銀色 |
+| Mark on PCB | **Remove Mark**（正面是面板，不能印訂單編號） |
+| 開孔 | 34 個圓孔（含電源燈導光柱 Ø2）與 4 個機架長孔都畫在外框層，由銑刀切出；沒有鑽孔 |
+| SMT 組裝 | 不需要 |
 
 ## 主板下單選項
 
@@ -38,6 +50,7 @@ python3 -I 292/tools/gen_fab.py                       # → 292_jlcpcb.zip（Ger
 - **自己焊**（`292_handfit.csv`）：
   - C1、C31、C61、C91：2 nF C0G 0603，JLCPCB 只有 0805。
   - C5、C35、C65、C95：910 pF C0G 1206，JLCPCB 只有 0603，另購 KEMET C1206C911J5GACTU。
+  - D145：電源燈，白色 0805 LED，在主板**正面**（導光柱下方），JLCPCB 只貼背面，所以自己焊。
 - 插件全部自己焊（42 個）：插孔 J1–J13、J15–J18，電源座 J14，旋鈕 RV1／31／61／91，撥桿 SW1–SW4，模式燈 ×8，vactrol VC1–VC4，WIMA 1 µF C3／33／63／93。
 
 ## 旋轉方向（下單時一定要看預覽）

@@ -6,7 +6,7 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 |---|---|---|
 | [206](206/README.md) | Dual three-channel mixer (16 HP) | Schematic, main PCB rev C and lit PCB faceplate rev B done; not yet fabricated |
 | [258](258/docs/SPEC.md) | Dual oscillator (16 HP) | Netlist, SPICE, schematic, panel rev 0.1; PCBs rev 0.1 routed (one control board + two identical VCO cards, 2-layer; the one-side VCO card is the preferred version); panel as a PCB; not yet fabricated |
-| [292](292/docs/SPEC.md) | Quad lopass gate, based on 292C (16 HP) | Netlist and schematic rev 0.1 with review fixes; PCB routed with silkscreen; not yet fabricated |
+| [292](292/docs/SPEC.md) | Quad lopass gate, based on 292C (16 HP) | Netlist and schematic rev 0.1 with review fixes; PCB routed with silkscreen; PCB panel; JLCPCB files; not yet fabricated |
 
 ## Series conventions
 
@@ -15,6 +15,7 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 - **Interface:** 3.5 mm jacks. Reference designators start from the original schematic's; new parts are numbered after the original's highest number.
 - **Traceability:** every part in the netlist is tagged with the original drawing's year (`1970` for 206, `1977` for 292; 292 also uses `alt` for parts from a later copy of the drawing) or `new` (added).
 - **Panel:** the original's proportions and lettering are reproduced at 3U, without Buchla or MEMS trademarks. Panels are 1.6 mm PCBs (the 206 panel: 2.0 mm) in the series style "score" (black mask, ENIG gold art, white silkscreen; see [series/PANEL_STYLE.md](series/PANEL_STYLE.md)): the white silkscreen carries only the original's functional marks; the decoration is copper and gold.
+- **Power lamp:** one white 0805 LED on the board behind the panel, under a 2 mm light pipe, at the same panel spot on every module: **(77.5, 109.25) mm** from the panel's top-left corner, near the right edge just above the bottom rail (decided 2026-12-04 for 258, 281 and 292; it clears the lettering on all three). About 1 mA from V+. The 206 has no separate lamp: its slider-slot lights show that it is powered.
 - **reference/:** original scans and other people's build documents. They are for local reference only, are not distributed with the project, and are never edited.
 
 ## Adding a module

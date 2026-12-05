@@ -7,3 +7,4 @@ C61,2n0,C_0603_1608Metric,"2nF C0G 0603: none in stock at JLCPCB (0805 only); fi
 C65,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,"910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"
 C91,2n0,C_0603_1608Metric,"2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by hand (C1/31/61/91, R3/C1 network)"
 C95,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,"910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"
+D145,PWR LED,LED_0805_2012Metric,"power lamp, white 0805 on the FRONT under the 2 mm light pipe: assembly is bottom only; fit by hand"

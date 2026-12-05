@@ -102,6 +102,8 @@ for u in range(5,9): add(new("C"),"100n","new",p1="VL",p2="AGND")   # F3: DG412 
 for u in range(1,5): add(new("C"),"10u","new",p1="LGND",p2="V-")    # F7: at each TL074H V- pin; the LED current step (IC9 sinks it to V-) returns through LGND, not the AGND decoupling
 # ---- Gemini review 2026-12-04 (SPEC 10, reviews/2026-12-04_gemini_circuit.md) ----
 for c in CH: add(new("R"),"150","new",p1=f"C4S_{c}",p2=f"SC_{c}")   # G-03: C4 to the DG412 (25 ohm) in series 150R = about the LF13331's 175 ohm, IC8 not driving C4||C6 bare
+# ---- series power lamp 2026-12-04: same panel spot as 258 / 281 (77.5, 109.25); 0805 on the front under a 2 mm light pipe ----
+add(new("R"),"10k","new",p1="V+",p2="PWRL"); add(new("D"),"PWR LED","new",pA="PWRL",pK="LGND")   # about 1 mA (white, Vf ~3 V), returns through LGND
 for i,nn in enumerate(("V+","V-","VL","AGND","LGND","PGND","X_A","X_B","X_C","X_D"),1): add(f"TP{i}",nn,"new",p1=nn)
 # ---- purchasing spec (blank mpn = still to choose) ----
 def spec(ref,val,org):
@@ -127,6 +129,7 @@ def spec(ref,val,org):
     if val=="1N4148W": return "SOD-123, low leakage","1N4148W"
     if val=="B5819W": return "Schottky 40V 1A SOD-123","B5819W"
     if val=="LED": return "3 mm THT LED through the panel (colour TBD, SPEC 6)",""
+    if val=="PWR LED": return "white 0805 LED on the board front under a 2 mm light pipe (series power lamp, as 258)",""
     return "",""
 for r in rows: r+=list(spec(r[0],r[1],r[2]))
 p=pathlib.Path(__file__).resolve().parents[1]/"docs/netlist.csv"

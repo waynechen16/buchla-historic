@@ -161,6 +161,9 @@ SWA=VCC-0.5-0.2   # audio op-amps: rail after D142/D143 about 11.5 V, TL074H out
 print(f"\nGATE: IC7 gain {1+R14/R15:.0f} -> input clips above +-{SWA/(1+R14/R15):.2f} V (TL074H swing +-{SWA:.1f} V)")
 # ---------- power budget (estimate) ----------
 iop=4*4*1.4e-3; ipot=4*VCC/10e3; ireg=1e-3+4*(VL-2.0)/1.5e3+4*VL/10e3
-print(f"power (worst case, 4 vactrols full open, one LED per channel): +12 V {(iop+ipot+ireg)*1e3:.0f} mA, -12 V {(iop+4*ifull)*1e3:.0f} mA"
+pw=[(r,p) for r,v,o,p in parts if v=="PWR LED"]; pr=[val(v) for r,v,o,p in parts if set(p.values())=={"V+","PWRL"}]
+ok(len(pw)==1 and pw[0][1]=={"A":"PWRL","K":"LGND"} and len(pr)==1,"power lamp: V+ -> resistor -> LED -> LGND (series power lamp)")
+ipwr=(VCC-0.35-3.0)/pr[0]; ok(0.5e-3<ipwr<2e-3,f"power lamp current {ipwr*1e3:.2f} mA (white LED Vf ~3 V)"); ireg+=ipwr
+print(f"power (worst case, 4 vactrols full open, one LED per channel, power lamp): +12 V {(iop+ipot+ireg)*1e3:.0f} mA, -12 V {(iop+4*ifull)*1e3:.0f} mA"
       " (LED current returns through IC9 into -12 V)")
 print("\nRESULT:", "ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

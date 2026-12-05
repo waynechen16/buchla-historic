@@ -192,6 +192,14 @@ C3 1 µF（改薄膜）、C4 4.7 nF / C5 910 pF / C3' 220 pF（C0G，這三顆�
 
 - **16 HP**（同 Tiptop 292t）。
 - 依系列慣例：復刻原機比例與文字、不放 Buchla 商標。
+- **PCB 面板**（2026-12-04）：`tools/gen_panel_pcb.py` 由 `panel/292_panel_ink.json`（`gen_panel.py` 匯出）產生 `kicad/292-panel.kicad_pcb`（rev 0.1，自己的 `.kicad_pro`），`tools/check_panel_pcb.py` 驗證（ALL PASS），兩者都用 KiCad 內附 python3。發包檔 `fab/292-panel_jlcpcb.zip`（`gen_fab.py panel`）。
+  - **系列風格「樂譜」**（[`series/PANEL_STYLE.md`](../../series/PANEL_STYLE.md)）：1.6 mm FR4、黑色防焊、沉金、白色絲印。
+  - 白色絲印：`gen_panel.py` 的所有文字、分隔線、通道線、CV 線、箭頭，位置不變。
+  - 正面圖案（不接網路的鋪銅 + 防焊開窗）：主題「捏細再放開」（2026-12-04 使用者選定，與 258 並排比較過；另外 4 個提案：B 敲擊後衰減 `ping`、C 低通曲線 `bode`、D 燈光 `glow`、E 極簡 `quiet`，用 `gen_panel_pcb.py theme=… out=…` 產生試作板，`check_panel_pcb.py <板檔>` 檢查）——五線譜從 CONTROL VOLTAGE 旁開始，在約 0.42 處收成一個腰，再放開成衰減的波紋；4 顆 OFFSET 旋鈕各有金環、24 條放射線（指向相鄰旋鈕的省略）與漣漪暗紋；音符、金塵；17 個插孔下各有金環（螺帽壓在上面，正面銅經插孔外殼接地）。
+  - 開孔（Edge.Cuts）：17 個插孔 6.2 mm、4 個電位器 7.2 mm、4 個撥桿 5.0 mm、8 顆燈 3.2 mm、電源燈導光柱 2.0 mm、4 個機架長孔 5.6 × 3.2 mm。`check_panel_pcb` 也比對主板：每個孔下都有對應的零件（插孔由 S/T 焊盤推算螺紋中心、電位器取兩個固定腳中點、撥桿取腳 2、燈取兩腳中點），誤差 < 0.05 mm。
+  - 背面：導軌之間一整片不接網路的實心銅（離每個孔 ≥ 0.5 mm），擋模式燈的光；下緣印 `292 QUAD LOPASS GATE PANEL rev 0.1`、`FR4 1.6 mm, black mask, ENIG`，不印商標。
+  - 沒有零件、沒有走線。效果圖：`panel/292_panel_pcb_front.png`、`292_panel_pcb_back.png`（KiCad 把沉金畫成鮮黃色）。
+- **電源燈**（2026-12-04 使用者決定，系列統一）：258、281、292 放在面板同一個位置 **(77.5, 109.25)**，右緣、底部導軌上方，三片都不壓字。主板正面一顆白色 0805 LED（D145）在 Ø2 導光柱下方，R162 10 k 從 V+ 供電、回 LGND，約 0.9 mA（`check_292` 檢查）。D145 在正面，JLCPCB 只貼背面，所以手焊。導光柱長度約 11 mm（板距 10 mm + 面板 1.6 mm − LED 高），料號同 281（待補）。
 - 插孔、撥桿、旋鈕沿用 206 用過的零件系列（WQP518MA、Dailywell 2M…）。撥桿要 **2MS3**（SPDT ON-OFF-ON），2MS1 是 ON-NONE-ON，會少掉 COMBO（G-09）。
 
 ## 7. Vactrol 與待查證
@@ -300,11 +308,12 @@ PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/C
 $PY 292/tools/gen_pcb.py            # 完整重做約 1 小時；手改過的板會拒絕覆蓋
 $PY 292/tools/gen_silk.py           # 只重排絲印，約 1 分鐘
 $PY 292/tools/gen_pcb.py --fields-only   # 只更新零件欄位（Spec、MPN），擺放與走線不動
+$PY 292/tools/gen_pcb.py place=OLD tracks=OLD   # 加零件：舊板擺放與走線全留，只放新零件並就近補線
 $PY 292/tools/check_pcb.py
 ```
 
-- **正面（朝面板，37 個）**：17 個插孔、4 個 OFFSET 電位器、4 個模式撥桿、8 顆模式燈，都由 `gen_panel.py` 的座標放置（`check_pcb` 逐顆比對到 0.02 mm）；4 顆 vactrol 也在正面，躺在板子與面板之間的空位（本體不碰面板零件的 courtyard）。
-- **背面（198 個）**：其餘全部，含 5 個穿孔件（電源座 J14、4 顆 WIMA 1 µF）。
+- **正面（朝面板，38 個）**：17 個插孔、4 個 OFFSET 電位器、4 個模式撥桿、8 顆模式燈、電源燈 D145（白色 0805，在系列固定的面板位置 (77.5, 109.25) 的 2 mm 導光柱下方），都由 `gen_panel.py` 的座標放置（`check_pcb` 逐顆比對到 0.02 mm）；4 顆 vactrol 也在正面，躺在板子與面板之間的空位（本體不碰面板零件的 courtyard）。
+- **背面（199 個）**：其餘全部（含電源燈限流 R162 10 kΩ），含 5 個穿孔件（電源座 J14、4 顆 WIMA 1 µF）。
   - 電源入口固定在左下角（不參與最佳化）：J14 橫放在 (16.6, 105.2)，旁邊是串聯蕭特基 D142／D143（B5819W）、2.2 Ω R146／R147、22 µF C142／C143 與兩顆 0R 地線連接（R148 AGND–PGND、R149 LGND–PGND）。
   - 其他背面零件先依功能給目標位置，再用模擬退火最佳化：成本 = 各網路半周長（地網路走鋪銅，不計）+ 每顆去耦電容到 IC 電源腳的距離；限制 = courtyard 不重疊、離穿孔焊盤 ≥ 0.45 mm（貼片焊盤因此 ≥ 0.5 mm）、背面零件之間留 0.5 mm 走線通道（`gap=`，沒有這條通道佈不通）。使用者選擇保留自動擺放，不改成照訊號流手排。
 - **佈線**：`tools/route.cpp`（同 206 的自寫協商式佈線器，gen_pcb 執行時用 clang++ 編譯），預設 `seed=8`（0603 版只有 seed 8 能全部通過；5、6、7 都留下交叉或 AGND 碎塊）、`ITER=200`。佈完鋪銅、打地過孔（新孔離既有過孔 ≥ 0.9 mm），鋪銅接不到的 AGND 碎塊再由佈線器補真正的 AGND 走線（局部拆線重佈，全部網路無衝突才保留）。最後一步用 kicad-cli 跑 DRC 清理：多餘的短線刪掉；走線交叉、間距不足、短路處把附近網路拆掉重佈，DRC 變少才保留；同網路兩個過孔太近就合併成一個。同一組 seed / gap 重跑會得到同樣的板子；`tracks=` 可沿用舊板走線略過第一次佈線。
@@ -315,9 +324,9 @@ $PY 292/tools/check_pcb.py
   - 每個位號放在自己零件那一面、零件旁邊，**不壓在任何零件本體上**（使用者要求）；也不壓焊盤、封裝絲印與其他文字，盡量避開過孔。字高 0.8 mm、字寬 0.6 mm、線寬 0.12 mm。
   - 排法：先列出每個位號所有可放的位置，空位最少的先放；放不下時把一兩個鄰居的位號移到它們的其他位置（必要時鄰居再推一個）；最後再一輪把離零件遠的位號拉近，只在整體距離變短時才接受。
   - 位號離零件最遠 4.5 mm（`lim=`，2026-12-04 由 3.5 放寬；3.5 時 R161、C165 放不下）。
-  - 結果：235 個位號全部顯示；離零件超過 2 mm 的 10 個（C160 4.4 mm，其餘 2.4–3.4 mm）。
+  - 結果：235 個位號全部顯示（2026-12-04；加電源燈後 237 個，`check_pcb` 通過）；離零件超過 2 mm 的 10 個（C160 4.4 mm，其餘 2.4–3.4 mm）。
   - 另外印：J14 的「-12V RED STRIPE」與「+12V」、10 個測試點的網名、4 顆微調的「TRIM A–D」；標題「292 QUAD LOPASS GATE  rev 0.1」在背面，「2026-12  recreation of the Buchla 292C / (c) 2026 Wayne Chen  CERN-OHL-S-2.0」在正面（背面沒有空位）。
-- **結果**（`check_pcb.py` ALL PASS，2026-12-04）：DRC 0（全部嚴重度）、未連線 0、與電路圖逐腳一致；面板零件位置、撥桿／插孔／燈的方向、vactrol 本體、背面貼片離穿孔焊盤 ≥ 0.5 mm、鋪銅只有 AGND／PGND、地線只經兩顆 0R 相連、位號不壓零件且沒有隱藏、標題與 −12V 標示都在。235 個零件、走線 4.2 m（正面 1.25 m、背面 2.92 m）、340 個過孔。去耦：100 nF 離電源腳最遠 6.0 mm，F7 10 µF 離 V− 腳最遠 15.4 mm（上限 20 mm，使用者 2026-12-04 放寬）。
+- **結果**（`check_pcb.py` ALL PASS，2026-12-04）：DRC 0（全部嚴重度）、未連線 0、與電路圖逐腳一致；面板零件位置、撥桿／插孔／燈的方向、vactrol 本體、背面貼片離穿孔焊盤 ≥ 0.5 mm、鋪銅只有 AGND／PGND、地線只經兩顆 0R 相連、位號不壓零件且沒有隱藏、標題與 −12V 標示都在。237 個零件、走線 4.19 m（正面 1.25 m、背面 2.94 m）、339 個過孔。2026-12-05 加電源燈 D145／R162：用 `place=`／`tracks=` 沿用原板，其他 235 個零件位置不變、走線沿用原板，只就近補三條線（R162 V+、D145 兩腳），再跑一次 DRC 清理。去耦：100 nF 離電源腳最遠 6.0 mm，F7 10 µF 離 V− 腳最遠 15.4 mm（上限 20 mm，使用者 2026-12-04 放寬）。
 - **圖**：擺放 [合成](pcb/292_placement.png)（2026-12-01 舊版，0805）、[KiCad 正面](pcb/292_placement_kicad_F.png)、[背面](pcb/292_placement_kicad_B.png)；走線 [全部](pcb/292_route_all.png)、[正面](pcb/292_route_front.png)、[背面](pcb/292_route_back.png)；絲印 [正面](pcb/292_silk_front.png)、[背面](pcb/292_silk_back.png)（背面圖是鏡像，從背面看）。
-- **發包檔**（2026-12-04）：`tools/gen_fab.py` → `fab/292_jlcpcb.zip`（Gerber + 鑽孔）；`tools/gen_jlc_smt.py`（KiCad 內附 python3）→ `fab/292_bom.csv`、`292_cpl.csv`（背面 175 個位置、32 種料號）與 `292_handfit.csv`（C1 等 2 nF ×4、C5 等 910 pF ×4，JLCPCB 無貨）。下單選項與旋轉修正見 [`fab/README_訂單說明.md`](../fab/README_訂單說明.md)。
+- **發包檔**（2026-12-04）：`tools/gen_fab.py` → `fab/292_jlcpcb.zip`（Gerber + 鑽孔）；`tools/gen_jlc_smt.py`（KiCad 內附 python3）→ `fab/292_bom.csv`、`292_cpl.csv`（背面 176 個位置、32 種料號）與 `292_handfit.csv`（C1 等 2 nF ×4、C5 等 910 pF ×4，JLCPCB 無貨；正面電源燈 D145）。下單選項與旋轉修正見 [`fab/README_訂單說明.md`](../fab/README_訂單說明.md)。
 - **還沒做**：3D 檢查與深度估計、實體打樣。下單前仍待處理：22 µF 電解與模式燈的料號；1206 910 pF C0G 的 LCSC 料源；§9 封裝表中標「待確認」的零件（vactrol 實物腳距、旋鈕等）；打樣時量 LED 全開電流（G-07）。

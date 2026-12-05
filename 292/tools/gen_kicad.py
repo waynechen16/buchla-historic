@@ -122,7 +122,7 @@ def hook(ref,lid,x,y,rot,mir,unit,skip=()):
 FP={"R":"Resistor_SMD:R_0603_1608Metric","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
     "C":"Capacitor_SMD:C_0603_1608Metric","C1206":"Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
     "film":"Capacitor_THT:C_Rect_L7.2mm_W5.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2","CP":"Capacitor_SMD:CP_Elec_5x5.4",
-    "D":"Diode_SMD:D_SOD-123","LED":"LED_THT:LED_D3.0mm","TL074H":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    "D":"Diode_SMD:D_SOD-123","LED":"LED_THT:LED_D3.0mm","PWRLED":"LED_SMD:LED_0805_2012Metric","TL074H":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
     "DG412":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","78L05":"Package_TO_SOT_SMD:SOT-89-3",
     "J":"292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard","J14":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "SW":"292:SW_Toggle_Dailywell_2MS1_SPDT","RV":"292:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",
@@ -136,7 +136,7 @@ def sym(ref):
         if "film" in sp: return "Device:C",FP["film"]
         return "Device:C",FP["C1206" if "1206" in sp else "C"]
     if c=="RV": return ("Device:R_Potentiometer_Trim",FP["TRIM"]) if "trim" in v else ("Device:R_Potentiometer_MountingPin",FP["RV"])
-    if c=="D": return {"LED":("Device:LED",FP["LED"]),"1N5228B":("Device:D_Zener",FP["D"]),"B5819W":("Device:D_Schottky",FP["D"])}.get(v,("Device:D",FP["D"]))
+    if c=="D": return {"LED":("Device:LED",FP["LED"]),"PWR LED":("Device:LED",FP["PWRLED"]),"1N5228B":("Device:D_Zener",FP["D"]),"B5819W":("Device:D_Schottky",FP["D"])}.get(v,("Device:D",FP["D"]))
     if c=="VC": return "Isolator:VTL5Cx2",FP["VC"]
     if c=="U": return {"TL074H":"Amplifier_Operational:TL074","DG412":"Analog_Switch:DG412xY","78L05":"Regulator_Linear:L78L05_SOT89"}[v],FP[v]
     if c=="J": return ("Connector_Generic:Conn_02x05_Odd_Even",FP["J14"]) if ref=="J14" else ("Connector_Audio:AudioJack2_SwitchT",FP["J"])
@@ -232,6 +232,8 @@ part("J14",G(222),YS+G(14))
 for i,r in enumerate(newp("B5819W")+newp("2R2")+newp("22u")+newp("0R")):
     part(r,G(240+6*i),YS+G(14),90 if r[0]=="D" else 0)
 part("U9",G(296),YS+G(14))
+text("Power lamp (front, under a 2 mm light pipe; same panel spot on 258/281/292)",G(280),YS+G(26),1.3)
+part(newp("10k")[-1],G(288),YS+G(32)); part(newp("PWR LED")[0],G(296),YS+G(32),90)
 for i,r in enumerate(newp("1u")+newp("10u")): part(r,G(240+6*i),YS+G(32))   # 10u: F7, V- to LGND at each TL074H
 text("Decoupling: one 100n per supply pin, next to U1-U8; 10u V- to LGND at U1-U4 (LED current)",G(210),YS+G(40),1.5)
 for i,r in enumerate(newp("100n")): part(r,G(214+6.5*(i%7)),YS+G(48+12*(i//7)))
