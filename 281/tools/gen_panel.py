@@ -1,12 +1,27 @@
 """281 panel mockup, 16 HP Eurorack, following the original Buchla 281 faceplate (photos supplied 2026-11-30; SPEC 6).
 Four channel rows A-D, then a bottom strip with QUADRATURE and OR'S. Writes panel/281_review.svg and .png (cairosvg):
 rendered panel on the left, drill / body clearance drawing on the right. mm, origin top-left. Text is outlined with fontTools.
-Buchla banana colours become printed rings around 3.5 mm jacks: orange pulse in, black CV in, red pulse out, blue CV out."""
-import math, pathlib, subprocess, sys
+Buchla banana colours become printed rings around 3.5 mm jacks: orange pulse in, black CV in, red pulse out, blue CV out
+(mock-up only: the PCB panel in the series style "score" has white ink only, see tools/gen_panel_pcb.py).
+Also writes panel/281_panel_ink.json for tools/gen_panel_pcb.py: lettering outlines, ink lines, stroked symbols, rings,
+scale dots and the cut-outs (as 292)."""
+import json, math, pathlib, subprocess, sys
 from fontTools.ttLib import TTFont, TTCollection
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.basePen import BasePen
+class Flat(BasePen):
+    """glyph outline -> closed polylines (curves cut into 8 pieces), for the PCB panel (as 258 / 292)"""
+    def __init__(s,gs,out): super().__init__(gs); s.out,s.c=out,None
+    def _moveTo(s,p): s.c=[p]; s.out.append(s.c)
+    def _lineTo(s,p): s.c.append(p)
+    def _curveToOne(s,a,b,c):
+        p0=s.c[-1]; s.c+=[tuple((1-t)**3*p0[i]+3*(1-t)**2*t*a[i]+3*(1-t)*t*t*b[i]+t**3*c[i] for i in(0,1)) for t in(k/8 for k in range(1,9))]
+    def _qCurveToOne(s,a,b):
+        p0=s.c[-1]; s.c+=[tuple((1-t)**2*p0[i]+2*(1-t)*t*a[i]+t*t*b[i] for i in(0,1)) for t in(k/8 for k in range(1,9))]
+    def _closePath(s): s.c=None
+INKPOLY,LINES,POLYS,RINGS,DOTS=[],[],[],[],[]   # for the PCB panel: glyph outlines (bold, contours), lines (x1,y1,x2,y2,w), polylines (pts,w), rings (x,y,r,w), dots (x,y,r)
 W,H=80.90,128.5; CX=W/2
 # ---- geometry (2026-11-30: KiCad jack courtyard, LEDs as 0805 under 2 mm light pipes) ----
 DJ=6.25; P=23.2; YC=[21.5+P*i for i in range(4)]       # channel rows; jacks at yc -/+ DJ, 2.5 mm free between them for the pipe
@@ -68,7 +83,8 @@ def text(s,cx,base,cap,width=None,font=DIN,skew=math.tan(math.radians(12)),bold=
     tr=(width-nat)/(len(s)-1) if width and len(s)>1 else 0; w=width if width and len(s)>1 else nat
     x=cx-w/2-lsb-skew*cap/2; d=[]
     for g,a in zip(gl,adv):
-        sp=SVGPathPen(gs,ntos=lambda v:f"{v:.3f}"); gs[g].draw(TransformPen(sp,(q,0,skew*k,-k,x,base))); d.append(sp.getCommands()); x+=a+tr
+        sp=SVGPathPen(gs,ntos=lambda v:f"{v:.3f}"); gs[g].draw(TransformPen(sp,(q,0,skew*k,-k,x,base))); d.append(sp.getCommands())
+        cs=[]; gs[g].draw(TransformPen(Flat(gs,cs),(q,0,skew*k,-k,x,base))); INKPOLY.append((bold,[[(round(u,4),round(v,4)) for u,v in c] for c in cs if len(c)>2])); x+=a+tr
     st=f' stroke="{fill}" stroke-width="{bold}" stroke-linejoin="round"' if bold else ""
     return f'<path d="{" ".join(d)}" fill="{fill}"{st}/>'
 def T(x,y,s,z,fill="#1b4f8a",a="middle"): return f'<text x="{x:.2f}" y="{y:.2f}" font-family="Helvetica" font-size="{z}" fill="{fill}" text-anchor="{a}">{s}</text>'
@@ -76,16 +92,22 @@ def L(x1,y1,x2,y2,c=INK,w=.5,d=""): return f'<line x1="{x1:.2f}" y1="{y1:.2f}" x
 def P(pts,c=INK,w=.35,f="none"): return f'<path d="M'+" L".join(f"{x:.2f} {y:.2f}" for x,y in pts)+f'" fill="{f}" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>'
 def C(x,y,r,f="none",s="none",w=.3): return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r}" fill="{f}" stroke="{s}" stroke-width="{w}"/>'
 def R(x,y,w,h,r=0,f="none",s="none",sw=.3): return f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{r}" fill="{f}" stroke="{s}" stroke-width="{sw}"/>'
+def IL(x1,y1,x2,y2,w=.5): LINES.append((x1,y1,x2,y2,w)); return L(x1,y1,x2,y2,INK,w)          # ink that also goes to the PCB panel
+def IP(pts,w=.35): POLYS.append(([(round(x,4),round(y,4)) for x,y in pts],w)); return P(pts,INK,w)
+def IR(x,y,r,w=.3): RINGS.append((x,y,r,w)); return C(x,y,r,"none",INK,w)
+def ID(x,y,r): DOTS.append((round(x,4),round(y,4),r)); return C(x,y,r,INK)
+def quad(p0,q,p1,n=12): return [tuple((1-t)**2*p0[i]+2*t*(1-t)*q[i]+t*t*p1[i] for i in(0,1)) for t in(k/n for k in range(n+1))]
 ANG=[-150+30*i for i in range(11)]                       # 11 scale dots; .001 / .03 / .3 / 10 printed as on the original
 def scale(x,y):
-    o=[C(x+DOTR*math.sin(math.radians(a)),y-DOTR*math.cos(math.radians(a)),.42,INK) for a in ANG]
+    o=[ID(x+DOTR*math.sin(math.radians(a)),y-DOTR*math.cos(math.radians(a)),.42) for a in ANG]
     return "".join(o)+text(".03",x-6.3,y-6.9,1.45)+text(".3",x+6.5,y-6.9,1.45)+text(".001",x-6.3,y+9.85,1.45)+text("10",x+6.5,y+9.85,1.45)
 def orgate(x,y,s=1.0):   # OR symbol, inputs on the left, output at (x+5s, y)
-    return f'<path d="M{x:.2f} {y-2*s:.2f} Q{x+1.3*s:.2f} {y:.2f} {x:.2f} {y+2*s:.2f} Q{x+3.6*s:.2f} {y+2*s:.2f} {x+5*s:.2f} {y:.2f} Q{x+3.6*s:.2f} {y-2*s:.2f} {x:.2f} {y-2*s:.2f} Z" fill="none" stroke="{INK}" stroke-width=".35"/>'
-def zig(x1,x2,y,n=4,h=.7): return P([(x1,y)]+[(x1+(x2-x1)*(i+.5)/n,y+(h if i%2 else -h)) for i in range(n)]+[(x2,y)])
-def letter(c,x,y): return C(x,y,1.25,"none",INK,.3)+text(c,x+.1,y+.75,1.5,skew=0)
+    a,b,c=(x,y-2*s),(x,y+2*s),(x+5*s,y)
+    return IP(quad(a,(x+1.3*s,y),b)+quad(b,(x+3.6*s,y+2*s),c)[1:]+quad(c,(x+3.6*s,y-2*s),a)[1:])
+def zig(x1,x2,y,n=4,h=.7): return IP([(x1,y)]+[(x1+(x2-x1)*(i+.5)/n,y+(h if i%2 else -h)) for i in range(n)]+[(x2,y)])
+def letter(c,x,y): return IR(x,y,1.25,.3)+text(c,x+.1,y+.75,1.5,skew=0)
 def ink():
-    o=[L(0,y,W,y) for y in RULES]+[L(XDIV,YB,XDIV,RULES[-1])]
+    o=[IL(0,y,W,y) for y in RULES]+[IL(XDIV,YB,XDIV,RULES[-1])]
     o.append(text("QUAD FUNCTION GENERATOR MODEL 281",CX,4.35,1.5,52.0,FUT,0,.17,hs=1.12))
     o+= [text("INPUTS",(XI[0]+XI[1])/2,9.2,2.0,10.5),text("ATTACK",XK[0],9.2,2.0,10.5),text("DECAY",XK[1],9.2,2.0,9.5),text("OUTS",XO,9.2,2.0,7.0)]
     for c,y in zip("ABCD",YC):
@@ -93,17 +115,17 @@ def ink():
         o+= [text("attack",XI[0],y+11.95,1.2,font=FUT,bold=.06,hs=1.0),text("decay",XI[1],y+11.95,1.2,font=FUT,bold=.06,hs=1.0)]
         o.append(text(c,(XL[0]+XL[1])/2,y+.9,1.8))
         xs,ym=15.85,y+DSW                                 # mode symbols: cycle (up), transient, sustain (down)
-        o+= [P([(xs-1.6,ym-1.6),(xs-.8,ym-3.4),(xs,ym-1.6),(xs+.8,ym-3.4),(xs+1.6,ym-1.6)]),P([(xs-.8,ym+.9),(xs,ym-.9),(xs+.8,ym+.9)]),
-             P([(xs-1.6,ym+3.5),(xs-.9,ym+1.9),(xs+.9,ym+1.9),(xs+1.6,ym+3.5)])]
+        o+= [IP([(xs-1.6,ym-1.6),(xs-.8,ym-3.4),(xs,ym-1.6),(xs+.8,ym-3.4),(xs+1.6,ym-1.6)]),IP([(xs-.8,ym+.9),(xs,ym-.9),(xs+.8,ym+.9)]),
+             IP([(xs-1.6,ym+3.5),(xs-.9,ym+1.9),(xs+.9,ym+1.9),(xs+1.6,ym+3.5)])]
     # bottom strip: QUADRATURE (A-B, C-D) and OR'S; the original CONTROL remote/local block is not built (SPEC 6)
     o+= [text("QUADRATURE",(XQ[0]+XQ[1])/2,YB+3.3,1.8,17.5)]
-    for x,(a,b) in zip(XQ,("AB","CD")): o+= [letter(a,x-2.6,YB+6.0),L(x-1.2,YB+6.0,x+1.2,YB+6.0,INK,.3),letter(b,x+2.6,YB+6.0)]
+    for x,(a,b) in zip(XQ,("AB","CD")): o+= [letter(a,x-2.6,YB+6.0),IL(x-1.2,YB+6.0,x+1.2,YB+6.0,.3),letter(b,x+2.6,YB+6.0)]
     for (kx,ky),(jx,jy),(a,b) in zip((KB,KD),(JAB,JCD),("AB","CD")):   # (a) and (b) through the level knob's resistor, ORed into the jack
         gx,gy=kx+5.6,YB+2.6
-        o+= [letter(a,kx-3.65,YB+1.9),P([(kx-2.5,YB+1.9),(gx+.35,YB+1.9),(gx+.35,gy-.6)]),
-             letter(b,kx-3.65,YB+4.6),P([(kx-2.5,YB+4.6),(kx-2.6,YB+4.6)]),zig(kx-2.6,kx+1.2,YB+4.6,3,.45),P([(kx+1.2,YB+4.6),(gx+.35,YB+4.6),(gx+.35,gy+.6)]),
-             P([(kx,ky-SMALL-.3),(kx-.7,YB+5.3)]),P([(kx-1.25,YB+5.65),(kx-.7,YB+5.3),(kx-.4,YB+5.9)]),
-             orgate(gx,gy,.65),P([(gx+3.25,gy),(jx,gy),(jx,jy-RING-.25)])]
+        o+= [letter(a,kx-3.65,YB+1.9),IP([(kx-2.5,YB+1.9),(gx+.35,YB+1.9),(gx+.35,gy-.6)]),
+             letter(b,kx-3.65,YB+4.6),IP([(kx-2.5,YB+4.6),(kx-2.6,YB+4.6)]),zig(kx-2.6,kx+1.2,YB+4.6,3,.45),IP([(kx+1.2,YB+4.6),(gx+.35,YB+4.6),(gx+.35,gy+.6)]),
+             IP([(kx,ky-SMALL-.3),(kx-.7,YB+5.3)]),IP([(kx-1.25,YB+5.65),(kx-.7,YB+5.3),(kx-.4,YB+5.9)]),
+             orgate(gx,gy,.65),IP([(gx+3.25,gy),(jx,gy),(jx,jy-RING-.25)])]
     o.append(text("OR'S",76.3,YQ+.9,2.0,6.0))
     return "".join(o)
 def holes(f,s="none"):
@@ -169,8 +191,14 @@ def drill():
         "mode: Salecom T812 cutout + wire pads, pipes · dashed = rails"))]
     return "".join(o)
 out=pathlib.Path(__file__).resolve().parents[1]/"panel"; out.mkdir(exist_ok=True)
+INK_SVG=ink()
+CUT=[("slot",x,y,*RACK) for x,y in SCREW]+[("c",x,y,3.6) for x in XK for y in YC]+[("c",x,y,3.6) for x,y in(KB,KD)]
+CUT+= [("c",XI2,y+DSW,3.2) for y in YC]+[("c",x,YQ,R_TOG) for x in XQ]+[("c",x,y,R_PIPE) for x in XL for y in YC]+[("c",*PWRL,R_PIPE)]
+CUT+= [("c",x,y,R_JACK) for _,x,y,_,_ in JACKS]
+(out/"281_panel_ink.json").write_text(json.dumps({"W":W,"H":H,"glyphs":INKPOLY,"lines":LINES,"polys":POLYS,"rings":RINGS,"dots":DOTS,"fills":[],"cuts":CUT,
+    "jacks":[(n,x,y) for n,x,y,_,_ in JACKS]}))
 vb=(-8,-12,W*2+44,H+36)
-svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{vb[2]}mm" height="{vb[3]}mm" viewBox="{" ".join(map(str,vb))}">'+DEFS+R(*vb,0,"#3b2a22")+metal()+ink()+parts()+f'<g transform="translate({W+24},0)">{R(-13,-9,W+18,H+30,1,"#fff")}{drill()}</g></svg>'
+svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{vb[2]}mm" height="{vb[3]}mm" viewBox="{" ".join(map(str,vb))}">'+DEFS+R(*vb,0,"#3b2a22")+metal()+INK_SVG+parts()+f'<g transform="translate({W+24},0)">{R(-13,-9,W+18,H+30,1,"#fff")}{drill()}</g></svg>'
 (out/"281_review.svg").write_text(svg)
 subprocess.run(["/opt/homebrew/bin/cairosvg",str(out/"281_review.svg"),"-o",str(out/"281_review.png"),"--output-width","2400"],check=True,capture_output=True)
 sys.exit(bool(err))

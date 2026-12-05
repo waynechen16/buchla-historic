@@ -247,7 +247,10 @@ Q1（兩板都用完整 AGND 鋪銅嗎）：是，兩面都鋪，旋鈕接地腳
 （16 HP，依原機照片）
 
 ```bash
-python3 -I 281/tools/gen_panel.py      # -> panel/281_review.svg / .png（模擬圖 + 開孔與零件本體間距）
+python3 -I 281/tools/gen_panel.py      # -> panel/281_review.svg / .png（模擬圖 + 開孔與零件本體間距）、panel/281_panel_ink.json
+KP=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
+$KP 281/tools/gen_panel_pcb.py --render   # -> kicad/281-panel.kicad_pcb、panel/281_panel_pcb_front.png / _back.png
+$KP 281/tools/check_panel_pcb.py          # ALL PASS
 ```
 
 - **16 HP**（決定 4）。原機面板寬高比約 0.61，16 HP × 3U 為 0.63，直接照原機排法縮小。
@@ -257,7 +260,15 @@ python3 -I 281/tools/gen_panel.py      # -> panel/281_review.svg / .png（模擬
   - 右邊 OUTS：上 Pulse（紅）、下 Out（藍），兩者之間是琥珀燈、聲道字母、紅燈。
   - 底部：QUADRATURE A–B、C–D 兩個撥桿；OR'S 兩個旋鈕兩個輸出（§5.7）。原機的 CONTROL remote/local 不做（§2 #10）。
   - 電源燈（2026-12-04 系列慣例，見根目錄 README「Series conventions」）：右下角 (77.5, 109.25)，OR'S 字樣正上方、底部分隔線下方。
-- **插孔顏色**：Buchla 香蕉插孔色碼改成印在 3.5 mm 插孔外圈的色環：橘 = 脈衝輸入、黑 = CV 輸入、紅 = 脈衝輸出、藍 = CV 輸出。
+- **插孔顏色**：原機的 Buchla 香蕉插孔色碼（橘 = 脈衝輸入、黑 = CV 輸入、紅 = 脈衝輸出、藍 = CV 輸出）在模擬圖 `281_review.png` 裡畫成插孔外圈的色環。PCB 面板只有黑、金、白（系列風格），所以改成：每個插孔下都有金環，**脈衝插孔（TRIG 輸入、PULSE 輸出）的金環外加 16 條長短交錯的短放射線**，CV 插孔只有金環（2026-12-05）。
+- **PCB 面板**（2026-12-05，`tools/gen_panel_pcb.py` 由 `panel/281_panel_ink.json`（`gen_panel.py` 匯出）產生 `kicad/281-panel.kicad_pcb`（rev 0.1，自己的 `.kicad_pro`，與兩片板同資料夾），`tools/check_panel_pcb.py` 驗證；兩者都用 KiCad 內附 python3；手改後拒絕覆蓋）：
+  - **系列風格「樂譜」**（[`series/PANEL_STYLE.md`](../../series/PANEL_STYLE.md)，共用程式 `series/panel_art.py`）：1.6 mm FR4、黑色防焊、沉金、白色絲印，與 258、292 相同。
+  - 白色絲印只有原機的功能標示：標題、INPUTS／ATTACK／DECAY／OUTS、橫線、模式符號、刻度點與 .001／.03／.3／10、attack／decay、聲道字母、QUADRATURE 與 OR'S 的圖（A–D 圈字、OR 閘、可變電阻）。
+  - 正面圖案（不接網路的鋪銅 + 防焊開窗）：主題 **envelope**（2026-12-05 使用者從 5 個提案選定；其他提案 B modes、C quadrature、D spine、E quiet 用 `gen_panel_pcb.py theme=… out=…` 產生試作板，`check_panel_pcb.py <板檔>` 檢查）——每個聲道一組五線譜，從輸入側平平出發，在 ATTACK 旋鈕處升起、兩顆旋鈕之間到頂、經過 DECAY 旋鈕指數衰減，到輸出前收回；五條線是五種旋鈕設定（越上面的線升得越晚、越高、衰減越慢），所以在兩顆旋鈕之間展開成一把攻擊／衰減斜坡。另有：8 顆時間旋鈕裙邊外的金環（在刻度點內側）與漣漪暗紋、OR'S 旋鈕金環、22 個插孔下的金環（螺帽壓在上面，正面銅經插孔外殼接地）、脈衝插孔的放射線、音符、金塵。
+  - 開孔：插孔 22 個 Ø6.2、旋鈕 10 個 Ø7.2、模式開關 4 個 Ø6.4、quadrature 撥桿 2 個 Ø5.0、導光柱 9 個 Ø2.0（含電源燈），4 個機架長孔 5.6 × 3.2。`check_panel_pcb.py` 逐一比對 control 板正面零件的軸心都在孔下（≤ 0.05 mm）。
+  - 背面：導軌之間一整片不接網路的實心銅（離每個孔 ≥ 0.5 mm），擋燈光透進 FR4；下緣印 `281 QUAD FUNCTION GENERATOR PANEL rev 0.1`、`FR4 1.6 mm, black mask, ENIG`，不印商標。
+  - 效果圖：`panel/281_panel_pcb_front.png`、`281_panel_pcb_back.png`（KiCad 把沉金畫成鮮黃色、黑防焊偏褐）。
+  - 結果：`check_panel_pcb.py` ALL PASS（DRC 0、金線 ≥ 0.2 mm、絲印離金 ≥ 0.3 mm、插孔金環覆蓋 ≥ 87%）。
 - **燈號**：琥珀 = quadrature 燈（每對兩顆串聯，正好一個聲道一顆：D411 A、D412 B、D423 C、D424 D）；紅 = 聲道輸出燈（D403/D408/D415/D420）；白 = 電源燈 D435（原機沒有，2026-12-04 系列慣例：每個模組同一位置）。網表已寫入顏色。
 - **電源燈**：白色 0805 D435，與聲道燈同樣的 Ø2 導光柱（§8.7），在 control 板正面 (77.5, 109.25)；R440 10k（0603）從 V+ 接陽極，陰極接 AGND（與其他燈同一個地），約 0.9 mA（(11.8 − 約 2.9 V) / 10k）。R440 在 control 板背面、燈的正後方 (78.4, 110.1)；V+ 從 J32（H2）的 V+ 腳拉過來，不另佔排針腳，主板不變。面板檢查（`gen_panel.py`）：導光柱的 2 × 2 板上禁區不碰任何 courtyard；面板正面 Ø2.5 燈框離 C|D 插孔色環 4.7 mm、離 OR'S 字 ≥ 2.4 mm、離底部分隔線 4.4 mm。
 - **機構**（`gen_panel.py` 以 KiCad 封裝的 courtyard 檢查板上零件，並檢查面板正面的色環、刻度、螺帽與導光柱，全部不重疊）：
@@ -326,7 +337,7 @@ python3 -I 281/tools/gen_panel.py      # -> panel/281_review.svg / .png（模擬
 4. ~~原機面板照片~~：已提供（2026-11-30），面板依此重排（§6）。
 5. 上電狀態：模擬在上電時強制重置；實機上電時可能跑一次波形（尤其 quadrature 開著時），須實測。
 6. ~~OR'S 區要不要做~~：做（2026-11-30），電路見 §5.7。
-7. ~~燈的形式~~：0805 SMD + Ø2 導光柱（2026-11-30）。導光柱：使用者指定淘寶商品 743812479007（SKU 5301770151655）；頁面無法自動讀取，**直徑、長度與頭部形狀待補**。需要的長度約 11 mm（板距 10 mm + 面板 2 mm − LED 高約 0.8 mm），頭部與面板齊平或略凸。LED 料號未定：選高亮度（AlInGaP）0805，紅燈約 3 mA、琥珀約 2 mA，裝上導光柱後比對亮度再定 R34/R103。電源燈 D435（2026-12-04 加）用同一款導光柱、白色 0805（InGaN，Vf 約 2.9 V），約 0.9 mA；太亮或太暗就改 R440。
+7. ~~燈的形式~~：0805 SMD + Ø2 導光柱（2026-11-30）。導光柱：使用者指定淘寶商品 743812479007（SKU 5301770151655）；頁面無法自動讀取，**直徑、長度與頭部形狀待補**。需要的長度約 10.8 mm（板距 10 mm + 面板 1.6 mm − LED 高約 0.8 mm；面板 2026-12-05 定為 1.6 mm），頭部與面板齊平或略凸。LED 料號未定：選高亮度（AlInGaP）0805，紅燈約 3 mA、琥珀約 2 mA，裝上導光柱後比對亮度再定 R34/R103。電源燈 D435（2026-12-04 加）用同一款導光柱、白色 0805（InGaN，Vf 約 2.9 V），約 0.9 mA；太亮或太暗就改 R440。
 8. ~~旋鈕刻度~~：照原機印（2026-11-30）。
 9. ~~C1/C4、C2/C5 的貨源~~：改用 PPS 薄膜 Panasonic ECHU(X)（2026-11-30，§5.6）。尺寸 6.0 × 4.1 mm，高 2.8 mm（0.18 µF）／3.2 mm（0.22 µF），可迴焊（表面 260°C 以下、230°C 以上不超過 30 s）。封裝 `281:C_PPS_Panasonic_ECHU_6041` 由 `gen_kicad.py` 產生，焊墊照 Panasonic ECHU 型錄（2006 年 3 月版）的迴焊建議：間距 3.8、外寬 7.8、焊墊寬 3.8 mm。目前 ECHU(X) 型號頁沒有焊墊圖，下單前核對新型錄；C1/C4 用 2% 的 ECHU1H184GX9（5% 的 JX9 經銷商與淘寶都找不到）。淘寶貨源（2026-11-30 查）：0.22 µF auwah 旗艦店（天貓，J/G 可選，¥4）、凱航電子（JX9，¥3.68）、復芯電子（GX9，¥1.58）；0.18 µF 新鑫科電子科技（GX9，¥1，商品頁標高 2.7 mm）、漢源達科技（舊系列 GC9，¥2）。
 10. ~~Pulse Out 接 10k 負載~~：模擬（2026-12-02，§4）：9.95V 峰值，高於 5V 0.66 ms、高於 2.5V 1.07 ms，一般 Eurorack 觸發輸入（門檻約 1–2.5V）足夠。一個 PULSE 同時接兩個以上輸入時會變窄；需要時可在 1k 前加一級 op-amp 緩衝（未做）。
@@ -346,4 +357,4 @@ python3 -I 281/tools/gen_kicad.py && python3 -I 281/tools/check_kicad.py
 
 ## 10. 下一步
 
-兩片 2 層板已產生、佈線並加上絲印，Gemini 佈線審查已修正（§5.10），`check_pcb.py` ALL PASS（2026-12-04，§6）、互動式 BOM（`docs/bom/`）→ 確認 §8.2 的撥柄方向、§8.7 的導光柱尺寸 → 面板（流程同 206）。
+兩片 2 層板已產生、佈線並加上絲印，Gemini 佈線審查已修正（§5.10），`check_pcb.py` ALL PASS（2026-12-04，§6）、互動式 BOM（`docs/bom/`）、PCB 面板（主題 envelope，`check_panel_pcb.py` ALL PASS，2026-12-05，§6）→ 確認 §8.2 的撥柄方向、§8.7 的導光柱尺寸 → 發包檔（Gerber、鑽孔、BOM／座標，流程同 258／292）。
