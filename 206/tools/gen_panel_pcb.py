@@ -3,14 +3,23 @@ Geometry and lettering come from tools/gen_panel.py (run it first: it writes pan
 Ink -> F.Silkscreen (filled glyph outlines + rules), holes and fader slots -> Edge.Cuts, a small fab note on B.Silkscreen.
 Back (B.Cu, 2026-11-27): slot lights. Per slot a side-view white LED at each end of the acrylic light guide, both in series with one 10k,
 rail to rail (V+ bus along the top, V- bus along the bottom), fed by a 2x2 SMD socket (2 pins power, 2 NC) that mates header J15 on the main board.
-A V- pour on the back keeps LED light out of the FR4. No copper on the front.
+A V- pour on the back keeps LED light out of the FR4.
+Front (2026-12-05, rev C): the series panel style "score" (series/PANEL_STYLE.md): black mask, ENIG, white silk. F.Cu pour without
+a net (grounded through the jack nuts) with tone lines left out, F.Mask openings = gold. 206 theme "confluence": a five-line staff
+from each side (channels 1-3 from the left, 4-6 from the right) meets between faders 3 and 4 and rises as one line towards ALL;
+a gold U round every fader slot with scale ticks, a ring round every toggle, tone ripples from the meeting point, notes, gold dust,
+a land under every jack nut. Option out=<file>: a trial board written elsewhere (no stamp; the real board is not touched).
 Run with KiCad's own python3. Coordinates are panel mm seen from the front; KiCad = panel + (50, 30), same as the main board.
 Refuses to overwrite a board edited by hand (use --force)."""
 import hashlib, json, math, pathlib, sys
 import pcbnew
 ROOT=pathlib.Path(__file__).resolve().parents[1]; OUT=ROOT/"kicad"
+sys.path.insert(0,str(ROOT.parent/"series"))
+import panel_art as art_  # noqa: E402
 PCB=OUT/"206-panel.kicad_pcb"; STAMP=OUT/".206-panel_pcb.sha256"; PRO=OUT/"206-panel.kicad_pro"
-if PCB.exists() and "--force" not in sys.argv and (not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest()):
+ARG=dict(a.split("=",1) for a in sys.argv[1:] if "=" in a); TRIAL="out" in ARG
+if TRIAL: PCB=pathlib.Path(ARG["out"]).resolve(); STAMP=None; PRO=PCB.with_suffix(".kicad_pro")
+if not TRIAL and PCB.exists() and "--force" not in sys.argv and (not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest()):
     sys.exit("206-panel.kicad_pcb was edited after generation; not overwriting (--force to override)")
 D=json.loads((ROOT/"panel/206_panel_ink.json").read_text()); W,H=D["W"],D["H"]
 THICK=2.0                                                   # same as the aluminium panel the mechanical stack (SPEC §7.7) was worked out for
@@ -169,31 +178,61 @@ for i,(x,y) in enumerate(TOG):
 def note(s,x,y,size=1.0):
     t=pcbnew.PCB_TEXT(b); t.SetText(s); t.SetPosition(V(x,y)); t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
     t.SetTextSize(pcbnew.VECTOR2I(mm(size),mm(size))); t.SetTextThickness(mm(.15)); b.Add(t)
-note("206 DUAL MIXER PANEL rev B",W/2,123.9); note(f"FR4 {THICK} mm, slot lights on back",W/2,126.0)   # bottom rail strip, between the rack holes
+note("206 DUAL MIXER PANEL rev C",W/2,123.9); note(f"FR4 {THICK} mm, black mask, ENIG",W/2,126.0)   # bottom rail strip, between the rack holes
+# ---- front art: series style "score" ----
+gp={}
+for line in (ROOT/"tools/gen_panel.py").read_text().splitlines():
+    if line.startswith(("RULES=","Y_OUT,","CH=","W,H=")): exec(line,gp)
+RULES=gp["RULES"]; YP,YM=gp["Y_PRG"],gp["Y_MON"]
+HOLES=[(c[1],c[2],c[3]) for c in D["cuts"] if c[0]=="c"]
+SLOTS=[]
+for c in D["cuts"]:
+    if c[0]=="slot":
+        _,x,y,w_,h_=c
+        SLOTS.append((x,y-h_/2+w_/2,x,y+h_/2-w_/2,w_/2) if h_>w_ else (x-w_/2+h_/2,y,x+w_/2-h_/2,y,h_/2))
+JACKS=[(x,y) for x,y,r in HOLES if abs(r-3.1)<.01]; TOGS=[(x,y) for x,y,r in HOLES if abs(r-2.5)<.01]
+CXc,YC=(CHs[2]+CHs[3])/2,60.0                               # the confluence: between faders 3 and 4
+FR=SW/2+1.0                                                 # gold U round each slot: 1.0 mm outside the slot edge
+A=art_.Art()
+art_.ripples(A,CXc,YC,6.0,2.6,26)                           # tone: ripples from the meeting point
+def staff_in(side):
+    """five lines from the panel edge to the confluence, wide and gently waving at the edge, closing to one point"""
+    xe=0.0 if side<0 else W
+    for j in range(5):
+        pts=[]
+        for i in range(181):
+            s=i/180; x=xe+(CXc-xe)*s; k=(1-s)**1.35
+            yc=YC+7.0*(1-s)**2                              # the staffs come in a little lower and rise to the meeting point
+            y=yc+(j-2)*2.3*k+1.6*k*math.sin(2*math.pi*abs(x-xe)/11.5+j*.45)
+            pts.append((x,y))
+        A.line(pts,"gold")
+staff_in(-1); staff_in(1)
+A.line([(CXc,YC),(CXc,30.2)],"gold")                        # one line on, up towards ALL (it stops below LEVEL)
+art_.rays(A,CXc,YC,1.6,3.6,2.8)                            # a small burst where the channels meet
+A.dot(CXc,YC,.6)
+for x in CHs:                                               # every fader: a gold U (open at the top, under its number) and scale ticks
+    y0,y1=YF-SL/2+SW/2,YF+SL/2-SW/2
+    u=[(x-FR,y0)]+[(x-FR,y1)]+[(x-FR*math.cos(math.pi*k/24),y1+FR*math.sin(math.pi*k/24)) for k in range(25)]+[(x+FR,y0)]
+    A.line(u,"gold")
+    for k in range(11):                                     # 45 mm travel, every 4.5 mm; long ticks at the ends and the middle
+        y=YF-22.5+4.5*k; L=1.5 if k in(0,5,10) else .9
+        A.line([(x+FR+.5,y),(x+FR+.5+L,y)],"gold",art_.RAY_W)
+for x,y in TOGS: A.ring(x,y,4.4)                            # a ring round every toggle nut
+for x,y,r in((14.5,66.5,.6),(27.5,71.0,.45),(55.0,64.0,.5),(66.5,69.5,.55),(43.6,41.0,.45),(5.0,48.0,.4)):   # notes
+    A.dot(x,y,r)
+keep=[(x,y,6.2) for x,y in JACKS]+[(x,y,5.2) for x,y in TOGS]+[(x,yy,FR+1.6) for x in CHs for yy in [YF-SL/2+2.5*i for i in range(22)]]+[(CXc,YC,4.0)]
+NDUST=art_.dust(A,W,H,130,206,keep,RULES)
+FIG=art_.build(b,W,H,HOLES,SLOTS,A,[(RULES[1],RULES[2]),(RULES[2],RULES[4])],JACKS)
 # ---- rules ----
 ds.m_MinClearance=mm(.2); ds.m_TrackMinWidth=mm(.2); ds.m_CopperEdgeClearance=mm(.5); ds.m_HoleClearance=mm(.25); ds.m_HoleToHoleMin=mm(.25)
 nc=ds.m_NetSettings.GetDefaultNetclass(); nc.SetClearance(mm(.2)); nc.SetTrackWidth(mm(TW))
 b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-INK,MASK="Black","White"                                   # 2026-11-26: white mask, standard black silkscreen (no colour print)
 pcbnew.SaveBoard(str(PCB),b)
 # the stackup is not reachable from KiCad's python API: write it into (setup) so the 3D view and the fab drawing carry the colours
-stk=f"""\t\t(stackup
-\t\t\t(layer "F.SilkS" (type "Top Silk Screen") (color "{INK}"))
-\t\t\t(layer "F.Paste" (type "Top Solder Paste"))
-\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "{MASK}") (thickness 0.01))
-\t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "dielectric 1" (type "core") (thickness {THICK-.09:.2f}) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
-\t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "{MASK}") (thickness 0.01))
-\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
-\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "Black"))
-\t\t\t(copper_finish "HAL lead-free")
-\t\t\t(dielectric_constraints no)
-\t\t)
-"""
+stk=art_.stackup(THICK)                                     # series colours: black mask, white silk, ENIG
 t=PCB.read_text(); assert "(stackup" not in t and "\t(setup\n" in t; PCB.write_text(t.replace("\t(setup\n","\t(setup\n"+stk,1))
-STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
+if not TRIAL: STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
 d=json.loads(PRO.read_text()) if PRO.exists() else {"meta":{"filename":PRO.name,"version":3}}
 d.setdefault("board",{}).setdefault("design_settings",{})["rules"]={"min_clearance":.2,"min_track_width":.2,"min_copper_edge_clearance":.5,"min_hole_clearance":.25,"min_hole_to_hole":.25}
 PRO.write_text(json.dumps(d,indent=2)+"\n")
-print(f"wrote {PCB.relative_to(ROOT)}: {W} x {H} mm, {THICK} mm, {len(D['cuts'])} cut-outs, {glyphs} glyphs, {len(D['lines'])} rules, {len(LEDS)} slot LEDs")
+print(f"wrote {PCB.name}: {W} x {H} mm, {THICK} mm, {len(D['cuts'])} cut-outs, {glyphs} glyphs, {len(D['lines'])} rules, {len(LEDS)} slot LEDs; front copper {FIG['copper_mm2']:.0f} mm2, gold {FIG['gold_mm2']:.0f} mm2, tone {FIG['tone_mm2']:.0f} mm2, {NDUST} dust dots")

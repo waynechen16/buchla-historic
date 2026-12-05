@@ -1,9 +1,14 @@
 """Check kicad/206-panel.kicad_pcb against gen_panel.py and against the main board (kicad/206.kicad_pcb).
 Run with KiCad's own python3: every panel hole must sit on its part on the main board, the outline and thickness must match,
 ink kept off the holes, DRC clean. Slot lights (2026-11-27): copper and parts on the back only, LEDs face the light-guide ends,
-each slot is one LED-LED-10k string from V+ to V-, the socket mates J15 on the main board, back copper clear of the nuts and rails."""
+each slot is one LED-LED-10k string from V+ to V-, the socket mates J15 on the main board, back copper clear of the nuts and rails.
+Front (2026-12-05): series panel style "score" (series/PANEL_STYLE.md): front copper shapes without a net, 0.5 mm off every hole,
+slot and the outline; every gold opening on copper; gold >= 0.2 mm wide; silk 0.3 mm off the gold; a gold land under every
+jack nut; black mask, white silkscreen, ENIG."""
 import hashlib, json, math, pathlib, subprocess, sys, tempfile
 import pcbnew
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/"series"))
+import panel_art as art_  # noqa: E402
 ROOT=pathlib.Path(__file__).resolve().parents[1]; CLI="/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 PCB=ROOT/"kicad/206-panel.kicad_pcb"; MAIN=ROOT/"kicad/206.kicad_pcb"; OFF=(50.0,30.0)
 g={}
@@ -21,9 +26,9 @@ ok(abs(pcbnew.ToMM(ds.GetBoardThickness())-2.0)<1e-3,f"thickness {pcbnew.ToMM(ds
 bb=b.GetBoardEdgesBoundingBox(); w_,h_=pcbnew.ToMM(bb.GetWidth())-.1,pcbnew.ToMM(bb.GetHeight())-.1
 ok(abs(w_-W)<.02 and abs(h_-H)<.02,f"outline {w_:.2f} x {h_:.2f} mm (16 HP {W} x {H})")
 FPS={f.GetReference():f for f in b.GetFootprints()}
-fc=[t for t in b.GetTracks() if t.IsOnLayer(pcbnew.F_Cu)]+[z for z in b.Zones() if z.IsOnLayer(pcbnew.F_Cu)]+[d for d in b.GetDrawings() if d.IsOnCopperLayer()]
+fc=[t for t in b.GetTracks() if t.IsOnLayer(pcbnew.F_Cu)]+[z for z in b.Zones() if z.IsOnLayer(pcbnew.F_Cu)]+[d for d in b.GetDrawings() if d.IsOnCopperLayer() and d.GetLayer()!=pcbnew.F_Cu]
 ok(not fc and set(FPS)=={f"PD{i}" for i in range(1,13)}|{f"PR{i}" for i in range(1,7)}|{"PJ1"} and all(f.IsFlipped() for f in FPS.values()),
-   f"no front copper; back parts PD1-PD12, PR1-PR6, PJ1 only ({len(FPS)} footprints, {len(fc)} front copper items)")
+   f"no tracks or zones on the front, no copper drawings on the back; back parts PD1-PD12, PR1-PR6, PJ1 only ({len(FPS)} footprints, {len(fc)} front copper items)")
 E=[d for d in b.GetDrawings() if d.GetLayer()==pcbnew.Edge_Cuts]
 circ=[(*xy(d.GetCenter()),pcbnew.ToMM(d.GetRadius())) for d in E if d.GetShape()==pcbnew.SHAPE_T_CIRCLE]
 arcs=[(*xy(d.GetCenter()),pcbnew.ToMM(d.GetRadius())) for d in E if d.GetShape()==pcbnew.SHAPE_T_ARC]
@@ -110,7 +115,35 @@ gap=min([math.dist(p[:2],c[:2])-c[2]-p[2] for p in pts for c in circ if abs(p[0]
 ok(gap>=.2,f"ink >= 0.2 mm from every hole and slot (min {gap:.2f}); slots {g['SLOT'][0]} wide")
 ok(sum(d.GetShape()==pcbnew.SHAPE_T_POLY for d in S)==64,f"lettering: {sum(d.GetShape()==pcbnew.SHAPE_T_POLY for d in S)} glyphs (64 expected)")
 lw=min((pcbnew.ToMM(d.GetWidth()) for d in S if d.GetShape()==pcbnew.SHAPE_T_SEGMENT),default=9); ok(lw>=.15,f"silk lines >= 0.15 mm (min {lw:.2f})")
-t=PCB.read_text(); ok('(layer "F.Mask" (type "Top Solder Mask") (color "White")' in t and '(layer "F.SilkS" (type "Top Silk Screen") (color "Black")' in t,"stackup: white mask, black silkscreen")
+# ---- front art: series style "score" ----
+draw=list(b.GetDrawings())
+def polys(layer):
+    p=pcbnew.SHAPE_POLY_SET()
+    for d in draw:
+        if d.GetLayer()==layer: d.TransformShapeToPolygon(p,layer,0,pcbnew.FromMM(.002),pcbnew.ERROR_INSIDE)
+    p.Simplify(); return p
+FC=[d for d in draw if d.GetLayer()==pcbnew.F_Cu]
+fcu,fmask,fsilk=polys(pcbnew.F_Cu),polys(pcbnew.F_Mask),polys(pcbnew.F_SilkS)
+netless=all(d.GetShape()==pcbnew.SHAPE_T_POLY and d.GetNetCode()==0 for d in FC)
+cut=pcbnew.SHAPE_POLY_SET()
+for x,y,r in circ: cut.BooleanAdd(art_.circle(x,y,r+.5-.005))
+for x1,y1,x2,y2,r in CAP: cut.BooleanAdd(art_.capsule(x1,y1,x2,y2,r+.5-.005))   # rack and fader slots
+frame=art_.rect(-5,-5,W+5,H+5); frame.BooleanSubtract(art_.rect(.495,.495,W-.495,H-.495)); cut.BooleanAdd(frame)
+hit=pcbnew.SHAPE_POLY_SET(fcu); hit.BooleanIntersection(cut)
+ok(FC and netless and hit.Area()/1e12<.01 and fcu.Area()/1e12>5000,f"front copper: {len(FC)} shapes without a net, {fcu.Area()/1e12:.0f} mm2, >= 0.5 mm off every hole, slot and the outline ({hit.Area()/1e12:.3f} mm2 too close)")
+bare=pcbnew.SHAPE_POLY_SET(fmask); bare.BooleanSubtract(art_.inflate(fcu,-.05))
+ok(fmask.OutlineCount() and bare.Area()/1e12<.01,f"every gold opening lies on copper, 0.05 mm in or more ({fmask.Area()/1e12:.0f} mm2 of gold, {bare.Area()/1e12:.3f} mm2 over bare board)")
+def _one(ps,i): q=pcbnew.SHAPE_POLY_SET(); q.AddOutline(ps.Outline(i)); return q
+thin=[i for i in range(fmask.OutlineCount()) if art_.inflate(_one(fmask,i),-(art_.MIN_GOLD/2-.005)).OutlineCount()==0]
+ok(not thin,f"no gold feature narrower than {art_.MIN_GOLD} mm ({fmask.OutlineCount()} gold shapes, {len(thin)} too thin)")
+near=pcbnew.SHAPE_POLY_SET(fsilk); near.BooleanIntersection(art_.inflate(fmask,.3-.005))
+ok(near.Area()/1e12<.001,f"white silkscreen >= 0.3 mm off the gold ({near.Area()/1e12:.4f} mm2 closer)")
+cov=[]
+for x,y,r in circ:
+    if abs(r-3.1)<.01:
+        ring=art_.circle(x,y,4.6); ring.BooleanSubtract(art_.circle(x,y,3.9)); got=pcbnew.SHAPE_POLY_SET(ring); got.BooleanIntersection(fmask); cov.append(got.Area()/ring.Area())
+ok(len(cov)==12 and min(cov)>=.75,f"a gold land under every jack nut, 3.9-4.6 mm from the jack centre, at least 3/4 of it (min {min(cov):.0%}; it grounds the front copper)")
+t=PCB.read_text(); ok('(layer "F.Mask" (type "Top Solder Mask") (color "Black")' in t and '(layer "F.SilkS" (type "Top Silk Screen") (color "White")' in t and '(copper_finish "ENIG")' in t,"stackup: black mask, white silkscreen, ENIG (series style)")
 with tempfile.TemporaryDirectory() as d:
     f=pathlib.Path(d)/"d.json"; subprocess.run([CLI,"pcb","drc","--severity-all","--format","json","-o",str(f),str(PCB)],check=True,capture_output=True); r=json.loads(f.read_text())
 ok(not r["violations"],f"DRC (all severities): {len(r['violations'])} findings {[x['type'] for x in r['violations']][:4]}")
