@@ -181,7 +181,7 @@ if WHICH == "control":
         for k, (x, y) in SOCK.items():                 # sockets on the back, toward the cards
             P[f"J{n}{k}"] = ("B", x, y + d, 180)   # turned so that a plain header on the card meets it pin for pin
     P["D303"] = ("F", g["LED"][0], g["LED"][1], 90)
-    put("power", "R305", 10.0, 29.0)
+    put("power", "R305", g["LED"][0], g["LED"][1] + 3.75)   # on the back, just below the lamp
     # power entry on the back, in the slot between the two cards (y 50.0 - 67.0): the header in the middle, its
     # protection and filter in a row to the left (the row is listed right to left)
     put("power", "J301", 47.5, 59.2, "B", 270)
