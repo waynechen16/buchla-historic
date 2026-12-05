@@ -194,33 +194,70 @@ JACKS=[(x,y) for x,y,r in HOLES if abs(r-3.1)<.01]; TOGS=[(x,y) for x,y,r in HOL
 CXc,YC=(CHs[2]+CHs[3])/2,60.0                               # the confluence: between faders 3 and 4
 FR=SW/2+1.0                                                 # gold U round each slot: 1.0 mm outside the slot edge
 A=art_.Art()
-art_.ripples(A,CXc,YC,6.0,2.6,26)                           # tone: ripples from the meeting point
-def staff_in(side):
-    """five lines from the panel edge to the confluence, wide and gently waving at the edge, closing to one point"""
-    xe=0.0 if side<0 else W
-    for j in range(5):
-        pts=[]
-        for i in range(181):
-            s=i/180; x=xe+(CXc-xe)*s; k=(1-s)**1.35
-            yc=YC+7.0*(1-s)**2                              # the staffs come in a little lower and rise to the meeting point
-            y=yc+(j-2)*2.3*k+1.6*k*math.sin(2*math.pi*abs(x-xe)/11.5+j*.45)
-            pts.append((x,y))
-        A.line(pts,"gold")
-staff_in(-1); staff_in(1)
-A.line([(CXc,YC),(CXc,30.2)],"gold")                        # one line on, up towards ALL (it stops below LEVEL)
-art_.rays(A,CXc,YC,1.6,3.6,2.8)                            # a small burst where the channels meet
-A.dot(CXc,YC,.6)
-for x in CHs:                                               # every fader: a gold U (open at the top, under its number) and scale ticks
-    y0,y1=YF-SL/2+SW/2,YF+SL/2-SW/2
-    u=[(x-FR,y0)]+[(x-FR,y1)]+[(x-FR*math.cos(math.pi*k/24),y1+FR*math.sin(math.pi*k/24)) for k in range(25)]+[(x+FR,y0)]
-    A.line(u,"gold")
-    for k in range(11):                                     # 45 mm travel, every 4.5 mm; long ticks at the ends and the middle
+THEME=ARG.get("theme","confluence")
+assert THEME in("confluence","taper","interference","meter","quiet"),f"theme={THEME}?"
+# THEMES (what the series staff becomes on the 206; option theme=..., default confluence):
+#   confluence    a staff from each side (1-3, 4-6) meets between faders 3 and 4 and rises as one line towards ALL
+#   taper         beside every fader, the 206's own gain law (wiper injection, 0 dB at the top) drawn as a flaring gold curve
+#   interference  two sets of rings from the 1-3 and 4-6 groups overlap, as the two sums do in ALL
+#   meter         a ladder of gold dots beside every fader, growing towards the top, like a level meter
+#   quiet         no staff and no ripples: the fader frames, toggle rings, jack lands and dust only
+y0f,y1f=YF-SL/2+SW/2,YF+SL/2-SW/2                          # slot capsule centres (top, bottom)
+def frame(x):                                               # a gold U round a slot, open at the top under its number
+    A.line([(x-FR,y0f),(x-FR,y1f)]+[(x-FR*math.cos(math.pi*k/24),y1f+FR*math.sin(math.pi*k/24)) for k in range(25)]+[(x+FR,y0f)],"gold")
+def ticks(x,side=1):                                        # 45 mm travel, every 4.5 mm; long ticks at the ends and the middle
+    for k in range(11):
         y=YF-22.5+4.5*k; L=1.5 if k in(0,5,10) else .9
-        A.line([(x+FR+.5,y),(x+FR+.5+L,y)],"gold",art_.RAY_W)
+        A.line([(x+side*(FR+.5),y),(x+side*(FR+.5+L),y)],"gold",art_.RAY_W)
+gain=lambda t:20*math.log10(33*t/(33+50*t*(1-t))) if t>0 else -99   # 206 fader law (SPEC 3), t = 0 bottom .. 1 top
+NOTES=[]; ripple_keep=[]
+if THEME=="confluence":
+    art_.ripples(A,CXc,YC,6.0,2.6,26)                       # tone: ripples from the meeting point
+    def staff_in(side):
+        """five lines from the panel edge to the confluence, wide and gently waving at the edge, closing to one point"""
+        xe=0.0 if side<0 else W
+        for j in range(5):
+            pts=[]
+            for i in range(181):
+                s_=i/180; x=xe+(CXc-xe)*s_; k=(1-s_)**1.35
+                yc=YC+7.0*(1-s_)**2                         # the staffs come in a little lower and rise to the meeting point
+                pts.append((x,yc+(j-2)*2.3*k+1.6*k*math.sin(2*math.pi*abs(x-xe)/11.5+j*.45)))
+            A.line(pts,"gold")
+    staff_in(-1); staff_in(1)
+    A.line([(CXc,YC),(CXc,30.2)],"gold")                    # one line on, up towards ALL (it stops below LEVEL)
+    art_.rays(A,CXc,YC,1.6,3.6,2.8); A.dot(CXc,YC,.6)       # a small burst where the channels meet
+    for x in CHs: frame(x); ticks(x)
+    NOTES=[(14.5,66.5,.6),(27.5,71.0,.45),(55.0,64.0,.5),(66.5,69.5,.55),(43.6,41.0,.45),(5.0,48.0,.4)]; ripple_keep=[(CXc,YC,4.0)]
+elif THEME=="taper":
+    art_.ripples(A,CXc,RULES[2]+2,8.0,2.6,24)               # tone: ripples rising from the bottom of the fader field
+    for x in CHs:
+        frame(x)
+        pts=[]
+        for i in range(121):                                # the curve leaves the frame at the bottom and flares out to 0 dB at the top
+            t=i/120; d=max(gain(t),-40); pts.append((x+FR+.6+3.6*(d+40)/40,y1f-(y1f-y0f)*t))
+        A.line(pts,"gold")
+        for d in(-20,-12,-6,0):                             # notes on the curve at -20, -12, -6 and 0 dB
+            t=next(i/400 for i in range(1,401) if gain(i/400)>=d); A.dot(x+FR+.6+3.6*(d+40)/40,y1f-(y1f-y0f)*t,.45 if d else .6)
+    NOTES=[(5.0,40.0,.45),(43.0,36.0,.5),(76.6,70.0,.4)]
+elif THEME=="interference":
+    SRC=[(CHs[1],YF),(CHs[4],YF)]                           # the 1-3 and the 4-6 group
+    for x,y in SRC:
+        art_.ripples(A,x,y,4.0,2.3,24)                      # tone: two ripple sets that cross in the middle
+        for r in(9.5,15.0,20.5,26.0): A.ring(x,y,r)         # gold wave fronts
+    for x in CHs: frame(x)
+    NOTES=[(CXc,YF,.7),(CXc,YF-12,.45),(CXc,YF+12,.45)]; ripple_keep=[(CXc,YF,2.0)]
+elif THEME=="meter":
+    art_.ripples(A,CXc,RULES[1]+4,8.0,2.6,22)               # tone: ripples spreading down from below LEVEL
+    for x in CHs:
+        frame(x)
+        for k in range(12):                                 # a ladder of dots up the right of the slot, larger towards the top
+            A.dot(x+FR+1.3,y1f-(y1f-y0f)*k/11,.25+.035*k)
+    NOTES=[(5.0,62.0,.45),(43.0,72.0,.5)]
+else:                                                       # quiet
+    for x in CHs: frame(x)
 for x,y in TOGS: A.ring(x,y,4.4)                            # a ring round every toggle nut
-for x,y,r in((14.5,66.5,.6),(27.5,71.0,.45),(55.0,64.0,.5),(66.5,69.5,.55),(43.6,41.0,.45),(5.0,48.0,.4)):   # notes
-    A.dot(x,y,r)
-keep=[(x,y,6.2) for x,y in JACKS]+[(x,y,5.2) for x,y in TOGS]+[(x,yy,FR+1.6) for x in CHs for yy in [YF-SL/2+2.5*i for i in range(22)]]+[(CXc,YC,4.0)]
+for x,y,r in NOTES: A.dot(x,y,r)
+keep=[(x,y,6.2) for x,y in JACKS]+[(x,y,5.2) for x,y in TOGS]+[(x,yy,FR+1.6) for x in CHs for yy in [YF-SL/2+2.5*i for i in range(22)]]+ripple_keep
 NDUST=art_.dust(A,W,H,130,206,keep,RULES)
 FIG=art_.build(b,W,H,HOLES,SLOTS,A,[(RULES[1],RULES[2]),(RULES[2],RULES[4])],JACKS)
 # ---- rules ----
