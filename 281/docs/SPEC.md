@@ -357,4 +357,4 @@ python3 -I 281/tools/gen_kicad.py && python3 -I 281/tools/check_kicad.py
 
 ## 10. 下一步
 
-兩片 2 層板已產生、佈線並加上絲印，Gemini 佈線審查已修正（§5.10），`check_pcb.py` ALL PASS（2026-12-04，§6）、互動式 BOM（`docs/bom/`）、PCB 面板（主題 envelope，`check_panel_pcb.py` ALL PASS，2026-12-05，§6）→ 確認 §8.2 的撥柄方向、§8.7 的導光柱尺寸 → 發包檔（Gerber、鑽孔、BOM／座標，流程同 258／292）。
+兩片 2 層板已產生、佈線並加上絲印，Gemini 佈線審查已修正（§5.10），`check_pcb.py` ALL PASS（2026-12-04，§6）、互動式 BOM（`docs/bom/`）、PCB 面板（主題 envelope，`check_panel_pcb.py` ALL PASS，2026-12-05，§6）、**JLCPCB 發包檔**（2026-12-06，`fab/`：`tools/gen_fab.py` 產生三片板的 Gerber + 鑽孔，`tools/gen_jlc_smt.py`（KiCad 內附 python3）產生兩片板的背面貼片 BOM／CPL 與自己焊清單；下單選項見 [`fab/README_訂單說明.md`](../fab/README_訂單說明.md)） → 下單前確認 §8.2 的撥柄方向（若要改，control 板與面板要重做、發包檔要重跑）、§8.7 的導光柱尺寸與 LED 型號。

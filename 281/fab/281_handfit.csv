@@ -1,0 +1,21 @@
+Board,Designator,Value,Footprint,Why it is not on the JLCPCB files
+control,D403,LED,LED_0805_2012Metric,"front lamp, red 0805 (e.g. NationStar NCD0805R1, LCSC C84256), under the 2 mm light pipe: assembly is bottom only"
+control,D408,LED,LED_0805_2012Metric,"front lamp, red 0805 (e.g. NationStar NCD0805R1, LCSC C84256), under the 2 mm light pipe: assembly is bottom only"
+control,D411,LED,LED_0805_2012Metric,"front lamp, amber 0805 (e.g. NationStar NCD0805O1 610 nm, LCSC C84262), under the 2 mm light pipe: assembly is bottom only"
+control,D412,LED,LED_0805_2012Metric,"front lamp, amber 0805 (e.g. NationStar NCD0805O1 610 nm, LCSC C84262), under the 2 mm light pipe: assembly is bottom only"
+control,D415,LED,LED_0805_2012Metric,"front lamp, red 0805 (e.g. NationStar NCD0805R1, LCSC C84256), under the 2 mm light pipe: assembly is bottom only"
+control,D420,LED,LED_0805_2012Metric,"front lamp, red 0805 (e.g. NationStar NCD0805R1, LCSC C84256), under the 2 mm light pipe: assembly is bottom only"
+control,D423,LED,LED_0805_2012Metric,"front lamp, amber 0805 (e.g. NationStar NCD0805O1 610 nm, LCSC C84262), under the 2 mm light pipe: assembly is bottom only"
+control,D424,LED,LED_0805_2012Metric,"front lamp, amber 0805 (e.g. NationStar NCD0805O1 610 nm, LCSC C84262), under the 2 mm light pipe: assembly is bottom only"
+control,D435,LED,LED_0805_2012Metric,"front lamp, white 0805 (e.g. KENTO KT-0805W, LCSC C34499), under the 2 mm light pipe: assembly is bottom only"
+control,MH1,M3 SMT standoff,Standoff_SMT_M3_D5.5_Pin4,SMT standoff M3 D5.5 x 11 (Taobao 655855111684): solder by hand after assembly
+control,MH2,M3 SMT standoff,Standoff_SMT_M3_D5.5_Pin4,SMT standoff M3 D5.5 x 11 (Taobao 655855111684): solder by hand after assembly
+main,C1,180n,C_PPS_Panasonic_ECHU_6041,Panasonic ECHU1H184GX9 PPS 2% (6041): not stocked by JLCPCB; buy from Mouser / DigiKey
+main,C4,180n,C_PPS_Panasonic_ECHU_6041,Panasonic ECHU1H184GX9 PPS 2% (6041): not stocked by JLCPCB; buy from Mouser / DigiKey
+main,C201,180n,C_PPS_Panasonic_ECHU_6041,Panasonic ECHU1H184GX9 PPS 2% (6041): not stocked by JLCPCB; buy from Mouser / DigiKey
+main,C204,180n,C_PPS_Panasonic_ECHU_6041,Panasonic ECHU1H184GX9 PPS 2% (6041): not stocked by JLCPCB; buy from Mouser / DigiKey
+main,IC9,TL072H,SOIC-8_3.9x4.9mm_P1.27mm,TL072HIDR: not stocked by JLCPCB; buy from Mouser / DigiKey (TL072IDR C6962 fits the pads but is the older die)
+main,Q1,PMP5201Y,SOT-363_SC-70-6,Nexperia PNP/PNP matched pair: not stocked by JLCPCB (BCM857BS has another pinout); buy from Mouser / DigiKey
+main,Q4,PMP5201Y,SOT-363_SC-70-6,Nexperia PNP/PNP matched pair: not stocked by JLCPCB (BCM857BS has another pinout); buy from Mouser / DigiKey
+main,Q201,PMP5201Y,SOT-363_SC-70-6,Nexperia PNP/PNP matched pair: not stocked by JLCPCB (BCM857BS has another pinout); buy from Mouser / DigiKey
+main,Q204,PMP5201Y,SOT-363_SC-70-6,Nexperia PNP/PNP matched pair: not stocked by JLCPCB (BCM857BS has another pinout); buy from Mouser / DigiKey
