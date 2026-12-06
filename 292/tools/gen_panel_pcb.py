@@ -297,7 +297,8 @@ if THEME in ("pinch", "ping", "bode"):
 keep = [(x, y, KNOB_R + 2.2) for x, y in KNOBS] + [(x, y, 6.2) for x, y in JACKS] + \
        [(c[1], c[2], c[3] + 2.0) for c in D["cuts"] if c[0] == "c" and c[3] < 3]                 # toggles, LEDs
 NDUST = art_.dust(A, W, H, 140, 292, keep, RULES)
-FIG = art_.build(b, W, H, HOLE, SLOT, A, [(RULES[1], RULES[2])], JACKS)
+RACKCLR = [(x1, y1, x2, y2, art_.RACK_CLEAR) for x1, y1, x2, y2, _ in SLOT]   # rack screw head + washer anywhere along the slot (2026-12-06)
+FIG = art_.build(b, W, H, HOLE, SLOT, A, [(RULES[1], RULES[2])], JACKS, clear=RACKCLR)
 
 # ---- rules ----
 ds.m_MinClearance = mm(.2); ds.m_TrackMinWidth = mm(.2); ds.m_CopperEdgeClearance = mm(.5); ds.m_HoleClearance = mm(.25); ds.m_HoleToHoleMin = mm(.25)

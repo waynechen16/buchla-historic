@@ -5,7 +5,7 @@
   - no parts, no tracks; on the back one solid copper area without a net, between the rails
   - front art in the series style "score" (series/PANEL_STYLE.md): copper shapes without a net, 0.5 mm off every hole,
     slot and the outline; every gold opening on copper; gold >= 0.2 mm wide; silk 0.3 mm off the gold; a gold land under
-    every jack
+    every jack; black mask between gold >= MIN_DAM; no front copper under the rack screw heads (RACK_CLEAR, 2026-12-06)
   - every round hole and rack slot of gen_panel.py, no more
   - every panel part of the main board sits under its hole: 17 jacks, 4 OFFSET pots, 4 mode toggles, 8 mode LEDs, the power lamp
   - ink kept off the holes and slots; every glyph, line and arrow head there; lines wide enough to print
@@ -163,6 +163,20 @@ def _one(ps, i):
 
 thin = [i for i in range(fmask.OutlineCount()) if art_.inflate(_one(fmask, i), -(art_.MIN_GOLD / 2 - .005)).OutlineCount() == 0]
 ok(not thin, f"no gold feature narrower than {art_.MIN_GOLD} mm ({fmask.OutlineCount()} gold shapes, {len(thin)} too thin)")
+dm = art_.inflate(fmask, art_.MIN_DAM / 2 - .01); dm.Simplify(); merged = fmask.OutlineCount() - dm.OutlineCount()   # openings closer than MIN_DAM merge
+isl = []                                                   # black islands inside the gold narrower than MIN_DAM all over (crumbs of mask)
+for i in range(fmask.OutlineCount()):
+    for h in range(fmask.HoleCount(i)):
+        q = pcbnew.SHAPE_POLY_SET(); q.AddOutline(fmask.Hole(i, h))
+        if abs(q.Area()) / 1e12 > 1e-3 and art_.inflate(q, -(art_.MIN_DAM / 2 - .01)).OutlineCount() == 0:
+            isl.append(xy(q.BBox().Centre()))
+ok(merged == 0 and not isl, f"black mask between gold openings >= {art_.MIN_DAM} mm ({fmask.OutlineCount()} openings: {merged} pairs closer, "
+   f"{len(isl)} mask crumbs {[tuple(round(v, 1) for v in z) for z in isl[:3]]})")
+rk = pcbnew.SHAPE_POLY_SET()
+for x, y in RK:
+    rk.BooleanAdd(art_.capsule(x - 1.2, y, x + 1.2, y, art_.RACK_CLEAR - .005))
+rh = pcbnew.SHAPE_POLY_SET(fcu); rh.BooleanIntersection(rk)
+ok(rh.Area() / 1e12 < .001, f"no front copper within {art_.RACK_CLEAR} mm of a rack slot's centre line (screw head and washer) ({rh.Area() / 1e12:.3f} mm2)")
 near = pcbnew.SHAPE_POLY_SET(fsilk); near.BooleanIntersection(art_.inflate(fmask, .3 - .005))
 ok(near.Area() / 1e12 < .001, f"white silkscreen >= 0.3 mm off the gold ({near.Area() / 1e12:.4f} mm2 closer)")
 lands, cov = [], []
