@@ -3,7 +3,8 @@ Geometry and lettering come from tools/gen_panel.py (run it first: it writes pan
 Ink -> F.Silkscreen (filled glyph outlines + rules), holes and fader slots -> Edge.Cuts, a small fab note on B.Silkscreen.
 Back (B.Cu, 2026-11-27): slot lights. Per slot a side-view white LED at each end of the acrylic light guide, both in series with one 10k,
 rail to rail (V+ bus along the top, V- bus along the bottom), fed by a 2x2 SMD socket (2 pins power, 2 NC) that mates header J15 on the main board.
-A V- pour on the back keeps LED light out of the FR4.
+A copper pour on the back (no net since 2026-12-06: it touches no rail, so a jack or nut that wears through the mask shorts nothing) keeps LED light out of the FR4.
+Back silkscreen: corner marks for the six light guides and the JLCPCB order-number spot (JLCJLCJLCJLC).
 Front (2026-12-05, rev C): the series panel style "score" (series/PANEL_STYLE.md): black mask, ENIG, white silk. F.Cu pour without
 a net (grounded through the jack nuts) with tone lines left out, F.Mask openings = gold. 206 theme "confluence": a five-line staff
 from each side (channels 1-3 from the left, 4-6 from the right) meets between faders 3 and 4 and rises as one line towards ALL;
@@ -87,8 +88,8 @@ for x1,y1,x2,y2,w in D["lines"]:                            # rules end flush wi
 FPL="/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 GW,GH,GS,GT=D["guide"]; SW,SL=D["slot"]; CHs=D["ch"]; YF=D["y_fad"]; HX,HY=D["hdr"]
 YT,YB=YF-GH/2,YF+GH/2                                       # guide ends
-LENS=.15                                                    # gap from the LED lens to the guide end face
-BUS_T,BUS_B=23.0,YB+1.55+.65                                # V+ along the top (below the output-jack bodies), V- along the bottom (above the PROGRAM nuts)
+LENS=.35                                                    # gap from the LED lens to the guide end face (0.15 until 2026-12-06: a laser-cut guide 0.2 mm long would press on the LEDs)
+BUS_T,BUS_B=23.0,YB+.9+LENS+1.0                               # V+ along the top (below the output-jack bodies), V- along the bottom (above the PROGRAM nuts)
 TW=.3                                                       # LED current is ~1.7 mA: signal-width tracks
 nets={}
 def net(n):
@@ -163,10 +164,11 @@ xr=[padxy(f,"1")[0] for f in LEDS]+[x for x in CHs]
 vp=[pcbnew.ToMM(t.GetEnd().x)-OFF[0] for t in b.GetTracks() if t.GetNetname()=="V+" and abs(pcbnew.ToMM(t.GetEnd().y)-OFF[1]-BUS_T)<1e-6]
 vm=[pcbnew.ToMM(t.GetEnd().x)-OFF[0] for t in b.GetTracks() if t.GetNetname()=="V-" and abs(pcbnew.ToMM(t.GetEnd().y)-OFF[1]-BUS_B)<1e-6]
 track([(min(vp),BUS_T),(max(vp),BUS_T)],"V+"); track([(min(vm),BUS_B),(max(vm),BUS_B)],"V-")
-# light shield: V- pour over the back between the rails, kept off the toggle nuts that sit under the panel
+# light shield: a pour without a net over the back between the rails, kept off the toggle nuts that sit under the panel.
+# (V- until 2026-12-06: the pour came to 0.55 mm from every jack hole, so a jack shoulder through the mask would short V- to ground.)
 TOG=[(x,y) for x in CHs for y in(88.9,99.9)]
-z=pcbnew.ZONE(b); z.SetNet(net("V-")); z.SetLayer(pcbnew.B_Cu); z.SetLocalClearance(mm(.3)); z.SetMinThickness(mm(.25)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
-z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); z.SetZoneName("light_shield"); o=z.Outline(); o.NewOutline()
+z=pcbnew.ZONE(b); z.SetLayer(pcbnew.B_Cu); z.SetLocalClearance(mm(.3)); z.SetMinThickness(mm(.25)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_NONE)
+z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER); z.SetZoneName("light_shield"); o=z.Outline(); o.NewOutline()
 for x,y in((1.0,11.0),(W-1.0,11.0),(W-1.0,117.5),(1.0,117.5)): q=V(x,y); o.Append(q.x,q.y)
 b.Add(z)
 for i,(x,y) in enumerate(TOG):
@@ -178,6 +180,12 @@ for i,(x,y) in enumerate(TOG):
 def note(s,x,y,size=1.0):
     t=pcbnew.PCB_TEXT(b); t.SetText(s); t.SetPosition(V(x,y)); t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
     t.SetTextSize(pcbnew.VECTOR2I(mm(size),mm(size))); t.SetTextThickness(mm(.15)); b.Add(t)
+note("JLCJLCJLCJLC",W/2,121.7)                              # order number goes here ("Specify a location"), not on the front
+for x in CHs:                                               # light-guide corner marks, 0.15 mm outside the guide, 1.5 mm legs
+    gx,gt,gb=GW/2+.15,YT-.15,YB+.15
+    for sx in(-1,1):
+        for yy,sy in((gt,1),(gb,-1)):
+            seg(x+sx*gx,yy,x+sx*(gx-1.5),yy,pcbnew.B_SilkS,.15); seg(x+sx*gx,yy,x+sx*gx,yy+sy*1.5,pcbnew.B_SilkS,.15)
 note("206 DUAL MIXER PANEL rev C",W/2,123.9); note(f"FR4 {THICK} mm, black mask, ENIG",W/2,126.0)   # bottom rail strip, between the rack holes
 # ---- front art: series style "score" ----
 gp={}
@@ -225,8 +233,8 @@ if THEME=="confluence":
             A.line(pts,"gold")
     staff_in(-1); staff_in(1)
     A.line([(CXc,YC),(CXc,30.2)],"gold")                    # one line on, up towards ALL (it stops below LEVEL)
-    art_.rays(A,CXc,YC,1.6,3.6,2.8); A.dot(CXc,YC,.6)       # a small burst where the channels meet
-    for x in CHs: frame(x); ticks(x)
+    art_.rays(A,CXc,YC,2.2,4.0,3.2); A.dot(CXc,YC,.6)       # a small burst where the channels meet (starts at r 2.2: nearer in, the mask between the rays is < 0.15 mm)
+    for i,x in enumerate(CHs): frame(x); ticks(x,-1 if i<3 else 1)   # ticks face away from the confluence (2026-12-06: fader 3's ran into the burst)
     NOTES=[(14.5,66.5,.6),(27.5,71.0,.45),(55.0,64.0,.5),(66.5,69.5,.55),(43.6,41.0,.45),(5.0,48.0,.4)]; ripple_keep=[(CXc,YC,4.0)]
 elif THEME=="taper":
     art_.ripples(A,CXc,RULES[2]+2,8.0,2.6,24)               # tone: ripples rising from the bottom of the fader field
@@ -259,7 +267,8 @@ for x,y in TOGS: A.ring(x,y,4.4)                            # a ring round every
 for x,y,r in NOTES: A.dot(x,y,r)
 keep=[(x,y,6.2) for x,y in JACKS]+[(x,y,5.2) for x,y in TOGS]+[(x,yy,FR+1.6) for x in CHs for yy in [YF-SL/2+2.5*i for i in range(22)]]+ripple_keep
 NDUST=art_.dust(A,W,H,130,206,keep,RULES)
-FIG=art_.build(b,W,H,HOLES,SLOTS,A,[(RULES[1],RULES[2]),(RULES[2],RULES[4])],JACKS)
+RACKCLR=[(c[1]-c[3]/2+c[4]/2,c[2],c[1]+c[3]/2-c[4]/2,c[2],art_.RACK_CLEAR) for c in D["cuts"] if c[0]=="slot" and c[3]>c[4]]   # rack screw head + washer anywhere along the slot
+FIG=art_.build(b,W,H,HOLES,SLOTS,A,[(RULES[1],RULES[2]),(RULES[2],RULES[4])],JACKS,clear=RACKCLR)
 # ---- rules ----
 ds.m_MinClearance=mm(.2); ds.m_TrackMinWidth=mm(.2); ds.m_CopperEdgeClearance=mm(.5); ds.m_HoleClearance=mm(.25); ds.m_HoleToHoleMin=mm(.25)
 nc=ds.m_NetSettings.GetDefaultNetclass(); nc.SetClearance(mm(.2)); nc.SetTrackWidth(mm(TW))
@@ -271,5 +280,6 @@ t=PCB.read_text(); assert "(stackup" not in t and "\t(setup\n" in t; PCB.write_t
 if not TRIAL: STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
 d=json.loads(PRO.read_text()) if PRO.exists() else {"meta":{"filename":PRO.name,"version":3}}
 d.setdefault("board",{}).setdefault("design_settings",{})["rules"]={"min_clearance":.2,"min_track_width":.2,"min_copper_edge_clearance":.5,"min_hole_clearance":.25,"min_hole_to_hole":.25}
+d["board"]["design_settings"].setdefault("rule_severities",{})["isolated_copper"]="ignore"   # the light shield has no net on purpose (check_panel_pcb.py checks it is the only zone)
 PRO.write_text(json.dumps(d,indent=2)+"\n")
 print(f"wrote {PCB.name}: {W} x {H} mm, {THICK} mm, {len(D['cuts'])} cut-outs, {glyphs} glyphs, {len(D['lines'])} rules, {len(LEDS)} slot LEDs; front copper {FIG['copper_mm2']:.0f} mm2, gold {FIG['gold_mm2']:.0f} mm2, tone {FIG['tone_mm2']:.0f} mm2, {NDUST} dust dots")

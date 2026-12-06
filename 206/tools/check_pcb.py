@@ -95,6 +95,17 @@ def side(a,bs,lim):
 L1,m1=side(r"/SUMB",re.compile(r"/OUTALL"),1.0); ok(L1<=1,f"SUMB beside OUTALL with < 1.0 mm gap: {L1:.1f} mm (min gap {m1:.2f})")
 L2,m2=side(r"Net-\(SWM\d-A\)",loud,.7); ok(L2<=1,f"MS beside audio/supply tracks with < 0.7 mm gap: {L2:.1f} mm (min gap {m2:.2f})")
 L3,m3=side(r"/SUM[ABC]|/MONSUM",re.compile(r"/V[-+]"),.6); ok(L3<=0,f"summing nodes beside V+/V- with < 0.6 mm gap: {L3:.1f} mm (min gap {m3:.2f})")
+SP=[p for f in F.values() for p in f.Pads() if p.GetNetname() in("/V+","/V-")]; sv=[]; smin=9   # vias too (2026-12-06, Gemini M7: a SUMA via 0.39 mm from C13)
+for t in T:
+    if not re.fullmatch(r"/SUM[ABC]|/MONSUM",t.GetNetname()): continue
+    for p in SP:
+        for L in(pcbnew.F_Cu,pcbnew.B_Cu):
+            if not(t.IsOnLayer(L) and p.IsOnLayer(L)): continue
+            a_,c_=t.GetEffectiveShape(L),p.GetEffectiveShape(L)
+            if a_.Collide(c_,pcbnew.FromMM(.8)):
+                d_=next(k/100 for k in range(0,81) if a_.Collide(c_,pcbnew.FromMM(k/100))); smin=min(smin,d_)
+                if d_<.59: sv.append((t.GetNetname(),"via" if t.Type()==pcbnew.PCB_VIA_T else "track",p.GetParentFootprint().GetReference()+"."+p.GetNumber(),d_))
+ok(not sv,f"summing-node tracks and vias >= 0.6 mm from V+/V- pads (min {smin:.2f}) {sv[:3]}")
 agv=[t.GetPosition() for t in T if t.Type()==pcbnew.PCB_VIA_T and t.GetNetname()=="AGND"]
 sl=[]
 for z in b.Zones():

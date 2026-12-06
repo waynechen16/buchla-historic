@@ -4,7 +4,8 @@ ink kept off the holes, DRC clean. Slot lights (2026-11-27): copper and parts on
 each slot is one LED-LED-10k string from V+ to V-, the socket mates J15 on the main board, back copper clear of the nuts and rails.
 Front (2026-12-05): series panel style "score" (series/PANEL_STYLE.md): front copper shapes without a net, 0.5 mm off every hole,
 slot and the outline; every gold opening on copper; gold >= 0.2 mm wide; silk 0.3 mm off the gold; a gold land under every
-jack nut; black mask, white silkscreen, ENIG."""
+jack nut; black mask, white silkscreen, ENIG. 2026-12-06 (Gemini layout review): mask dams between gold >= MIN_DAM, no front copper
+under the rack screw heads, light shield without a net, LED lens 0.25-0.45 mm off the guide, JLCPCB order-number spot on the back."""
 import hashlib, json, math, pathlib, subprocess, sys, tempfile
 import pcbnew
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]/"series"))
@@ -77,13 +78,13 @@ def lens(f):
     far=[z for z in q if math.dist(z,c)>.95]; return (sum(z[0] for z in far)/len(far),sum(z[1] for z in far)/len(far))
 for i,x in enumerate(CH):
     t,u=FPS[f"PD{i+1}"],FPS[f"PD{i+7}"]; lt,lu=lens(t),lens(u)
-    if not(abs(lt[0]-x)<.01 and 0<YT-lt[1]<.3 and lt[1]>xy(t.GetPosition())[1]): e.append(f"PD{i+1}")
-    if not(abs(lu[0]-x)<.01 and 0<lu[1]-YB<.3 and lu[1]<xy(u.GetPosition())[1]): e.append(f"PD{i+7}")
+    if not(abs(lt[0]-x)<.01 and .25<YT-lt[1]<.45 and lt[1]>xy(t.GetPosition())[1]): e.append(f"PD{i+1}")
+    if not(abs(lu[0]-x)<.01 and .25<lu[1]-YB<.45 and lu[1]<xy(u.GetPosition())[1]): e.append(f"PD{i+7}")
     nn=lambda f,k:f.FindPadByNumber(k).GetNetname(); r=FPS[f"PR{i+1}"]
     chain={nn(r,"1"),nn(r,"2")}=={"V+",nn(t,"2")} and nn(t,"1")==nn(u,"2") and nn(u,"1")=="V-" and len({nn(t,"2"),nn(t,"1"),"V+","V-"})==4
     if not chain: e.append(f"string {i+1}")
     if r.GetValue()!="10k": e.append(f"PR{i+1} value")
-ok(not e,f"12 side-view LEDs, lens 0-0.3 mm off the guide ends ({YT:.2f} / {YB:.2f}) and facing them; 6 strings V+ - 10k - LED - LED - V- {e}")
+ok(not e,f"12 side-view LEDs, lens 0.25-0.45 mm off the guide ends ({YT:.2f} / {YB:.2f}) and facing them; 6 strings V+ - 10k - LED - LED - V- {e}")
 NUT=[(x,y,4.0) for x in CH for y in(YP,YM)]; B0,B1=g["BOARD"]
 cu=[]
 for t in b.GetTracks():
@@ -99,7 +100,11 @@ for z in zb:
         o=fp_.Outline(k); cu+= [(xy(o.CPoint(j)),0) for j in range(o.PointCount())]
 nm=min(math.dist(q,c[:2])-c[2]-w for q,w in cu for c in NUT); rl=[q for q,w in cu if q[1]-w<B0 or q[1]+w>B1]
 ok(nm>=.4 and not rl,f"back copper >= 0.4 mm from the toggle nuts under the panel (min {nm:.2f}) and off the rails (y {B0}-{B1}) {rl[:2]}")
-area=sum(z.GetFilledArea()/1e12 for z in zb); ok(len(zb)==1 and zb[0].GetNetname()=="V-" and area>4000,f"V- light shield on the back: {area:.0f} mm2")
+area=sum(z.GetFilledArea()/1e12 for z in zb); ok(len(zb)==1 and zb[0].GetNetCode()==0 and area>4000,f"light shield on the back without a net (a jack or nut through the mask shorts no rail): {area:.0f} mm2")
+bs=[d for d in b.GetDrawings() if d.GetLayer()==pcbnew.B_SilkS]
+ok(any(isinstance(d,pcbnew.PCB_TEXT) and d.GetText()=="JLCJLCJLCJLC" for d in bs),"JLCPCB order-number spot (JLCJLCJLCJLC) on the back silkscreen")
+gm=[d for d in bs if isinstance(d,pcbnew.PCB_SHAPE) and d.GetShape()==pcbnew.SHAPE_T_SEGMENT]
+ok(len(gm)==6*8,f"light-guide corner marks on the back: {len(gm)} strokes (48 expected)")
 # --- ink ---
 S=[d for d in b.GetDrawings() if d.GetLayer()==pcbnew.F_SilkS]
 pts=[]
@@ -136,6 +141,17 @@ ok(fmask.OutlineCount() and bare.Area()/1e12<.01,f"every gold opening lies on co
 def _one(ps,i): q=pcbnew.SHAPE_POLY_SET(); q.AddOutline(ps.Outline(i)); return q
 thin=[i for i in range(fmask.OutlineCount()) if art_.inflate(_one(fmask,i),-(art_.MIN_GOLD/2-.005)).OutlineCount()==0]
 ok(not thin,f"no gold feature narrower than {art_.MIN_GOLD} mm ({fmask.OutlineCount()} gold shapes, {len(thin)} too thin)")
+dm=art_.inflate(fmask,art_.MIN_DAM/2-.01); dm.Simplify(); merged=fmask.OutlineCount()-dm.OutlineCount()   # two openings closer than MIN_DAM merge
+isl=[]                                                     # black islands inside the gold narrower than MIN_DAM all over (crumbs of mask)
+for i in range(fmask.OutlineCount()):
+    for h in range(fmask.HoleCount(i)):
+        q=pcbnew.SHAPE_POLY_SET(); q.AddOutline(fmask.Hole(i,h))
+        if abs(q.Area())/1e12>1e-3 and art_.inflate(q,-(art_.MIN_DAM/2-.01)).OutlineCount()==0: isl.append(xy(q.BBox().Centre()))
+ok(merged==0 and not isl,f"black mask between gold openings >= {art_.MIN_DAM} mm ({fmask.OutlineCount()} openings: {merged} pairs closer, {len(isl)} mask crumbs {[tuple(round(v,1) for v in z) for z in isl[:3]]})")
+rk=pcbnew.SHAPE_POLY_SET()
+for x,y in RK: rk.BooleanAdd(art_.capsule(x-1.2,y,x+1.2,y,art_.RACK_CLEAR-.005))
+rh=pcbnew.SHAPE_POLY_SET(fcu); rh.BooleanIntersection(rk)
+ok(rh.Area()/1e12<.001,f"no front copper within {art_.RACK_CLEAR} mm of a rack slot's centre line (screw head and washer) ({rh.Area()/1e12:.3f} mm2)")
 near=pcbnew.SHAPE_POLY_SET(fsilk); near.BooleanIntersection(art_.inflate(fmask,.3-.005))
 ok(near.Area()/1e12<.001,f"white silkscreen >= 0.3 mm off the gold ({near.Area()/1e12:.4f} mm2 closer)")
 cov=[]

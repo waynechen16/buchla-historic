@@ -180,13 +180,22 @@ def silk():
                     if free(l,bb) and not(strict and l==B and any(hit(bb,q) for q in crt)): best=(d,ang,t.GetPosition())
         if best: t.SetTextAngle(pcbnew.EDA_ANGLE(best[1],pcbnew.DEGREES_T)); t.SetPosition(best[2]); boxes[l].append(R(t.GetBoundingBox(),.05))
         return best is not None
+    def nearer(t,own):
+        """True when the label's centre is closer to another back part's courtyard than to its own"""
+        q=t.GetBoundingBox().GetCenter(); x,y=pcbnew.ToMM(q.x),pcbnew.ToMM(q.y)
+        def d(f):
+            r=R(f.GetCourtyard(pcbnew.B_CrtYd).BBox()); return math.hypot(max(r[0]-x,0,x-r[2]),max(r[1]-y,0,y-r[3]))
+        return any(d(f)<d(own) for f in FP.values() if f.IsFlipped() and f is not own)
+    PRE={f"R{n}" for n in range(1,7)}                     # the 68k row at U1D: one group label "R1-R6" under it (LABELS), no label each (2026-12-06, Gemini m4)
     miss=[]; small=[]; under=[]
     for fp in sorted(FP.values(),key=lambda f:(f.GetReference() not in("R31","R39","C14"),-f.GetPadCount())):   # R31/R39 sit in the densest row: label them first
         t=fp.Reference(); l=B if fp.IsFlipped() else pcbnew.F_SilkS; t.SetLayer(l); t.SetTextThickness(mm(.12)); t.SetKeepUpright(True); fp.Value().SetVisible(False)
+        if fp.GetReference() in PRE: t.SetVisible(False); continue
         cc=fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd).BBox(); c=cc.GetCenter(); hw,hh=cc.GetWidth()/2,cc.GetHeight()/2
         for size,strict,lim in((sz,True,2.6),(sz,True,4.5),(sz,False,1.6)):   # KiCad's default minimum text height is 0.8 mm
             t.SetTextSize(pcbnew.VECTOR2I(mm(size),mm(size))); t.SetTextThickness(mm(.12 if size>.7 else .1))
             if spot(t,l,c,hw,hh,strict or l!=B,lim):
+                if lim>3 and l==B and nearer(t,fp): boxes[l].pop(); continue     # a far label must not read as another part's (R3 sat by R38: Gemini m4)
                 if lim>3: small.append(fp.GetReference())
                 if not strict and l==B: under.append(fp.GetReference())
                 break
@@ -197,7 +206,7 @@ def silk():
         if not spot(t,B,cc.GetCenter(),cc.GetWidth()/2,cc.GetHeight()/2,True): miss.append(r_+" name")
     print("silk: far from its part",small or "none","| under a part body",under or "none")
     print("no room for silk reference:",miss or "none")
-LABELS=[("206 DUAL MIXER",CX,112.4,.8),("rev C",CX,114.5,.8),("+12V",CX,84.35,.8),("-12V  RED STRIPE",CX,108.4,.8)]+[(s,45.2,y,.8) for s,y in(("MON L",69.1),("GND",66.6),("MON R",64.0),("LOW Z",61.5))]
+LABELS=[("206 DUAL MIXER",CX,112.4,.8),("rev C",CX,114.5,.8),("+12V",CX,84.35,.8),("-12V  RED STRIPE",CX,108.4,.8)]+[(s,45.2,y,.8) for s,y in(("MON L",69.1),("GND",66.6),("MON R",64.0),("LOW Z",61.5))]+[("R1-R6",31.5,57.3,.8)]   # left of the 68k row, which runs R1 to R6 left to right
 def board_save():
     pcbnew.SaveBoard(str(PCB),b); STAMP.write_text(hashlib.sha256(PCB.read_bytes()).hexdigest())
 if "--place-only" in sys.argv: board_save(); sys.exit()
@@ -207,7 +216,8 @@ subprocess.run(["clang++","-O2","-std=c++17","-isysroot",sdk,f"-I{sdk}/usr/inclu
 N=J["nets"]; idx={n:i for i,n in enumerate(N)}; skip=lambda n:n.startswith("unconnected-")
 kz=[(x,y,2.3) for x,y in H]+[(x,YO,1.55) for x in OX]+[(x,YI,1.55) for x in CH]   # screw heads, jack centre keepouts
 o=[f"{X0} {Y0} {X1} {Y1}",str(len(kz))]+[f"{x} {y} {r}" for x,y,r in kz]+[str(len(N))]
-o+= [f"{int(n in WIDE)} {1 if n in J['quiet'] else 2 if n in J['loud'] else 0} {2 if skip(n) else 1 if n=='AGND' else 0} {int(n in J['hard'])}" for n in N]
+SUMN=[n for n in N if re.fullmatch(r"/SUM[ABC]|/MONSUM",n)]   # hard 2: summing-node copper and vias >= 0.6 mm from supply pads (2026-12-06, Gemini M7)
+o+= [f"{int(n in WIDE)} {1 if n in J['quiet'] else 2 if n in J['loud'] else 0} {2 if skip(n) else 1 if n=='AGND' else 0} {1 if n in J['hard'] else 2 if n in SUMN else 0}" for n in N]
 o+= [str(len(J["pads"]))]+[f"{idx.get(p['net'],-1)} {p['x']:.4f} {p['y']:.4f} {p['w']:.4f} {p['h']:.4f} {int(p['round'])} {int(p['f'])}" for p in J["pads"]]
 fr=[(x-4.7,YF-30,x+4.7,YF+30) for x in CH]+[(x-2.6,y-4.1,x+2.6,y+4.1) for x in CH for y in(YP,YM)]      # metal bodies on the front
 o+= [str(len(fr))]+[" ".join(f"{v:.3f}" for v in a) for a in fr]
@@ -218,6 +228,7 @@ CB=[(x-1.75-.2,95.7-.2,x+1.75+.2,102.9+.2) for x in (P[f"C{n}"][0] for n in rang
 QK=0.8                                                       # MS copper >= 0.8 mm from loud and supply pads
 pi={(p["ref"],p["num"]):i for i,p in enumerate(J["pads"])}
 LT=[(idx["/V+"],pi[("U1","4")],pi[("C13","1")])]     # V+ reaches C13 before U1 pin 4 (C14 is boxed in by pads; V- keeps the plain route)
+LT+= [(idx["/V+"],pi[("J15","3")],pi[("C11","1")]),(idx["/V-"],pi[("J15","1")],pi[("C12","2")])]   # slot-light feed: its own branch from the bulk caps (2026-12-06, Gemini M2), not in series with U1
 o+= [str(KM),str(len(ST))]+[" ".join(map(str,a)) for a in ST]+[str(len(CB))]+[" ".join(f"{v:.3f}" for v in a) for a in CB]+[str(QK),str(len(LT))]+[" ".join(map(str,t)) for t in LT]
 import os
 AG=float(os.environ.get("AG","0.9")); SG=float(os.environ.get("SG","0.6")); PW=float(os.environ.get("PW","4"))   # keep-apart: edge gap (mm) and cost per 0.1 mm cell inside it; PW 6 -> 4 (rev C, 2x2 J15 by PROGRAM 1): 6 leaves 16 conflicts, 4 routes clean
