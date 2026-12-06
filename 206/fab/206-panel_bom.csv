@@ -1,4 +1,3 @@
 Comment,Designator,Footprint,JLCPCB Part #,Quantity,Note
-MHS190WDT-C1 (MEIHUA) side-view white 1.6x0.6,"PD1,PD2,PD3,PD4,PD5,PD6,PD7,PD8,PD9,PD10,PD11,PD12",LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,C409795,12,lens height and pad layout vs the APA1606 footprint: check the datasheet
 "XDM254-2-02-S-8.5-G0 2x2 female 2.54 SMD, 8.5 mm",PJ1,PinSocket_2x02_P2.54mm_Vertical_SMD,C19268771,1,
 10k 1% 0805,"PR1,PR2,PR3,PR4,PR5,PR6",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,C17414,6,

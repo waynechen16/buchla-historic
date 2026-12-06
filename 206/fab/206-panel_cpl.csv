@@ -1,16 +1,4 @@
 Designator,Mid X,Mid Y,Layer,Rotation
-PD1,60.3000mm,-55.4500mm,Bottom,180
-PD2,71.8000mm,-55.4500mm,Bottom,180
-PD3,83.3000mm,-55.4500mm,Bottom,180
-PD4,97.6000mm,-55.4500mm,Bottom,180
-PD5,109.1000mm,-55.4500mm,Bottom,180
-PD6,120.6000mm,-55.4500mm,Bottom,180
-PD7,60.3000mm,-113.1500mm,Bottom,0
-PD8,71.8000mm,-113.1500mm,Bottom,0
-PD9,83.3000mm,-113.1500mm,Bottom,0
-PD10,97.6000mm,-113.1500mm,Bottom,0
-PD11,109.1000mm,-113.1500mm,Bottom,0
-PD12,120.6000mm,-113.1500mm,Bottom,0
 PJ1,53.1700mm,-120.7700mm,Bottom,90
 PR1,64.0500mm,-55.4500mm,Bottom,180
 PR2,75.5500mm,-55.4500mm,Bottom,180

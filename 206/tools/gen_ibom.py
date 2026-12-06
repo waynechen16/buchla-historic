@@ -28,6 +28,8 @@ CART = {"main": None, "panel": None}
 ORDER = 5                                      # boards per order, for the estimate (as gen_jlc_smt.py BOARDS)
 # on the JLCPCB BOM but left unselected in the order on purpose (fitted by hand)
 UNSELECTED = set()
+# parts with a known source, written into "Sourced website" (the page can still change them)
+SOURCED = {f"PD{i}": "https://item.taobao.com/item.htm?id=732322020518" for i in range(1, 13)}   # XINGLIGHT XL-1606UWC white, 50 pcs (2026-12-06)
 
 which = sys.argv[1:] or list(BOARDS)
 if bad := [w for w in which if w not in BOARDS]:
@@ -149,7 +151,7 @@ with tempfile.TemporaryDirectory() as d:
             ET.SubElement(fields, "field", name="JLCPCB Quote").text = quote.get(c.get("ref"), "") if j else ""
             ET.SubElement(fields, "field", name="Unit price").text = unit.get(c.get("ref"), "") if j else ""
             ET.SubElement(fields, "field", name="Total").text = ""          # filled on the page: Unit price x Quantity
-            ET.SubElement(fields, "field", name="Sourced website").text = ""
+            ET.SubElement(fields, "field", name="Sourced website").text = SOURCED.get(c.get("ref"), "")
         xml = d / f"{board}.xml"; tree.write(xml, encoding="utf-8", xml_declaration=True)
         name = f"206_{board}_ibom"
         r = subprocess.run([sys.executable, str(p / "generate_interactive_bom.py"), "--no-browser", "--dest-dir", str(out), "--name-format", name,

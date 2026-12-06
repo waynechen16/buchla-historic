@@ -4459,6 +4459,8 @@ window.matchMedia("print").addListener(resizeAll);
         if (col.onlyEmpty && td.textContent.trim()) return;      // a JLCPCB price: fixed
         var refs = tr.children[ri].textContent.split(",").map(function (s) { return s.trim(); });
         var vals = Array.from(new Set(refs.map(function (r) { return w[r] || ""; }))).filter(Boolean);
+        // nothing typed on the page: keep what the generator wrote (gen_ibom.py SOURCED)
+        if (!vals.length && !col.onlyEmpty && td.textContent.trim()) vals = [td.textContent.trim()];
         td.classList.add(col.css);
         show(col, td, refs, vals.join("\n"));
       });

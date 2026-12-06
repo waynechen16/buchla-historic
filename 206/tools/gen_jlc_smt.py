@@ -3,7 +3,8 @@
 
   fab/206-main_bom.csv, _cpl.csv     main board (every SMD part on the bottom)
   fab/206-panel_bom.csv, _cpl.csv    faceplate (the slot lights on its back)
-  fab/206_handfit.csv                SMD parts kept off the JLCPCB files on purpose (bought and fitted by hand)
+  fab/206_handfit.csv                SMD parts kept off the JLCPCB files on purpose (bought and fitted by hand:
+                                     the slot-light LEDs PD1-PD12, 2026-12-06)
   docs/bom/206_<board>_jlc_estimate.csv  catalogue price for the order (BOARDS boards), read from the local copy of
                                      the JLCPCB parts database; gen_ibom.py shows it until a real cart is read into
                                      docs/bom/206_<board>_jlc_quote.csv (same columns as 258's)
@@ -39,9 +40,9 @@ LCSC = {
     ("10u", "CP_Elec_5x5.4"): ("C445058", "10uF 35V 5x5.4 electrolytic (UWT1V100MCL1GB)", ""),
     ("B5819W", "D_SOD-123"): ("C8598", "B5819W SL", ""),
     ("TL074H", "SOIC-14_3.9x8.7mm_P1.27mm"): ("C2878713", "TL074HIDR (TI)", "not TL074 / TL074C"),
-    # faceplate back
+    # faceplate back (the LED line is the fallback if JLCPCB should fit them: PD1-PD12 are on HAND since 2026-12-06)
     ("white side-view", "LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"):
-        ("C409795", "MHS190WDT-C1 (MEIHUA) side-view white 1.6x0.6", "lens height and pad layout vs the APA1606 footprint: check the datasheet"),
+        ("C965866", "XL-1606UWC (XINGLIGHT) side-view white 1.7x0.6x1.1", "flat front face: 0.6 mm further from the guide than the APA1606 lens"),
     ("2x2 socket", "PinSocket_2x02_P2.54mm_Vertical_SMD"): ("C19268771", "XDM254-2-02-S-8.5-G0 2x2 female 2.54 SMD, 8.5 mm", ""),
 }
 # rotation correction per KiCad footprint (degrees added after the bottom mirror)
@@ -50,7 +51,8 @@ ROT = {
     # 0: R / C 0805 1206, CP_Elec_5x5.4 (pad 1 = +), D_SOD-123 (pad 1 = cathode on both), the 2x2 socket (symmetric);
     # the side-view LED is NOT measured: check its lens faces the slot in the preview
 }
-HAND = {}                                      # ref -> why it is fitted by hand (none so far)
+# ref -> why it is fitted by hand (taken off the JLCPCB BOM / CPL, listed in fab/206_handfit.csv)
+HAND = {f"PD{i}": "XINGLIGHT XL-1606UWC white side-view bought on Taobao (2026-12-06), fitted by hand" for i in range(1, 13)}
 
 
 def main():
@@ -99,6 +101,7 @@ def main():
     with open(OUT / "206_handfit.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Board", "Designator", "Value", "Footprint", "Why it is not on the JLCPCB files"])
+        hand.sort(key=lambda h: (h[0], key(h[1])))
         w.writerows(hand)
     print("fab/206_handfit.csv:", [h[1] for h in hand])
     if not DB.exists():
