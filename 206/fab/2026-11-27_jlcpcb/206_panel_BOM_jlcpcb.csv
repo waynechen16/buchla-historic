@@ -1,4 +1,0 @@
-Comment,Designator,Footprint,JLCPCB Part #,Qty,Spec,MPN
-white side-view,"PD1,PD2,PD3,PD4,PD5,PD6,PD7,PD8,PD9,PD10,PD11,PD12",LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,,12,"white right-angle LED 1.6x0.6x1.2 (Kingbright APA1606 footprint), lens 0.6 mm high",
-2x2 socket,PJ1,PinSocket_2x02_P2.54mm_Vertical_SMD,,1,"2x2 female socket 2.54 mm, SMD, standard 8.5 mm body (mates J15 fitted from the board back: 5.9 mm of pin above the board, 4.4 mm engaged); pins 2/4 NC",
-10k,"PR1,PR2,PR3,PR4,PR5,PR6",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,6,1% 0805,

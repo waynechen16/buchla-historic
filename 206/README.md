@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="docs/SPEC.md">Spec</a> ·
-  <a href="docs/bom/206_ibom.html">Interactive BOM</a> ·
+  <a href="docs/bom/206_main_ibom.html">Interactive BOM</a> ·
   <a href="kicad/206_schematic.pdf">Schematic PDF</a> ·
   <a href="docs/reviews/">Design reviews</a>
 </p>
@@ -97,7 +97,8 @@ Every departure from the original schematic is recorded in [SPEC §2 and §5](do
 | Main PCB | [kicad/206.kicad_pcb](kicad/206.kicad_pcb) (2 layers, 80 × 108.8 mm) | `gen_pcb.py` + `route.cpp` → `check_pcb.py` |
 | PCB faceplate | [kicad/206-panel.kicad_pcb](kicad/206-panel.kicad_pcb) (slot lights on the back) | `gen_panel.py` → `gen_panel_pcb.py` → `check_panel_pcb.py` |
 | Light guide | [panel/206_light_guide.dxf](panel/206_light_guide.dxf), [SVG](panel/206_light_guide.svg) (laser-cut acrylic, ×6) | `gen_panel.py` |
-| BOM | [interactive HTML](docs/bom/206_ibom.html), [main board CSV](docs/206_bom.csv), [faceplate CSV](docs/206_panel_bom.csv), [hardware](docs/206_hardware.csv) | `gen_ibom.py`, `gen_bom.py` |
+| BOM | interactive HTML ([main board](docs/bom/206_main_ibom.html), [faceplate](docs/bom/206_panel_ibom.html)), [main board CSV](docs/206_bom.csv), [faceplate CSV](docs/206_panel_bom.csv), [hardware](docs/206_hardware.csv) | `gen_ibom.py`, `gen_bom.py` |
+| JLCPCB package | [fab/](fab/README_訂單說明.md): Gerber zips, SMT BOM + CPL with LCSC part numbers, order options | `gen_fab.py`, `gen_jlc_smt.py` |
 | Board images | [front copper](docs/pcb/206_copper_front.png), [back copper](docs/pcb/206_copper_back.png), [top](docs/pcb/206_top.png), [bottom](docs/pcb/206_bottom.png) | KiCad export |
 | Reviews | [Gemini, circuit](docs/reviews/2026-11-25_gemini.md), [Gemini, PCB](docs/reviews/2026-11-26_gemini_pcb.md), [SI/PI](docs/reviews/2026-11-26_si_pi.md), [SC-208N fader study](docs/reviews/2026-11-27_fader_sc208n.md), [fader LED bar study](docs/reviews/2026-11-27_fader_led_bar.md), [slot backlight study](docs/reviews/2026-11-27_slot_backlight.md) | — |
 
@@ -121,7 +122,7 @@ The PCB tools need KiCad's bundled Python:
 
 ```bash
 KPY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
-"$KPY" 206/tools/check_pcb.py && "$KPY" 206/tools/check_panel_pcb.py && "$KPY" 206/tools/gen_ibom.py && "$KPY" 206/tools/gen_bom.py
+"$KPY" 206/tools/check_pcb.py && "$KPY" 206/tools/check_panel_pcb.py && "$KPY" 206/tools/gen_jlc_smt.py && "$KPY" 206/tools/gen_ibom.py && "$KPY" 206/tools/gen_bom.py && python3 -I 206/tools/gen_fab.py
 ```
 
 All five checks must print `RESULT: ALL PASS`.
