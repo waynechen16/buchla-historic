@@ -322,7 +322,8 @@ if THEME != "quiet":
 keep = [(x, y, DOTR + .9) for x, y in KNOBS] + [(x, y, SMALL + 1.4) for x, y in SMALLK] + [(x, y, 6.4) for x, y in JACKS] + \
        [(c[1], c[2], c[3] + 2.0) for c in D["cuts"] if c[0] == "c" and c[3] < 3.5]          # switches, toggles, light pipes
 NDUST = art_.dust(A, W, H, 150, 281, keep, RULES)
-FIG = art_.build(b, W, H, HOLE, SLOT, A, [(RULES[0], RULES[-1])], JACKS)
+RACKCLR = [(x1, y1, x2, y2, art_.RACK_CLEAR) for x1, y1, x2, y2, _ in SLOT]   # rack screw head + washer anywhere along the slot (2026-12-06)
+FIG = art_.build(b, W, H, HOLE, SLOT, A, [(RULES[0], RULES[-1])], JACKS, clear=RACKCLR)
 
 # ---- rules ----
 ds.m_MinClearance = mm(.2); ds.m_TrackMinWidth = mm(.2); ds.m_CopperEdgeClearance = mm(.5); ds.m_HoleClearance = mm(.25); ds.m_HoleToHoleMin = mm(.25)

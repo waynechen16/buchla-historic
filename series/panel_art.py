@@ -29,6 +29,10 @@ MASK_IN = .1           # a mask opening stays this far inside the copper: the go
 HALO = .35             # no gold and no tone line within this of the silkscreen (letters stay clean, silk never on gold)
 MIN_GOLD = .2          # thinnest gold feature the board house prints reliably
 SLIVER = .2            # copper narrower than this (wedges between crossing tone lines) is removed: no "copper sliver"
+MIN_DAM = .15          # black mask between two gold openings at least this wide (2026-12-06): a narrower mask dam flakes off
+                       # (non-green mask is the weak case), so gaps under it are closed on purpose instead of by the board house
+RACK_CLEAR = 3.5       # no front copper within this of a rack slot's centre line: an M3 head (5.5) or washer (7) pressing on the mask
+                       # would wear through to the copper and tie the module ground to the case (2026-12-06; pass clear= to build)
 
 
 def V(x, y):
@@ -153,9 +157,10 @@ def silk_polys(board, layer=pcbnew.F_SilkS):
     return p
 
 
-def build(board, W, H, holes, slots, art, bands, lands):
+def build(board, W, H, holes, slots, art, bands, lands, clear=()):
     """front copper and mask for a panel. holes [(x, y, r)], slots [(x1, y1, x2, y2, r)] (both cut through), art an Art(),
-    bands [(y0, y1)] where banded art may go, lands [(x, y)] jack nuts. The silkscreen must be on the board already.
+    bands [(y0, y1)] where banded art may go, lands [(x, y)] jack nuts, clear [(x1, y1, x2, y2, r)] capsules kept free of copper
+    (rack screw heads). The silkscreen must be on the board already.
     Adds filled F.Cu shapes (no net) and filled F.Mask shapes (the openings), one per outline; returns figures for the report."""
     silk = silk_polys(board)
     keep = silk if silk.OutlineCount() else pcbnew.SHAPE_POLY_SET()
@@ -182,6 +187,8 @@ def build(board, W, H, holes, slots, art, bands, lands):
         cut.BooleanAdd(circle(x, y, r + COPPER_EDGE))
     for x1, y1, x2, y2, r in slots:
         cut.BooleanAdd(capsule(x1, y1, x2, y2, r + COPPER_EDGE))
+    for x1, y1, x2, y2, r in clear:
+        cut.BooleanAdd(capsule(x1, y1, x2, y2, r))
     if keep.OutlineCount():
         tone.BooleanSubtract(keep); gold.BooleanSubtract(keep)
     cu = rect(COPPER_EDGE, COPPER_EDGE, W - COPPER_EDGE, H - COPPER_EDGE)
@@ -195,6 +202,18 @@ def build(board, W, H, holes, slots, art, bands, lands):
     # drop slivers thinner than the board house prints
     thin = inflate(inflate(gold, -MIN_GOLD / 2), MIN_GOLD / 2)
     gold.BooleanIntersection(thin)
+    # then close mask dams narrower than MIN_DAM (gold lines that nearly touch merge here, not at random in the board house)
+    gold = inflate(inflate(gold, MIN_DAM / 2), -MIN_DAM / 2)
+    gold.BooleanIntersection(inner)
+    gold.Simplify()
+    keep_ = pcbnew.SHAPE_POLY_SET()                        # the clip can leave specks of a few square microns: drop them
+    for i in range(gold.OutlineCount()):
+        one = pcbnew.SHAPE_POLY_SET(); one.AddOutline(gold.Outline(i))
+        for h in range(gold.HoleCount(i)):
+            one.AddHole(gold.Hole(i, h))
+        if one.Area() / 1e12 > .01:
+            keep_.BooleanAdd(one)
+    gold = keep_
     areas = (cu.Area() / 1e12, gold.Area() / 1e12, tone_cut.Area() / 1e12)
     n = {}
     for p, layer in ((cu, pcbnew.F_Cu), (gold, pcbnew.F_Mask)):
