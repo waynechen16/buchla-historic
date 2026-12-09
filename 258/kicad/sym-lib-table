@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "258")(type "KiCad")(uri "${KIPRJMOD}/258.kicad_sym")(options "")(descr "258 project symbols"))
+)

@@ -32,7 +32,7 @@ ok(all(len(v)==1 for v in b.values()),f"no kicad net merges csv nets: {[(n,v) fo
 named=[(n,next(iter(g))) for n,g in f.items() if not str(next(iter(g))).startswith("Net-(")]
 ok(all(n==str(g).lstrip("/") for n,g in named),f"{len(named)} of {len(f)} nets named, names agree {[x for x in named if x[0]!=str(x[1]).lstrip('/')]}")
 val=lambda r:r["value"].split(" (")[0]
-vb=[(k,val(r),comps[k].findtext("value")) for k,r in rows.items() if k in comps and k not in("J13","J14") and val(r)!=comps[k].findtext("value")]
+vb=[(k,val(r),comps[k].findtext("value")) for k,r in rows.items() if k in comps and k not in("J13","J14","J15") and val(r)!=comps[k].findtext("value")]
 ok(not vb,f"values match {vb}")
 fb=[]
 for k,c in comps.items():

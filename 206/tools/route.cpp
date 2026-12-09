@@ -13,7 +13,7 @@ double X0,Y0,X1,Y1; int NX,NY,NC;
 struct Pad{int net;double x,y,w,h;int rnd,f;int cx,cy;}; struct Net{int cls,grp,mode,hard;vector<int> pads;vector<pair<int,int>> late;vector<int> avoid;vector<pair<int,double>> apart;};
 struct Seg{int l,c;}; struct Route{vector<vector<int>> paths;vector<int> vias;bool ok=false;};   // path = node ids l*NC+c in order
 vector<Pad> P; vector<Net> N; vector<Route> R;
-vector<int> own[2][2]; vector<uint8_t> novia,nogo,pz; vector<uint16_t> occ[2][2],halo[3]; vector<float> hist[2],base[2]; vector<uint8_t> shal[3]; vector<uint8_t> fb[2],qno[2],qv,avm,pm[2]; float PW=6.f;  // fb: no F copper (metal bodies, ground bridges); qno/qv: no MS track/via; avm: late pads
+vector<int> own[2][2]; vector<uint8_t> novia,nogo,pz; vector<uint16_t> occ[2][2],halo[3]; vector<float> hist[2],base[2]; vector<uint8_t> shal[3]; vector<uint8_t> fb[2],qno[2],qv,qno2[2],qv2,avm,pm[2]; float PW=6.f;  // fb: no F copper (metal bodies, ground bridges); qno/qv: no MS track/via; avm: late pads
 inline int id(int x,int y){return y*NX+x;}
 double dist(const Pad&p,double x,double y){ if(p.rnd) return max(0.0,hypot(x-p.x,y-p.y)-p.w/2); double dx=max(0.0,fabs(x-p.x)-p.w/2),dy=max(0.0,fabs(y-p.y)-p.h/2); return hypot(dx,dy);}
 template<class F> void around(double x,double y,double rx,double ry,F f){int a=max(0,(int)floor((x-rx-X0)/G)),b=min(NX-1,(int)ceil((x+rx-X0)/G)),c=max(0,(int)floor((y-ry-Y0)/G)),d=min(NY-1,(int)ceil((y+ry-Y0)/G)); for(int j=c;j<=d;j++)for(int i=a;i<=b;i++)f(id(i,j),X0+i*G,Y0+j*G);}
@@ -36,8 +36,8 @@ bool route(int n,double pres){
   for(auto&q:net.apart){ int m=q.first; if(!R[m].ok)continue; double rr=q.second; int kk=ceil(rr/G); double r2=rr*rr/(G*G);
     for(auto&p:R[m].paths)for(int v:p){int l=v/NC,c0=v%NC,x=c0%NX,y=c0/NX; for(int j=max(0,y-kk);j<=min(NY-1,y+kk);j++)for(int i=max(0,x-kk);i<=min(NX-1,x+kk);i++){ if((i-x)*(i-x)+(j-y)*(j-y)>r2)continue; int c=id(i,j); if(!pm[l][c]){pm[l][c]=1;pmt.push_back(l*NC+c);} }} }
   auto pmclear=[&]{for(int v:pmt)pm[v/NC][v%NC]=0;};
-  auto cost=[&](int l,int c,float&out){ int o=own[l][k][c]; if(o!=-1&&o!=n) return false; if(l==0&&fb[k][c]&&net.mode!=1) return false; if(net.hard&&qno[l][c]) return false; if(avoidOn&&avm[c]) return false; float m=base[l][c]; if(pz[c]&&k==0)m+=4; m+=pres*occ[l][k][c]+(occ[l][k][c]?hist[l][c]:0.3f*hist[l][c]); if(og&&(halo[og][c]||shal[og][c]))m+=1.2f; if(pm[l][c])m+=PW; out=m; return true;};
-  auto viaok=[&](int c,float&out){ if((net.mode==1&&pz[c])||novia[c]||(nogo[c]&&net.mode!=1)||(net.hard&&qv[c])||(avoidOn&&avm[c]))return false; for(int l=0;l<2;l++){int o=own[l][1][c]; if(o!=-1&&o!=n)return false;} out=30+pres*8*(occ[0][1][c]+occ[1][1][c])+(0)+hist[0][c]+hist[1][c]; return true;};
+  auto cost=[&](int l,int c,float&out){ int o=own[l][k][c]; if(o!=-1&&o!=n) return false; if(l==0&&fb[k][c]&&net.mode!=1) return false; if(net.hard==1&&qno[l][c]) return false; if(net.hard==2&&qno2[l][c]) return false; if(avoidOn&&avm[c]) return false; float m=base[l][c]; if(pz[c]&&k==0)m+=4; m+=pres*occ[l][k][c]+(occ[l][k][c]?hist[l][c]:0.3f*hist[l][c]); if(og&&(halo[og][c]||shal[og][c]))m+=1.2f; if(pm[l][c])m+=PW; out=m; return true;};
+  auto viaok=[&](int c,float&out){ if((net.mode==1&&pz[c])||novia[c]||(nogo[c]&&net.mode!=1)||(net.hard==1&&qv[c])||(net.hard==2&&qv2[c])||(avoidOn&&avm[c]))return false; for(int l=0;l<2;l++){int o=own[l][1][c]; if(o!=-1&&o!=n)return false;} out=30+pres*8*(occ[0][1][c]+occ[1][1][c])+(0)+hist[0][c]+hist[1][c]; return true;};
   vector<int> left=net.pads; vector<int> tree; auto addpad=[&](int p){int c=id(P[p].cx,P[p].cy);if(P[p].f!=2)tree.push_back(NC+c);if(P[p].f)tree.push_back(c);};   // f: 0 back SMD, 1 through hole, 2 front SMD
   vector<vector<int>> groups; if(net.mode==1){ for(int p:left) if(!P[p].f) groups.push_back({p}); } else { for(auto&q:net.late) left.erase(find(left.begin(),left.end(),q.first)); groups.push_back(left); for(auto&q:net.late) groups.push_back({q.first,q.second}); }
   // late pads (an IC supply pin) join the net only through their anchor (its decoupling cap), so the supply reaches the cap first
@@ -79,7 +79,9 @@ int main(int,char**a){ FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y
  auto inr=[](const array<double,4>&h,double x,double y,double m){return x>h[0]-m&&x<h[2]+m&&y>h[1]-m&&y<h[3]+m;};
  for(int c=0;c<NC;c++){double x=X0+(c%NX)*G,y=Y0+(c/NX)*G; for(auto&h:F)if(inr(h,x,y,KM+VR))nogo[c]=1; for(auto&h:ST)if(inr(h,x,y,VR))nogo[c]=1;}
  for(int k=0;k<2;k++){fb[k].assign(NC,0); for(int c=0;c<NC;c++){double x=X0+(c%NX)*G,y=Y0+(c/NX)*G; for(auto&h:F)if(inr(h,x,y,KM+WC[k]/2))fb[k][c]=1; for(auto&h:ST)if(inr(h,x,y,WC[k]/2))fb[k][c]=1;}}
- for(int l=0;l<2;l++)qno[l].assign(NC,0); qv.assign(NC,0); avm.assign(NC,0);
+ for(int l=0;l<2;l++){qno[l].assign(NC,0);qno2[l].assign(NC,0);} qv.assign(NC,0); qv2.assign(NC,0); avm.assign(NC,0);
+ // hard 2 (summing nodes): copper and vias >= QS from supply pads (2026-12-06)
+ const double QS=0.6; for(auto&p:P){ if(p.net<0||N[p.net].cls!=1)continue; double m=QS+VR; around(p.x,p.y,p.w/2+m,p.h/2+m,[&](int c,double x,double y){double d=dist(p,x,y); if(d<QS+VR)qv2[c]=1; if(d<QS+WC[0]/2){if(p.f!=2)qno2[1][c]=1; if(p.f)qno2[0][c]=1;}}); }
  for(auto&p:P){ if(p.net<0||!(N[p.net].grp==2||N[p.net].cls==1))continue; double m=QK+VR; around(p.x,p.y,p.w/2+m,p.h/2+m,[&](int c,double x,double y){double d=dist(p,x,y); if(d<QK+VR)qv[c]=1; if(d<QK+WC[0]/2){if(p.f!=2)qno[1][c]=1; if(p.f)qno[0][c]=1;}}); }
  for(int c=0;c<NC;c++){double x=X0+(c%NX)*G,y=Y0+(c/NX)*G; for(auto&h:QR){ if(inr(h,x,y,WC[0]/2))qno[1][c]=1; if(inr(h,x,y,VR))qv[c]=1;}}
  for(auto&t:LT){ N[t[0]].late.push_back({t[1],t[2]}); auto&p=P[t[1]]; double m=CLR+WC[N[t[0]].cls]/2+.05; around(p.x,p.y,p.w/2+m+VR,p.h/2+m+VR,[&](int c,double x,double y){if(dist(p,x,y)<m+VR)N[t[0]].avoid.push_back(c);}); }

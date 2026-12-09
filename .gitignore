@@ -22,3 +22,5 @@ __pycache__/
 
 # --- router pass logs (gen_pcb) ---
 */kicad/route*.log
+# --- Claude Code session worktrees (other branches checked out inside module folders) ---
+**/.claude/worktrees/
