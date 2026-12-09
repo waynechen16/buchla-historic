@@ -47,12 +47,15 @@ for n in T.iter("net"):
     for k in n.iter("node"): pin[(k.get("ref"),k.get("pin"))]=ni
 def load(lib,name): 
     p=str(ROOT/f"kicad/{lib}.pretty") if lib=="206" else f"{FPL}/{lib}.pretty"; fp=pcbnew.FootprintLoad(p,name); fp.SetFPID(pcbnew.LIB_ID(lib,name)); return fp
-# vendor STEP models in kicad/206.3dshapes (Y-up files; offset/rotation fitted so the pins land in the pads). KiCad's own library has none for these two.
-M3D={"Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles":("PJ398SM_WQP518MA.step",(0,-7.35,0),(-90,0,180)),
-     "Potentiometer_Bourns_PTA4543_Single_Slide":("PTA4543-2015CPB503.step",(29.25,-1.75,0),(-90,0,0))}
+# vendor STEP model of the fader in kicad/206.3dshapes (Y-up file; offset/rotation fitted so the pins land in the pads). KiCad's own library has none.
+# The jack comes from the series table (series/models3d.py, 2026-12-09): the maker's model in 206.3dshapes has its pins 0.87 mm off the
+# datasheet, so placed by the pins (the old offset 7.35) its thread sat 0.87 mm off the panel hole; the series copy has the pins fixed.
+sys.path.insert(0,str(ROOT.parent/"series")); import models3d
+M3D={"Potentiometer_Bourns_PTA4543_Single_Slide":("PTA4543-2015CPB503.step",(29.25,-1.75,0),(-90,0,0))}
 FP={}
 for c in T.iter("comp"):
     ref=c.get("ref"); fp=load(*c.find("footprint").text.split(":")); fp.SetReference(ref); fp.SetValue(c.find("value").text)
+    models3d.attach(fp)
     if str(fp.GetFPID().GetLibItemName()) in M3D:
         f_,o_,r_=M3D[str(fp.GetFPID().GetLibItemName())]; fp.Models().clear(); m=pcbnew.FP_3DMODEL(); m.m_Filename="${KIPRJMOD}/206.3dshapes/"+f_; m.m_Offset=pcbnew.VECTOR3D(*o_); m.m_Rotation=pcbnew.VECTOR3D(*r_); fp.Models().append(m)
     for q in c.iter("field"):
