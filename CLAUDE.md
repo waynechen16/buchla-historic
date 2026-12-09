@@ -17,5 +17,6 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 281 JLCPCB 發包檔在 `281/fab/`：`python3 -I 281/tools/gen_fab.py`（三片板 Gerber + 鑽孔 zip）、`281/tools/gen_jlc_smt.py`（KiCad 內附 python3；兩片板背面 BOM／CPL 與 `281_handfit.csv`）；兩支都只讀板檔，板子改過就重跑；下單選項見 `281/fab/README_訂單說明.md`
 - 281 面板模擬圖由 `281/tools/gen_panel.py` 產生 `281/panel/281_review.svg/.png`（含零件 courtyard 與面板正面的重疊檢查，必須印出 overlaps: none），同時匯出 `281/panel/281_panel_ink.json`
 - 281 PCB 面板由 `281/tools/gen_panel_pcb.py` 產生 `281/kicad/281-panel.kicad_pcb`（KiCad 內附 python3；先跑 gen_panel.py；系列風格「樂譜」，共用 `series/panel_art.py`；主題 envelope，`theme=` 加 `out=` 產生試作板；`--render` 重畫 `281_panel_pcb_front/back.png`；手改後拒絕覆蓋）；改完跑 `281/tools/check_panel_pcb.py`，必須 ALL PASS
+- 系列共用 3D 模型在 `series/3dshapes/`（清單與放置參數見該處 README.md），板檔用 `${KIPRJMOD}/../../series/3dshapes/<檔名>` 引用；281 的插孔已改用，206 仍用自己的 `206.3dshapes`
 - `reference/` 唯讀
 - KiCad CLI：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`
