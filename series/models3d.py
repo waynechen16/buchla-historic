@@ -22,7 +22,7 @@ KICAD3D = os.environ.get("KICAD_3DMODELS", "/Applications/KiCad/KiCad.app/Conten
 
 # footprint name (without the library) -> (STEP in series/3dshapes, offset mm, rotation deg)
 MODELS = {
-    "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -7.35, 0), (-90, 0, 180)),  # from 206
+    "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -6.48, 0), (-90, 0, 180)),  # series/gen_step_jack.py: thread 6.48 from S
     "Standoff_SMT_M3_D5.5_Pin4": ("Standoff_SMT_M3_D5.5_L11_Pin4.step", (0, 0, 0), (0, 0, 0)),   # series/gen_step_standoff.py
 }
 # footprints that have nothing to show in 3D
