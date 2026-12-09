@@ -9,6 +9,7 @@ SW_Salecom_T812_PCB  Salecom T812-SEB (T80-T SP3T on-on-on) soldered to the cont
     lever up gives 2-3, 5-6 = cycle (lug 6). Confirm on a sample before ordering (SPEC 8.2).
     Pads carry the SW_SP3T symbol pins: 3 = common (lug 2), 1 = cycle (lug 6), 2 = trans (lug 4), 4 = sust (lug 1);
     lugs 3 and 5 are both pad "5" (no net) joined by a copper bridge in the pad itself (the old jumper wire).
+    3D: Salecom_T812-SEBQ-T1.step from tools/gen_t812_step.py (the maker's T80-T model reshaped to the T812 drawing).
 Potentiometer_Alpha_RV09AF-40_Single_Vertical  Alpha RV09AF-40 9 mm vertical snap-in pot (no bushing), drawn from the
     datasheet: pins 0 / 2.5 / 5, shaft AND legs on the line 7.0 from the pins (legs 8.8 apart). Until 2026-12-09 this was the
     RD901F with moved legs, which left the shaft at 7.5 - 0.5 mm off; the maker's STEP (RV09AF-40-20K, user 2026-12-09) and
@@ -48,6 +49,7 @@ def t812():
             dx, dy = LUG[5][0] - x, LUG[5][1] - y
             o.append(f'\t(pad "5" thru_hole custom (at {x:.3f} {y:.2f}) (size 2.0 2.0) {slot} (options (clearance outline) (anchor circle))\n'
                      f'\t\t(primitives (gr_line (start -1 0) (end 1 0) (width 2.0)) (gr_line (start 0 0) (end {dx:.3f} {dy:.3f}) (width 1.0))))')
+    o.append('\t(model "${KIPRJMOD}/281.3dshapes/Salecom_T812-SEBQ-T1.step" (offset (xyz 0 0 10)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')   # body top at the panel back, 10 mm up (gen_t812_step.py)
     return "\n".join(o + [")"]) + "\n"
 
 
