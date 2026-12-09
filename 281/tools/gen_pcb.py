@@ -26,7 +26,7 @@ ARG=dict(a.split("=",1) for a in sys.argv[1:] if "=" in a); BOARDS=("control","m
 OFF=(50.0,30.0); mm=pcbnew.FromMM
 def V(x,y): return pcbnew.VECTOR2I(mm(x+OFF[0]),mm(y+OFF[1]))
 def XY(v): return (pcbnew.ToMM(v.x)-OFF[0],pcbnew.ToMM(v.y)-OFF[1])
-M3D={"Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles":("PJ398SM_WQP518MA.step",(0,-7.35,0),(-90,0,180))}   # series/3dshapes/README.md
+sys.path.insert(0,str(ROOT.parent/"series")); import models3d   # series 3D models (series/models3d.py, series/3dshapes)
 K=ROOT/"kicad"; FPOS=json.loads((ROOT/"docs/281_placement.json").read_text())["fp"]
 HDR=[f"J{30+h}" for h in range(1,5)]                      # pin headers on the control board (sockets J41-J44 on the main board)
 with tempfile.TemporaryDirectory() as d:
@@ -109,9 +109,7 @@ def build(name):
     for r in refs:
         c=COMP[r]; lib,fn=c.find("footprint").text.split(":")
         fp=pcbnew.FootprintLoad(str(K/"281.pretty") if lib=="281" else f"{FPL}/{lib}.pretty",fn); fp.SetFPID(pcbnew.LIB_ID(lib,fn))
-        if fn in M3D:                                    # series 3D model (series/3dshapes, placement as 206)
-            f_,o_,r_=M3D[fn]; fp.Models().clear(); m=pcbnew.FP_3DMODEL(); m.m_Filename="${KIPRJMOD}/../../series/3dshapes/"+f_
-            m.m_Offset=pcbnew.VECTOR3D(*o_); m.m_Rotation=pcbnew.VECTOR3D(*r_); fp.Models().append(m)
+        models3d.attach(fp)                              # jacks, standoffs: KiCad's library has no model for them
         fp.SetReference(r); fp.SetValue(c.find("value").text)
         for q in c.iter("field"):
             if q.get("name")=="Datasheet": fp.GetField(pcbnew.FIELD_T_DATASHEET).SetText(q.text or "")

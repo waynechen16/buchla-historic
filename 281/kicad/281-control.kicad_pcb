@@ -25403,6 +25403,17 @@
 			(uuid "1fc3db44-48f1-453f-8147-b5ca5f158036")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../../series/3dshapes/Standoff_SMT_M3_D5.5_L11_Pin4.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Connector_PinHeader_2.54mm:PinHeader_2x12_P2.54mm_Vertical"
 		(layer "B.Cu")
@@ -29934,6 +29945,17 @@
 			(uuid "bde6fed4-e291-42c6-8325-f81b25d318ab")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../../series/3dshapes/Standoff_SMT_M3_D5.5_L11_Pin4.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Diode_SMD:D_SOD-323"
 		(layer "B.Cu")

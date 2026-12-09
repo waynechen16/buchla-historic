@@ -11,4 +11,5 @@
 	(pad "" np_thru_hole circle (at 0 0) (size 4.2 4.2) (drill 4.2) (layers "*.Cu" "*.Mask"))
 	(pad "1" smd custom (at 2.75 0) (size 0.8 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (zone_connect 2) (options (clearance outline) (anchor circle))
 		(primitives (gr_circle (center -2.75 0) (end 0 0) (width 0.8) (fill no))))
+	(model "${KIPRJMOD}/../../series/3dshapes/Standoff_SMT_M3_D5.5_L11_Pin4.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

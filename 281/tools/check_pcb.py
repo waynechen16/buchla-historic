@@ -187,5 +187,9 @@ for c,h in(("C434","J31"),("C435","J32")):
     pn=next(p for (r,p),n in NODE.items() if r==h and n=="V+"); d=min(math.dist(XY(p.GetPosition()),q) for p in F["control"][c].Pads() if nn(p)=="V+" for q in pads("control",h,pn))
     if d>6: e.append(f"{c} {d:.1f}")
 ok(not e,f"C434 / C435 within 6 mm of the V+ pins of J31 / J32 {e}")
+sys.path.insert(0,str(ROOT.parent/"series")); import models3d   # KiCad's library has no model for some parts (series/models3d.py)
+for n in ("control","main"):
+    m3=models3d.missing(K/f"281-{n}.kicad_pcb")
+    ok(not m3,f"{n}: every footprint has a 3D model file that exists {sorted({(f.split(':')[-1],w) for r,f,w in m3})[:3]} {[r for r,f,w in m3][:6]}")
 print("RESULT:","ALL PASS" if not bad else f"{len(bad)} FAIL")
 sys.exit(bool(bad))

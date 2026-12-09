@@ -357,5 +357,6 @@ so=["(footprint \"Standoff_SMT_M3_D5.5_Pin4\"","\t(version 20241229)","\t(genera
     # paste for a stencil, solid (not thermal) to the rear pour so the ring joins AGND without vias in it (routing review 2026-12-04)
     "\t(pad \"1\" smd custom (at 2.75 0) (size 0.8 0.8) (layers \"F.Cu\" \"F.Paste\" \"F.Mask\") (zone_connect 2) (options (clearance outline) (anchor circle))",
     "\t\t(primitives (gr_circle (center -2.75 0) (end 0 0) (width 0.8) (fill no))))"]
+so.append('\t(model "${KIPRJMOD}/../../series/3dshapes/Standoff_SMT_M3_D5.5_L11_Pin4.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
 (fpd/"Standoff_SMT_M3_D5.5_Pin4.kicad_mod").write_text("\n".join(so+[")"])+"\n")
 print("wrote",K/"281.kicad_sch",len(DONE),"units,",len(WIRES),"wires")
