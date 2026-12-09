@@ -153,5 +153,7 @@ rows=[y/10 for y in range(510,710,2) if all(fz.Contains(pcbnew.VECTOR2I(int((x/1
 ok(len(rows)>=10,f"front AGND joins left and right between y 51 and 71: {len(rows)*.2:.1f} mm of straight full-width rows")
 P={"+12V","-12V","/P12F","/N12F","/V+","/V-","PGND"}; v=[t.GetNetname() for t in T if t.Type()!=pcbnew.PCB_VIA_T and t.GetNetname() in P and t.GetWidth()<pcbnew.FromMM(.6)]; ok(not v,f"power tracks >= 0.6 mm {v[:3]}")
 bb=b.GetBoardEdgesBoundingBox(); w_,h_=pcbnew.ToMM(bb.GetWidth())-.1,pcbnew.ToMM(bb.GetHeight())-.1; ok(abs(w_-80)<.02 and abs(h_-(g["BOARD"][1]-g["BOARD"][0]))<.02,f"outline {w_:.2f} x {h_:.2f} mm")
+sys.path.insert(0,str(ROOT.parent/"series")); import models3d
+m3=models3d.missing(PCB); ok(not m3,f"every footprint has a 3D model file that exists {m3}")
 print(f"{len(F)} footprints, {len(T)-len(vias)} segments {sum(t.GetLength() for t in T if t not in vias)/1e6:.0f} mm, {len(vias)} vias ({sum(t.GetNetname()=='AGND' for t in vias)} ground)")
 print("\nRESULT:","ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

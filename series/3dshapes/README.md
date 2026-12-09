@@ -20,4 +20,4 @@ The table of which footprint gets which model, with offset and rotation, is `MOD
   `python3 -I series/models3d.py <module>/kicad/*.kicad_pcb`
 - A part with no model anywhere: put its STEP here, add a `MODELS` line and a row above.
 
-206 still uses its own copy of the jack in `206/kicad/206.3dshapes/` (all its models resolve).
+206 takes the jack from here too (2026-12-09); its fader and toggle models stay in `206/kicad/206.3dshapes/`, where the maker's original jack STEP is kept as the source for `series/gen_step_jack.py`.
