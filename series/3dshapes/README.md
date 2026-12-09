@@ -10,7 +10,7 @@ The table of which footprint gets which model, with offset and rotation, is `MOD
 
 | File | Part | Footprint | Offset (mm) | Rotate (deg) | Made by |
 |---|---|---|---|---|---|
-| `PJ398SM_WQP518MA.step` | Thonkiconn / QingPu WQP-PJ398SM 3.5 mm jack (body 9 + shoulder 1 = 10.0) | `Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles` | 0, -7.35, 0 | -90, 0, 180 | from 206 |
+| `PJ398SM_WQP518MA.step` | Thonkiconn / QingPu WQP-PJ398SM 3.5 mm jack (body 9 + shoulder 1 = 10.0) | `Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles` | 0, -6.48, 0 | -90, 0, 180 | from 206's maker model; pins moved 0.87 mm onto the datasheet by `series/gen_step_jack.py` (2026-12-09) |
 | `Standoff_SMT_M3_D5.5_L11_Pin4.step` | SMT standoff M3, D5.5 x 11, pin D4 x 1.5 | `Standoff_SMT_M3_D5.5_Pin4` (281) | 0, 0, 0 | 0, 0, 0 | `series/gen_step_standoff.py` |
 
 ## Every module
