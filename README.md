@@ -6,6 +6,7 @@ A series of Eurorack 3U rebuilds of historic Buchla modules.
 |---|---|---|
 | [206](206/README.md) | Dual three-channel mixer (16 HP) | Schematic, main PCB rev C and lit PCB faceplate rev C (series "score" style) done; not yet fabricated |
 | [258](258/docs/SPEC.md) | Dual oscillator (16 HP) | Netlist, SPICE, schematic, panel rev 0.1; PCBs rev 0.1 routed (one control board + two identical VCO cards, 2-layer; the one-side VCO card is the preferred version); panel as a PCB; not yet fabricated |
+| [281](281/docs/SPEC.md) | Quad function generator (16 HP) | Schematic, control + main PCB rev A, PCB faceplate and JLCPCB fab files done; not yet fabricated |
 
 ## Series conventions
 
