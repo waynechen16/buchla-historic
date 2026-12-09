@@ -205,6 +205,7 @@ def build(board, W, H, holes, slots, art, bands, lands, clear=()):
     # then close mask dams narrower than MIN_DAM (gold lines that nearly touch merge here, not at random in the board house)
     gold = inflate(inflate(gold, MIN_DAM / 2), -MIN_DAM / 2)
     gold.BooleanIntersection(inner)
+    gold.BooleanIntersection(inflate(inflate(gold, -MIN_GOLD / 2), MIN_GOLD / 2))   # that clip can cut a new sliver (281, 2026-12-09)
     gold.Simplify()
     keep_ = pcbnew.SHAPE_POLY_SET()                        # the clip can leave specks of a few square microns: drop them
     for i in range(gold.OutlineCount()):

@@ -288,7 +288,7 @@ for i,n in enumerate(("+12V","-12V","AGND","V+","V-","VL")):
     if n in PWR: pwr(n,x,y+G(2),(0,1))
     else: label(n,x,y+G(2),270)
 text("Circuit after drawing B2810A (Buchla & Associates, 281A rev 10/16/78) with Dave Brown's 2024 mods. Values and origin: docs/netlist.csv; deviations: docs/SPEC.md section 5.",G(8),YS+G(44),1.6)
-text("Refs: channels A/B = drawing numbers (top/bottom section), C/D = +200; new parts from 400. Remote (Buchla 300) not built. Mode switches SW1 SW2 SW4 SW5: Salecom T812, panel mounted and wired (SPEC 8.2).",G(8),YS+G(47),1.6)
+text("Refs: channels A/B = drawing numbers (top/bottom section), C/D = +200; new parts from 400. Remote (Buchla 300) not built. Mode switches SW1 SW2 SW4 SW5: Salecom T812, soldered to the control board (SPEC 8.2).",G(8),YS+G(47),1.6)
 # board to board (SPEC 6): pin header Jn (control board rear) mates with socket Jn+10 (main board front), same nets pin for pin
 YB2=YS+G(56); x=G(10)
 text("BOARD TO BOARD (SPEC 6): pin headers J31-J34 on the control board rear mate with sockets J41-J44 on the main board front (H1-H4, same nets pin for pin; H3 pin 7 = key); top-corner M3 standoffs: SMT MH1 MH2 on the control board, holes MH11 MH12 on the main board",G(8),YB2+G(1),2.2,True)
@@ -326,22 +326,8 @@ sw=fpd/"SW_Toggle_Dailywell_2MS1_SPDT.kicad_mod"
 if not sw.exists(): sw.write_text((ROOT.parent/"206/kicad/206.pretty/SW_Toggle_Dailywell_2MS1_SPDT.kicad_mod").read_text().replace("206.3dshapes","281.3dshapes"))
 st=ROOT.parent/"206/kicad/206.3dshapes/Dailywell_2MS1T1B1M2QES.step"
 if st.exists() and not (d3/st.name).exists(): shutil.copy(st,d3/st.name)
-# mode switch Salecom T812 (T80-T SP3T on-on-on): body 11.43 x 12.70 x 12.83 deep is too deep for the 10 mm panel-board
-# spacing, so it sits on the panel and passes through a board cutout; four wire pads to the right (SPEC 8.2).
-# Origin = bushing centre (panel hole). Pads: 3 = C (lug 2), 1 = cycle (lug 6), 2 = trans (lug 4), 4 = sust (lug 1).
-CW,CH_=11.63,12.90; PX=7.15
-t812=["(footprint \"SW_Salecom_T812_Wired\"","\t(version 20241229)","\t(generator \"gen_kicad\")","\t(layer \"F.Cu\")",
-      "\t(descr \"Salecom T812 (T80-T SP3T on-on-on), panel mounted, solder lugs wired to the 4 pads; board cutout for the body 11.43 x 12.70, 12.83 deep + 4 mm lugs. Jumper lugs 3-5. Panel hole 6.35\")",
-      "\t(attr through_hole)",
-      "\t(property \"Reference\" \"REF**\" (at 0 -7.6 0) (layer \"F.SilkS\") (effects (font (size 1 1) (thickness 0.15))))",
-      "\t(property \"Value\" \"SW_Salecom_T812_Wired\" (at 0 7.6 0) (layer \"F.Fab\") (effects (font (size 1 1) (thickness 0.15))))",
-      f"\t(fp_rect (start {-CW/2} {-CH_/2}) (end {CW/2} {CH_/2}) (stroke (width 0.05) (type solid)) (fill no) (layer \"Dwgs.User\"))",   # the cutout itself (with corner reliefs) is drawn by gen_pcb.py
-      "\t(fp_rect (start -5.715 -6.35) (end 5.715 6.35) (stroke (width 0.1) (type solid)) (fill no) (layer \"F.Fab\"))",
-      f"\t(fp_rect (start {-CW/2-0.25} {-CH_/2}) (end {PX+1.05} {CH_/2}) (stroke (width 0.05) (type solid)) (fill no) (layer \"F.CrtYd\"))",   # top/bottom = the cutout edge: the 12.70 body can only sit inside the 12.90 hole
-      "\t(fp_text user \"C=lug2 1=lug6 2=lug4 4=lug1, jumper 3-5\" (at 0 0 90) (layer \"F.Fab\") (effects (font (size 0.8 0.8) (thickness 0.12))))"]
-t812+= [f"\t(pad \"{n}\" thru_hole {'rect' if n=='3' else 'circle'} (at {PX} {y}) (size 1.6 1.6) (drill 1.0) (layers \"*.Cu\" \"*.Mask\"))"
-        for n,y in(("3",-3.81),("1",-1.27),("2",1.27),("4",3.81))]
-(fpd/"SW_Salecom_T812_Wired.kicad_mod").write_text("\n".join(t812+[")"])+"\n")
+# mode switch Salecom T812 soldered to the control board, and the Alpha RV09 pots: drawn by tools/fp_281.py (2026-12-09)
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent)); import fp_281; fp_281.write()
 # PPS film chip capacitor Panasonic ECHU, size D (6041 / 2416): body 6.0 x 4.1, height 2.8 (0.18u) / 3.2 (0.22u).
 # Reflow land from the Panasonic ECHU datasheet (Mar. 2006): A 3.8 (gap) B 7.8 (outside) C 3.8 (pad width).
 pps=["(footprint \"C_PPS_Panasonic_ECHU_6041\"","\t(version 20241229)","\t(generator \"gen_kicad\")","\t(layer \"F.Cu\")",
@@ -354,6 +340,8 @@ pps=["(footprint \"C_PPS_Panasonic_ECHU_6041\"","\t(version 20241229)","\t(gener
      "\t(fp_line (start -1.2 -2.16) (end 1.2 -2.16) (stroke (width 0.12) (type solid)) (layer \"F.SilkS\"))",
      "\t(fp_line (start -1.2 2.16) (end 1.2 2.16) (stroke (width 0.12) (type solid)) (layer \"F.SilkS\"))"]
 pps+= [f"\t(pad \"{n}\" smd roundrect (at {x} 0) (size 2.0 3.8) (layers \"F.Cu\" \"F.Paste\" \"F.Mask\") (roundrect_rratio 0.125))" for n,x in(("1",-2.9),("2",2.9))]
+# 3D: KiCad has no ECHU model; C_2220 (5.7 x 5.0 x 2.9) scaled to the 6.0 x 4.1 body (2026-12-08)
+pps+= ["\t(model \"${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_2220_5750Metric.step\"","\t\t(offset\n\t\t\t(xyz 0 0 0)\n\t\t)","\t\t(scale\n\t\t\t(xyz 1.053 0.82 1)\n\t\t)","\t\t(rotate\n\t\t\t(xyz 0 0 0)\n\t\t)","\t)"]
 (fpd/"C_PPS_Panasonic_ECHU_6041.kicad_mod").write_text("\n".join(pps+[")"])+"\n")
 # SMT standoff (SPEC 6): brass nickel-plated, M3 internal thread, body D5.5 x 11, locating pin D4 x 1.5, soldered on the control
 # board rear (footprint side = mounting side). Plated D4.2 hole for the pin (AGND, like the standoff), ring D6.3 with paste.
@@ -370,8 +358,4 @@ so=["(footprint \"Standoff_SMT_M3_D5.5_Pin4\"","\t(version 20241229)","\t(genera
     "\t(pad \"1\" smd custom (at 2.75 0) (size 0.8 0.8) (layers \"F.Cu\" \"F.Paste\" \"F.Mask\") (zone_connect 2) (options (clearance outline) (anchor circle))",
     "\t\t(primitives (gr_circle (center -2.75 0) (end 0 0) (width 0.8) (fill no))))"]
 (fpd/"Standoff_SMT_M3_D5.5_Pin4.kicad_mod").write_text("\n".join(so+[")"])+"\n")
-pot=fpd/"Potentiometer_Alpha_RD901F-40_Single_Vertical_MP.kicad_mod"
-if not pot.exists():
-    t=(SS/"footprints/Potentiometer_THT.pretty/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.kicad_mod").read_text()
-    pot.write_text(t.replace('(pad "" thru_hole','(pad "MP" thru_hole').replace('"Potentiometer_Alpha_RD901F-40-00D_Single_Vertical"','"Potentiometer_Alpha_RD901F-40_Single_Vertical_MP"',1))
 print("wrote",K/"281.kicad_sch",len(DONE),"units,",len(WIRES),"wires")

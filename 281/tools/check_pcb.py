@@ -71,14 +71,15 @@ for n,b in B.items():
         e=[f"{k} {c}" for k,c in un.items() if c>hp.get(k,1)-1]
         ok(not e,f"{n}: everything connected (islands joined through the headers: { {k:c for k,c in un.items() if k not in dict(x.split(' ') for x in e)} }) {e[:4]}")
     ss=pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ss,False); holes=ss.HoleCount(0) if ss.OutlineCount()==1 else -1
-    bb=b.GetBoardEdgesBoundingBox(); w_,h_=pcbnew.ToMM(bb.GetWidth())-.1,pcbnew.ToMM(bb.GetHeight())-.1; nh=3 if n=="control" else 0
+    bb=b.GetBoardEdgesBoundingBox(); w_,h_=pcbnew.ToMM(bb.GetWidth())-.1,pcbnew.ToMM(bb.GetHeight())-.1; nh=0
     ok(abs(w_-(X1-X0))<.02 and abs(h_-(Y1-Y0))<.02 and ss.OutlineCount()==1 and holes==nh,f"{n}: outline {w_:.2f} x {h_:.2f} mm (want {X1-X0:.2f} x {Y1-Y0:.2f}), {nh} T812 cutouts: outlines {ss.OutlineCount()} holes {holes}")
     o=ss.Outline(0); SG=[]
     for c in [o]+[ss.Hole(0,i) for i in range(holes)]:
         P=[XY(c.CPoint(i)) for i in range(c.PointCount())]; SG+=list(zip(P,P[1:]+P[:1]))
     def dseg(p,a,c):
         dx,dy=c[0]-a[0],c[1]-a[1]; L=dx*dx+dy*dy or 1e-9; u=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)); return math.dist(p,(a[0]+u*dx,a[1]+u*dy))
-    mn=min(dseg(XY(p.GetPosition()),*q)-pcbnew.ToMM(max(p.GetSize().x,p.GetSize().y))/2 for f in b.GetFootprints() for p in f.Pads() for q in SG)
+    def corners(p): x0,y0,x1,y1=(*XY(p.GetBoundingBox().GetOrigin()),*XY(p.GetBoundingBox().GetEnd())); return ((x0,y0),(x1,y0),(x0,y1),(x1,y1))
+    mn=min(dseg(c,*q) for f in b.GetFootprints() for p in f.Pads() for c in corners(p) for q in SG)   # pad bounding box (2026-12-09: was a circle of the long side)
     ok(mn>=.3,f"{n}: every pad >= 0.3 mm from the board edge and cutouts (min {mn:.2f})")
     z={b.GetLayerName(q.GetFirstLayer()):q.GetFilledArea()/1e12 for q in b.Zones() if nn(q)=="AGND"}
     ok(len(z)==2 and min(z.values())>2500,f"{n}: AGND pours on F and B, mm2 > 2500 each { {k:round(x) for k,x in z.items()} }")

@@ -3,8 +3,8 @@ own .kicad_pro in kicad/. Run with KiCad's own python3. Coordinates: panel mm, o
 (= KiCad top view) for both boards, like gen_panel.py and place_boards.py; KiCad = panel + OFF.
 Placement is not decided here: every footprint goes where docs/281_placement.json ("fp": board, rear?, x, y, angle) puts it
 (tools/place_boards.py). Rear parts are flipped, turned, then moved, in the same order place_boards uses.
-  control board: panel parts on F (jacks, knobs, T812 wired through cutouts, toggles, lamps); trigger / output / lamp parts,
-      pin headers J31-J34 and SMT standoffs MH1/MH2 on B. Outline with the row-A notch and three closed T812 cutouts.
+  control board: panel parts on F (jacks, knobs, T812 soldered through lug slots, toggles, lamps); trigger / output / lamp parts,
+      pin headers J31-J34 and SMT standoffs MH1/MH2 on B. Plain rounded outline (the T812 cutouts went 2026-12-09).
   main board: all parts on B, sockets J41-J44 and M3 holes MH11/MH12 on F. Plain outline, same size.
 Routing: tools/route.cpp (negotiated-congestion grid router, from 206) on F and B; AGND is poured on both layers, every rear
 SMD ground pad gets a stub and a via (router mode 1). A net that crosses on two header pins (B_OUT, D_OUT, V+, VREF) is
@@ -36,7 +36,7 @@ for n in T.iter("net"):
     for k in n.iter("node"): NODE[(k.get("ref"),k.get("pin"))]=n.get("name")
 assert set(COMP)==set(FPOS),"placement and schematic disagree on the parts: run place_boards.py"
 # ---------------- outline: rounded rectangle; control board adds the T812 cutouts (corner reliefs r 0.6, 1 mm cutter) ----------------
-RR=0.6; CW,CH=11.63,12.90; CUT=[(XI2-CW/2,y+DSW-CH/2,XI2+CW/2,y+DSW+CH/2) for y in YC]; NOTCH=CUT[0]; assert NOTCH[1]-Y0<1.0
+RR=0.6; CUT=[]; NOTCH=None                                # no cutouts since 2026-12-09: the T812 is soldered to the board (8.89 deep body)
 def relief(c,u1,u2,inside):
     """270 deg arc around corner c between the two edges, on the side away from the cut region (inside(pt) -> True in the cut)"""
     a1=math.atan2(-u1[1],-u1[0]); a2=math.atan2(u2[1],u2[0]); d=(a2-a1+math.pi)%(2*math.pi)-math.pi
@@ -121,7 +121,7 @@ def build(name):
             if n: p.SetNet(nets[n.lstrip("/")])
     def poly(pts):
         s=pcbnew.PCB_SHAPE(b,pcbnew.SHAPE_T_POLY); s.SetPolyPoints([V(*q) for q in pts]); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(.1)); s.SetFilled(False); b.Add(s)
-    poly(outline(name=="control"))
+    poly(outline(False))
     if name=="control":
         for c in CUT[1:]: poly(rect_cut(c))
     if "--place-only" not in sys.argv: route(name,b,FP,nets)
@@ -152,8 +152,15 @@ def route(name,b,FP,nets):
             bb=q.GetBoundingBox(); x,y=XY(q.GetPosition()); th=q.GetAttribute() in(pcbnew.PAD_ATTRIB_PTH,pcbnew.PAD_ATTRIB_NPTH)
             e=.3 if r.startswith("MH") else 0                # standoff pin hole: 0.25 hole clearance (router keeps 0.21); its ring: mask margin
             if r.startswith("MH") and q.GetAttribute()!=pcbnew.PAD_ATTRIB_NPTH: x,y=XY(fp.GetPosition())   # ring pad anchor sits on the ring
+            lay=1 if th else 0 if q.IsOnLayer(pcbnew.B_Cu) else 2
+            if q.GetShape()==pcbnew.PAD_SHAPE_CUSTOM and "T812" in fp.GetFPIDAsString():   # T812 lug 3 + its 1 mm bridge to lug 5 (fp_281.py, 2026-12-09): the bounding box
+                net=gi.get((r,q.GetNumber()),-1); pidx[(r,q.GetNumber())]=len(padl)   # would wall in lugs 2 and 6, so pass the 4.0 x 2.0 lug
+                padl.append((net,x,y,4.0,2.0,0,lay))           # land and the bridge as a row of 1 mm round pads (swig cannot list primitives)
+                ex,ey=next(XY(o.GetPosition()) for o in fp.Pads() if o.GetNumber()==q.GetNumber() and o.GetShape()!=pcbnew.PAD_SHAPE_CUSTOM)
+                k=max(1,int(math.hypot(ex-x,ey-y)/.2)); padl+=[(net,x+(ex-x)*i/k,y+(ey-y)*i/k,1.0,1.0,1,lay) for i in range(1,k)]
+                continue
             pidx[(r,q.GetNumber())]=len(padl); padl.append((-1 if r.startswith("MH") else gi.get((r,q.GetNumber()),-1),x,y,pcbnew.ToMM(bb.GetWidth())+e,pcbnew.ToMM(bb.GetHeight())+e,int(q.GetShape()==pcbnew.PAD_SHAPE_CIRCLE),
-                         1 if th else 0 if q.IsOnLayer(pcbnew.B_Cu) else 2))
+                         lay))
     body=[]
     if name=="control":
         for x0,y0,x1,y1 in CUT:                                # cutouts incl. corner reliefs and 0.3 mm edge clearance -> blocked "pads"
@@ -299,13 +306,19 @@ def silk(name,b,FP):
     ol=pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ol,False); inner=pcbnew.SHAPE_POLY_SET(ol); inner.Deflate(mm(.25),pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS,mm(.01))
     holes=[(XY(q.GetPosition()),pcbnew.ToMM(q.GetDrillSize().x)/2) for q in b.GetPads() if q.GetAttribute()==pcbnew.PAD_ATTRIB_NPTH]
     good=lambda x,y:inner.Contains(V(x,y)) and all(math.dist((x,y),c)>r+.25 for c,r in holes)
-    clipped=0                                                   # footprint silk near the edge, a cutout or a hole: keep only the good runs
+    padr={FS:[],BS:[]}                                          # other parts' pads (+0.15): footprint silk over them is clipped too (2026-12-09:
+    for fp in FP.values():                                      # J21's outline ran over R432)
+        for q in fp.Pads():
+            for l,cu in((FS,pcbnew.F_Cu),(BS,pcbnew.B_Cu)):
+                if q.IsOnLayer(cu) or q.GetDrillSize().x: padr[l].append((fp.GetReference(),rect(q.GetBoundingBox(),.15)))
+    offpad=lambda x,y,l,r:not any(o!=r and p[0]<x<p[2] and p[1]<y<p[3] for o,p in padr[l])
+    clipped=0                                                   # footprint silk near the edge, a cutout, a hole or another part's pad: keep the good runs
     for fp in FP.values():
         for g in gitems(fp):
             if g.GetLayer() not in(FS,BS) or not isinstance(g,pcbnew.PCB_SHAPE): continue
             if g.GetShape()==pcbnew.SHAPE_T_SEGMENT:
                 a,c=XY(g.GetStart()),XY(g.GetEnd()); n=max(1,int(math.dist(a,c)/.05)); P=[(a[0]+(c[0]-a[0])*i/n,a[1]+(c[1]-a[1])*i/n) for i in range(n+1)]
-                ok_=[good(*q) for q in P]
+                ok_=[good(*q) and offpad(*q,g.GetLayer(),fp.GetReference()) for q in P]
                 if all(ok_): continue
                 runs=[]; s=None
                 for i,o in enumerate(ok_+[False]):

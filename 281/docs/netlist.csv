@@ -1,9 +1,9 @@
 ref,value,origin,pins,spec,mpn
-RV106,10k lin,1978,1=AGND;2=A_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV106,10k lin,1978,1=AGND;2=A_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R107,16k5,1978,1=A_WA;2=A_NA,1% 0603,
 R108,15k8,1978,1=VREF;2=A_WA,1% 0603,
 R109,49.9k,1978,1=A_CVA;2=A_NA,1% 0603,
-RV110,10k lin,1978,1=AGND;2=A_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV110,10k lin,1978,1=AGND;2=A_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R111,16k5,1978,1=A_WD;2=A_ND,1% 0603,
 R112,15k8,1978,1=VREF;2=A_WD,1% 0603,
 R113,49.9k,1978,1=A_CVD;2=A_ND,1% 0603,
@@ -51,7 +51,7 @@ R3,4.7k,1978,1=A_TN;2=AGND,1% 0603,
 R4,30k1,1978,1=VREF;2=A_TN,1% 0603,
 R7,47k,1978,1=A_TO;2=A_T,1% 0603,
 IC1,TL074H,1978,1=A_A;2=A_N2;3=A_P3;4=V+;5=A_P5;6=A_N6;7=A_OUT;8=A_C;9=A_OUT;10=A_P10;11=V-;12=A_TP;13=A_TN;14=A_TO,SOIC-14,TL074HIDR
-SW1,SP3T on-on-on,1978,C=A_N20;1=A_SWC;2=A_SWT;3=A_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
+SW1,SP3T on-on-on,1978,C=A_N20;1=A_SWC;2=A_SWT;3=A_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs soldered through slots in the control board (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, lugs 3-5 bridged on the board); red cap T1-3",T812-SEBQ-T1-3-H
 D101,BAS416,1978,A=A_PULSE;K=A_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D102,BAS416,1978,A=A_TR;K=A_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R102,4.7M,1978,1=A_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
@@ -68,11 +68,11 @@ J2,3.5mm jack,new,T=A_CVA;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398S
 J3,3.5mm jack,new,T=A_CVD;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J4,3.5mm jack,new,T=A_OJ;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J5,3.5mm jack,new,T=A_PJ;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
-RV114,10k lin,1978,1=AGND;2=B_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV114,10k lin,1978,1=AGND;2=B_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R115,16k5,1978,1=B_WA;2=B_NA,1% 0603,
 R116,15k8,1978,1=VREF;2=B_WA,1% 0603,
 R117,49.9k,1978,1=B_CVA;2=B_NA,1% 0603,
-RV118,10k lin,1978,1=AGND;2=B_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV118,10k lin,1978,1=AGND;2=B_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R119,16k5,1978,1=B_WD;2=B_ND,1% 0603,
 R120,15k8,1978,1=VREF;2=B_WD,1% 0603,
 R121,49.9k,1978,1=B_CVD;2=B_ND,1% 0603,
@@ -120,7 +120,7 @@ R37,4.7k,1978,1=B_TN;2=AGND,1% 0603,
 R38,30k1,1978,1=VREF;2=B_TN,1% 0603,
 R39,47k,1978,1=B_TO;2=B_T,1% 0603,
 IC5,TL074H,1978,1=B_A;2=B_N2;3=B_P3;4=V+;5=B_P5;6=B_N6;7=B_OUT;8=B_C;9=B_OUT;10=B_P10;11=V-;12=B_TP;13=B_TN;14=B_TO,SOIC-14,TL074HIDR
-SW2,SP3T on-on-on,1978,C=B_N20;1=B_SWC;2=B_SWT;3=B_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
+SW2,SP3T on-on-on,1978,C=B_N20;1=B_SWC;2=B_SWT;3=B_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs soldered through slots in the control board (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, lugs 3-5 bridged on the board); red cap T1-3",T812-SEBQ-T1-3-H
 D103,BAS416,1978,A=B_PULSE;K=B_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D104,BAS416,1978,A=B_TR;K=B_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R105,4.7M,1978,1=B_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
@@ -160,11 +160,11 @@ C408,100n,new,1=AGND;2=V-,X7R 50V 0603,
 C409,100n,new,1=VL;2=AGND,X7R 50V 0603,
 C410,100n,new,1=VL;2=AGND,X7R 50V 0603,
 C411,100n,new,1=VL;2=AGND,X7R 50V 0603,
-RV306,10k lin,1978,1=AGND;2=C_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV306,10k lin,1978,1=AGND;2=C_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R307,16k5,1978,1=C_WA;2=C_NA,1% 0603,
 R308,15k8,1978,1=VREF;2=C_WA,1% 0603,
 R309,49.9k,1978,1=C_CVA;2=C_NA,1% 0603,
-RV310,10k lin,1978,1=AGND;2=C_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV310,10k lin,1978,1=AGND;2=C_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R311,16k5,1978,1=C_WD;2=C_ND,1% 0603,
 R312,15k8,1978,1=VREF;2=C_WD,1% 0603,
 R313,49.9k,1978,1=C_CVD;2=C_ND,1% 0603,
@@ -212,7 +212,7 @@ R203,4.7k,1978,1=C_TN;2=AGND,1% 0603,
 R204,30k1,1978,1=VREF;2=C_TN,1% 0603,
 R207,47k,1978,1=C_TO;2=C_T,1% 0603,
 IC201,TL074H,1978,1=C_A;2=C_N2;3=C_P3;4=V+;5=C_P5;6=C_N6;7=C_OUT;8=C_C;9=C_OUT;10=C_P10;11=V-;12=C_TP;13=C_TN;14=C_TO,SOIC-14,TL074HIDR
-SW4,SP3T on-on-on,1978,C=C_N20;1=C_SWC;2=C_SWT;3=C_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
+SW4,SP3T on-on-on,1978,C=C_N20;1=C_SWC;2=C_SWT;3=C_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs soldered through slots in the control board (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, lugs 3-5 bridged on the board); red cap T1-3",T812-SEBQ-T1-3-H
 D301,BAS416,1978,A=C_PULSE;K=C_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D302,BAS416,1978,A=C_TR;K=C_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R302,4.7M,1978,1=C_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
@@ -229,11 +229,11 @@ J12,3.5mm jack,new,T=C_CVA;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398
 J13,3.5mm jack,new,T=C_CVD;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J14,3.5mm jack,new,T=C_OJ;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J15,3.5mm jack,new,T=C_PJ;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
-RV314,10k lin,1978,1=AGND;2=D_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV314,10k lin,1978,1=AGND;2=D_WA;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R315,16k5,1978,1=D_WA;2=D_NA,1% 0603,
 R316,15k8,1978,1=VREF;2=D_WA,1% 0603,
 R317,49.9k,1978,1=D_CVA;2=D_NA,1% 0603,
-RV318,10k lin,1978,1=AGND;2=D_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV318,10k lin,1978,1=AGND;2=D_WD;3=VREF;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 R319,16k5,1978,1=D_WD;2=D_ND,1% 0603,
 R320,15k8,1978,1=VREF;2=D_WD,1% 0603,
 R321,49.9k,1978,1=D_CVD;2=D_ND,1% 0603,
@@ -281,7 +281,7 @@ R237,4.7k,1978,1=D_TN;2=AGND,1% 0603,
 R238,30k1,1978,1=VREF;2=D_TN,1% 0603,
 R239,47k,1978,1=D_TO;2=D_T,1% 0603,
 IC205,TL074H,1978,1=D_A;2=D_N2;3=D_P3;4=V+;5=D_P5;6=D_N6;7=D_OUT;8=D_C;9=D_OUT;10=D_P10;11=V-;12=D_TP;13=D_TN;14=D_TO,SOIC-14,TL074HIDR
-SW5,SP3T on-on-on,1978,C=D_N20;1=D_SWC;2=D_SWT;3=D_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs; panel mounted, wired to the board through a cutout (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, jumper lugs 3-5); red cap T1-3",T812-SEBQ-T1-3-H
+SW5,SP3T on-on-on,1978,C=D_N20;1=D_SWC;2=D_SWT;3=D_JTRIG,"Salecom T80-T SP3T on-on-on, 1/4-40 bushing, solder lugs soldered through slots in the control board (lug 2 = C, 6 = cycle, 4 = trans, 1 = sust, lugs 3-5 bridged on the board); red cap T1-3",T812-SEBQ-T1-3-H
 D303,BAS416,1978,A=D_PULSE;K=D_SWC,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D304,BAS416,1978,A=D_TR;K=D_SWT,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R305,4.7M,1978,1=D_TR;2=V+,"1% 0805 (expo reference current: keep the area clean, wash the flux)",
@@ -342,13 +342,13 @@ C426,10u,new,1=V+;2=AGND,aluminium electrolytic 35V SMD,
 C427,10u,new,1=AGND;2=V-,aluminium electrolytic 35V SMD,
 C428,100n,new,1=V+;2=AGND,X7R 50V 0603,
 C429,100n,new,1=AGND;2=V-,X7R 50V 0603,
-RV401,10k lin,new,1=AGND;2=ORAB_W;3=B_OUT;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV401,10k lin,new,1=AGND;2=ORAB_W;3=B_OUT;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 D427,BAS416,new,A=ORAB_A;K=ORAB,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D428,BAS416,new,A=ORAB_B;K=ORAB,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R432,100k,new,1=ORAB;2=V-,1% 0603,
 R433,1k,new,1=ORAB;2=ORAB_J,1% 0805 thick film >= 0.125 W (105 mW into a shorted jack),
 J22,3.5mm jack,new,T=ORAB_J;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
-RV402,10k lin,new,1=AGND;2=ORCD_W;3=D_OUT;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft (Alpha RD901F footprint)",
+RV402,10k lin,new,1=AGND;2=ORCD_W;3=D_OUT;MP=AGND,"9 mm vertical pot, 10k linear, 6 mm D shaft, Alpha RV09AF-40-20F-B10K",RV09AF-40-20F-B10K
 D429,BAS416,new,A=ORCD_C;K=ORCD,low-leakage diode SOD-323 (replaces 1N457),BAS416
 D430,BAS416,new,A=ORCD_D;K=ORCD,low-leakage diode SOD-323 (replaces 1N457),BAS416
 R434,100k,new,1=ORCD;2=V-,1% 0603,

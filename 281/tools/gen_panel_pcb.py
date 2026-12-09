@@ -4,7 +4,7 @@ series panel style "score" (series/PANEL_STYLE.md): 1.6 mm FR4, black mask, ENIG
 Geometry and lettering come from tools/gen_panel.py (run it first: it writes panel/281_panel_ink.json).
   ink            -> F.Silkscreen: filled glyph outlines, rules, the OR'S drawing, mode symbols, the A-D rings, scale dots
   holes, slots   -> Edge.Cuts: 22 jacks (6.2), 10 pots (7.2), 4 mode switches (6.4), 2 quadrature toggles (5.0),
-                    9 light pipes (2.0, the power lamp at the series spot 77.5, 109.25), 4 rack slots
+                    9 light pipes (2.0, the power lamp at 23.7, 108.0 where the original's remote lamp was), 4 rack slots
   front art      -> F.Cu pour (no net; it grounds through the jack nuts) with tone lines left out, F.Mask openings = gold.
                     Theme (PANEL_STYLE suggestion for the 281: attack / decay ramps), see THEMES below.
                     Also a gold ring round every knob skirt (inside the scale dots), ripples (tone) from the eight time knobs,
@@ -187,7 +187,9 @@ for x, y, r, w in D["rings"]:                               # the A-D letters of
 for x, y, r in D["dots"]:                                   # scale dots of the attack / decay knobs
     s = shape(pcbnew.SHAPE_T_CIRCLE, pcbnew.F_SilkS, 0)
     s.SetCenter(V(x, y)); s.SetEnd(V(x + r, y)); s.SetFilled(True)
-assert not D["fills"], "no filled ink shapes on the 281 panel"
+for pts in D["fills"]:                                      # solid triangle heads of the OR'S wiper arrows (2026-12-08)
+    s = shape(pcbnew.SHAPE_T_POLY, pcbnew.F_SilkS, 0)
+    s.SetPolyShape(poly(pts)); s.SetFilled(True)
 
 # ---- back: solid copper without a net, between the rails (a filled shape, not a zone: a zone with no pad on it
 #      is "isolated copper" to the DRC). 0.5 mm back from every hole, as the copper-to-edge rule asks.

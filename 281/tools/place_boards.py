@@ -32,7 +32,7 @@ def padnet(r,p): n=NETX.get((r,p.GetNumber()),""); return "" if n.startswith("un
 for r,(k,x,y,a) in FRONT.items():
     fp=FP[r]
     if k=="led":
-        fp.SetPosition(V(0,0)); c=XY(fp.GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter()); fp.SetPosition(V(x-c[0],y-c[1])); continue
+        fp.SetOrientationDegrees(a); fp.SetPosition(V(0,0)); c=XY(fp.GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter()); fp.SetPosition(V(x-c[0],y-c[1])); continue
     want=[(n,x+rot((dx,dy),a)[0],y+rot((dx,dy),a)[1]) for n,dx,dy in EXP[k]]
     for ka in(0,90,180,270):
         fp.SetOrientationDegrees(ka); fp.SetPosition(V(0,0)); have=[(p.GetNumber(),*XY(p.GetPosition())) for p in fp.Pads()]
@@ -42,7 +42,7 @@ for r,(k,x,y,a) in FRONT.items():
 def bbx(bb,m=0): (a,c),(e,f)=XY(bb.GetOrigin()),XY(bb.GetEnd()); return (a-m,c-m,e+m,f+m)
 FCRT={r:bbx(FP[r].GetCourtyard(pcbnew.F_CrtYd).BBox()) for r in FRONT}
 FTHT=[bbx(p.GetBoundingBox()) for r in FRONT for p in FP[r].Pads() if p.GetDrillSize().x]
-CW,CH=11.63,12.90; CUT=[(XI2-CW/2,ROW[c]+DSW-CH/2,XI2+CW/2,ROW[c]+DSW+CH/2) for c in "ABCD"]
+CUT=[]                                                   # T812 cutouts dropped 2026-12-09 (switch soldered to the board)
 # ---------------- which board ----------------
 def suf(r): return {v.split("_",1)[1] for v in PIN[r].values() if re.match(r"[ABCD]_",v)}
 def chan(r): return "".join(sorted({v[0] for v in PIN[r].values() if re.match(r"[ABCD]_",v)}))
@@ -65,8 +65,8 @@ CROSS=nets_on(CTL)&nets_on(MAIN)
 # ---------------- headers: the real KiCad footprints. Socket J40+n on the main board front (F), pin header J30+n on the control
 # board rear (flipped); the socket is turned so pin 1 is top right (vertical, 0 deg) or top left (horizontal, 90 deg) like the
 # B2B tables in gen_netlist.py, the header is turned until every pin number sits on its socket pin. Standoffs MH1-3 / MH11-13. ----
-POS={"H1":((48.5,(ROW["A"]+ROW["B"])/2),0),"H2":((48.5,(ROW["C"]+ROW["D"])/2),0),"H3":((10.25,106.0),90),"H4":((70.5,105.4),90)}
-STANDOFF={1:(4.75,20.25),2:(76.25,32.3)}                 # top corners (user 2026-12-04): bottom corners are held by H3 / H4
+POS={"H1":((48.5,(ROW["A"]+ROW["B"])/2),0),"H2":((48.5,(ROW["C"]+ROW["D"])/2),0),"H3":((10.25,106.0),90),"H4":((72.7,116.1),90)}   # H4 in the bottom-right corner under the A|B jack (2026-12-09, OR'S staggered)
+STANDOFF={1:(4.75,21.15),2:(76.25,32.3)}   # MH1 0.9 mm down with the TRIG A jack (2026-12-09)                 # top corners (user 2026-12-04): bottom corners are held by H3 / H4
 SOR=3.4                                                   # keep-out half size: control rear D6.3 ring pad (courtyard D6.8); main rear M3 head D6.4 pad
 HPIN={}; HCRT={}; HDR={}
 def padpos(fp): return {p.GetNumber():XY(p.GetPosition()) for p in fp.Pads()}
@@ -202,7 +202,7 @@ for r in MOVC:
     if CTL[r]=="out" and c in ROW: REGC[r]=[(52.0,ROW[c]-11.6,X1-.4,ROW[c]+11.6)]   # output, pulse clamp, lamp parts right of H1 / H2, by their jacks (review F5)
     if CTL[r]=="dec":                                     # beside the V+ pin of H1 (C434) / H2 (C435)
         x,y,_=next(p for p in HPIN["H1" if r==CTLDEC[0] else "H2"] if p[2]=="V+"); REGC[r]=[(x-4.5,y-3.5,x+4.5,y+4.5)]
-    if CTL[r]=="lamp": REGC[r]=[(66.0,100.0,X1-.4,Y1-.4)]   # R440 behind the power lamp (bottom right corner)
+    if CTL[r]=="lamp": REGC[r]=[(18.5,100.0,29.0,Y1-.4)]   # R440 behind the power lamp (23.7, 108.0 since 2026-12-08)
 fixc=[(x,y,n) for h in HPIN.values() for x,y,n in h]+[(*XY(p.GetPosition()),padnet(r,p)) for r in FRONT for p in FP[r].Pads() if padnet(r,p)]
 NC_=place("control",MOVC,REGC,OBSC,SC,fixc,int(600000*KS))
 # ================= main board =================
@@ -211,7 +211,7 @@ mir=lambda g:(g[0],2*M-g[3],g[2],2*M-g[1])
 RA={"expo":(7.3,16.0,18.5,29.3),"ota":(18.8,20.3,38.5,29.3),"cv":(38.8,20.3,XL1,M),"top":(7.3,Y0+.4,XL1,20.1),
     "right":(XR0,Y0+.4,XR1,M),"capL":(XL0,Y0+.4,XL1,M),"mid":(XL0,25.0,XL1,2*M-25.0),"pair":(XR0,Y0+.4,XR1,2*M-Y0-.4)}
 FIXA={"IC4":(19.0,M,("1","up")),"IC2":(31.0,M,("1","up")),"IC1":(27.5,16.2,("1","down")),"IC5":(27.5,2*M-16.2,("1","up")),
-      "IC3":(60.2,16.2,("1","down")),"IC7":(60.2,2*M-16.2,("1","up")),"RV14":(4.3,28.75,None),"RV47":(4.3,2*M-21.0,None)}
+      "IC3":(60.2,16.2,("1","down")),"IC7":(60.2,2*M-16.2,("1","up")),"RV14":(4.3,29.65,None),"RV47":(4.3,2*M-21.0,None)}
 def mgroup(r):
     if r in TIE:
         ic=TIE[r][0]; return "mid" if ic in("IC4","IC2","IC204","IC202") else ("capL" if PIN[ic].get("7","").endswith("_OUT") else "right")
@@ -255,9 +255,10 @@ place("main A/B block",[r for r in ABP if r not in SM],REGM,OBSM,SM,fixm,int(250
 for r,o in AB2CD.items(): SM[o]=[SM[r][0],SM[r][1]+PITCH,SM[r][2]]; GRP[o]=GRP[r]
 YS=2*M-Y0-.4+PITCH+.2                                      # bottom strip: power, reference, OR'S
 REST=[r for r in MAIN if r not in SM]
-FIXB={"J21":(40.0,(YS+Y1)/2+.3,(0,90)),"IC11":(57.2,110.9,(90,270)),"IC9":(70.5,114.4,(90,)),
-      "R70":(69.86,109.5,(0,)),                         # VL feedback right above IC9 pin 6 (VLN), review F11
-      "IC10":(64.8,112.3,(0,90))}                         # LM4040 between IC11 and IC9, beside IC9 pin 5 (VR): the corner is full
+FIXB={"J21":(40.0,(YS+Y1)/2+.3,(0,90)),"IC11":(57.2,110.9,(90,270)),"IC9":(70.5,108.4,(90,)),
+      "R70":(69.86,103.5,(0,)),                         # VL feedback right above IC9 pin 6 (VLN), review F11; IC9 / R70 / IC10 6 mm up for J44 (2026-12-09)
+      "IC10":(64.8,106.3,(0,90)),
+      "R426":(78.5,109.0,(90,)),"R428":(59.75,117.375,(0,)),"C3":(62.375,116.75,(90,)),"C424":(78.5,105.625,(90,)),"R429":(73.0,103.5,(0,)),"R427":(65.625,111.2,(0,)),"C425":(75.9,105.2,(90,))}   # R429 (VLN to AGND) and C425 (VLO-VLN) beside R70  # VREF 33R and its 1u at the right edge, where they were before J44 moved (2026-12-09)                         # LM4040 between IC11 and IC9, beside IC9 pin 5 (VR): the corner is full
 for r,(x,y,aa) in FIXB.items():
     SM[r]=[x,y,min(aa,key=lambda a:GEO[r][a][1])] if r=="J21" else [x,y,min(aa,key=lambda a:GEO[r][a][0])] if r=="IC10" else [x,y,aa[0]]; GRP[r]="fixed"
 RB={"power":[(XL0,YS,29.0,Y1-.4)],"ors":[(51.0,YS,63.4,Y1-.4),(29.2,YS,50.8,Y1-.4)],"ref":[(63.6,YS,XR1,Y1-.4),(51.0,YS,63.4,Y1-.4)]}   # OR'S may spill left around J21 (R433 / R435 joined it), the reference into OR'S (C3 / C424 0805)
@@ -266,7 +267,8 @@ for r in REST:
     n=set(PIN[r].values())
     g="ors" if any(v.startswith("OR") for v in n) or TIE.get(r,("",))[0]=="IC11" else "power" if n&{"+12V","-12V","P12F","N12F"} or TIE.get(r,("",))[0] in("R430","R431") else "ref"
     GRP[r]=g; REGM[r]=RB[g]
-    if r in("C3","C424","R426","R427","R428","R429","C423","C425"): REGM[r]=RB["ref"][:1]   # buffer loops and filter caps stay by IC9, not in the spill area
+    if r in("C424","R426"): REGM[r]=RB["ref"][:1]                             # buffer loops and filter caps stay by IC9, not in the spill area
+    if r in("C423","R428","R427"): REGM[r]=RB["ref"]                 # these may spill left since J44 took the corner (2026-12-09)
 NM=place("main bottom strip",[r for r in REST if r not in SM],REGM,OBSM,SM,fixm,int(500000*KS))
 # ---------------- checks and numbers ----------------
 def overlaps(S,OBS):
@@ -348,7 +350,7 @@ def hdr_svg(side):
         o.append(T_(x,y+SOR+1.4,f"MH{k} (back, under the jacks)" if side=="control" else f"MH{10+k} (M3 hole)",1.1,"#37474f","start" if x<W/2 else "end",bold=True))
     return o
 def outline():
-    c=CUT[0]; return f'M{X0} {Y0} L{c[0]} {Y0} L{c[0]} {c[3]} L{c[2]} {c[3]} L{c[2]} {Y0} L{X1} {Y0} L{X1} {Y1} L{X0} {Y1}Z'
+    return f'M{X0} {Y0} L{X1} {Y0} L{X1} {Y1} L{X0} {Y1}Z'
 def save(name,body,title,legend,wide=0):
     k=22; mx,my=13+wide,9; w,h=W+2*mx,Y1-Y0+2*my+8
     lg=[]; x=-8.0; yy=Y1+3.2

@@ -12,23 +12,23 @@ PIN={k:dict(p.split("=") for p in r["pins"].split(";")) for k,r in NET.items()}
 # ---------------- front parts: (kind, x, y, angle) at their panel holes ----------------
 def rot(p,a): x,y=p; return {0:(x,y),90:(-y,x),180:(-x,-y),270:(y,-x)}[a]
 EXP={"jack":[("S",-6.48,0),("TN",-3.38,0),("T",4.92,0)],                                 # angle 0 = S pad to the left
-     "pot":[("1",-7.5,-2.5),("2",-7.5,0),("3",-7.5,2.5),("MP",0,-4.8),("MP",0,4.8)],      # angle 0 = pins to the left
-     "t812":[("3",7.15,-3.81),("1",7.15,-1.27),("2",7.15,1.27),("4",7.15,3.81)],
+     "pot":[("1",-7.0,-2.5),("2",-7.0,0),("3",-7.0,2.5),("MP",0,-4.4),("MP",0,4.4)],  # angle 0 = pins to the left; Alpha RV09: shaft on the leg line, 7.0 from the pins (datasheet + STEP, 2026-12-09)
+     "t812":[("3",2.415,0),("1",-2.415,4.7),("2",-2.415,-4.7),("4",2.415,-4.7),("5",-2.415,0),("5",2.415,4.7)],   # soldered, keyway down (fp_281.py)
      "tog":[("1",0,-2.54),("2",0,0),("3",0,2.54)]}
 FRONT={}; ROW=dict(zip("ABCD",YC))
 for r,p in PIN.items():
     v=NET[r]["value"]
     if v=="3.5mm jack":
         t=p["T"]; c=t[0]; y=ROW.get(c)
-        FRONT[r]={"JTRIG":("jack",XI[0],(y or 0)-DJ,0),"CVA":("jack",XI[0],(y or 0)+DJ,0),"CVD":("jack",XI[1],(y or 0)+DJ,180),
+        FRONT[r]={"JTRIG":("jack",XI[0],(y or 0)+DSW,0),"CVA":("jack",XI[0],(y or 0)+DJ,0),"CVD":("jack",XI[1],(y or 0)+DJ,180),
                   "PJ":("jack",XO,(y or 0)-DJ,180),"OJ":("jack",XO,(y or 0)+DJ,180)}.get(t[2:]) if y else \
-                 ("jack",*g["JAB"],0) if t=="ORAB_J" else ("jack",*g["JCD"],0)
+                 ("jack",*g["JAB"],180) if t=="ORAB_J" else ("jack",*g["JCD"],0)   # A|B S pad right, C|D left (as gen_panel, 2026-12-09)
     elif v=="10k lin":
         w=p["2"]; FRONT[r]=("pot",XK[0],ROW[w[0]],180) if w.endswith("_WA") else ("pot",XK[1],ROW[w[0]],90) if w.endswith("_WD") else \
                             ("pot",*(g["KB"] if w=="ORAB_W" else g["KD"]),90)
     elif v=="SP3T on-on-on": FRONT[r]=("t812",XI2,ROW[p["C"][0]]+DSW,0)
     elif v=="SPDT": FRONT[r]=("tog",g["XQ"][0 if p["2"]=="QAB14" else 1],g["YQ"],180)   # lever up = common to pin 1 (AGND) = quadrature on, lamps lit
-    elif v=="LED" and p["A"]=="PWRL": FRONT[r]=("led",*g["PWRL"],0)                     # power lamp, series position
+    elif v=="LED" and p["A"]=="PWRL": FRONT[r]=("led",*g["PWRL"],90)                     # power lamp at the original CONTROL "remote" lamp spot (2026-12-08)
     elif v=="LED":
         k=p["K"]; c={"QABLM":"A","QABLK":"B","QCDLM":"C","QCDLK":"D"}.get(k)
         FRONT[r]=("led",XL[0],ROW[c],0) if c else ("led",XL[1],ROW[k[0]],0)

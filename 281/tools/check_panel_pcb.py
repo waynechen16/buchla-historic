@@ -64,10 +64,10 @@ for f in m.GetFootprints():
     if fp.startswith("Jack_3.5mm_QingPu_WQP-PJ398SM"):      # jack thread = S + 6.48 / 11.4 of S -> T
         (sx, sy), (tx, ty) = pad("S"), pad("T")
         parts[r] = (sx + (tx - sx) * 6.48 / 11.4, sy + (ty - sy) * 6.48 / 11.4, 3.1, f.IsFlipped())
-    elif fp.startswith("Potentiometer_Alpha_RD901F"):       # pot bushing = midpoint of the two MP lugs
+    elif fp.startswith("Potentiometer_Alpha_RV09"):         # RV09: the shaft is on the line of the two legs, midway (datasheet p.3)
         lugs = [xy(q.GetPosition()) for q in f.Pads() if q.GetNumber() == "MP"]
         parts[r] = (sum(u for u, _ in lugs) / 2, sum(v for _, v in lugs) / 2, 3.6, f.IsFlipped())
-    elif fp == "SW_Salecom_T812_Wired":                     # mode switch: its body goes through a board cutout, bushing at the origin
+    elif fp == "SW_Salecom_T812_PCB":                       # mode switch soldered to the control board, bushing at the origin
         parts[r] = (*xy(f.GetPosition()), 3.2, f.IsFlipped())
     elif fp.startswith("SW_Toggle_Dailywell_2MS1"):         # quadrature toggle, bushing at the origin
         parts[r] = (*xy(f.GetPosition()), 2.5, f.IsFlipped())

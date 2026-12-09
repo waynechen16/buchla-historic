@@ -9,10 +9,10 @@ FP={"R":"Resistor_SMD:R_0603_1608Metric","R0805":"Resistor_SMD:R_0805_2012Metric
     "SOD323":"Diode_SMD:D_SOD-323","SOD123":"Diode_SMD:D_SOD-123","LED":"LED_SMD:LED_0805_2012Metric",
     "SO14":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","SO8":"Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","SO16":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
     "SOT23":"Package_TO_SOT_SMD:SOT-23","SOT363":"Package_TO_SOT_SMD:SOT-363_SC-70-6",
-    "TRIM":"Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical","RV":"281:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",
+    "TRIM":"Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical","RV":"281:Potentiometer_Alpha_RV09AF-40_Single_Vertical",
     "J":"Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles","J21":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "SW":"281:SW_Toggle_Dailywell_2MS1_SPDT",
-    "SW3":"281:SW_Salecom_T812_Wired"}            # ON-ON-ON mode switch Salecom T812: panel mounted, wired through a board cutout (SPEC 8.2)
+    "SW3":"281:SW_Salecom_T812_PCB"}              # ON-ON-ON mode switch Salecom T812, soldered to the control board front (SPEC 8.2, 2026-12-09)
 DIODE={"K":"1","A":"2"}
 DS={"TL074H":"https://www.ti.com/lit/gpn/TL074H","TL072H":"https://www.ti.com/lit/gpn/TL072H","LM13700":"https://www.ti.com/lit/ds/symlink/lm13700.pdf",
     "CD4001B":"https://www.ti.com/lit/ds/symlink/cd4001b.pdf","CD4066B":"https://www.ti.com/lit/ds/symlink/cd4066b.pdf",
