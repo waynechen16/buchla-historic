@@ -1,0 +1,51 @@
+Board,Value,Footprint,Designators,Qty per module,Spec,MPN,LCSC,Fitted
+control,22u,CP_Elec_5x5.4,"C142,C143",2,aluminium electrolytic 25V+ SMD 5x5.4 (part to choose),,,control board back: by hand
+control,1u,C_0603_1608Metric,"C144,C145",2,X7R 25V 0603,,,control board back: by hand
+control,100n,C_0603_1608Metric,"C170,C171",2,X7R 50V 0603,,,control board back: by hand
+control,LED,LED_0805_LightPipe_LEP3.0,"D131,D132,D134,D135,D137,D138,D140,D141",8,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",,,control board front: by hand
+control,B5819W,D_SOD-123,"D142,D143,D144",3,Schottky 40V 1A SOD-123,B5819W,,control board back: by hand
+control,PWR LED,LED_0805_2012Metric,D145,1,"white 0805 LED on the board front under a 2 mm light pipe (series power lamp, as 258)",,,control board front: by hand
+control,M3 standoff 5.5x11,Standoff_M3_Solder_D5.5_H11_Pin4x1.5,"H1,H2,H3,H4",4,"M3 solder-in standoff, body 5.5 x 11, locating pin 4 x 1.5 (user's part)",,,control board back: by hand (through-hole)
+control,3.5mm jack,Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard,"J1,J2,J3,J4,J5,J6,J7,J8,J9,J10,J11,J12,J13,J15,J16,J17,J18",17,"mono, switched, vertical THT (= PJ398SM)",WQP518MA,,control board front: by hand (through-hole)
+control,2x5 Eurorack power,IDC-Header_2x05_P2.54mm_Vertical,J14,1,,,,control board back: by hand (through-hole)
+control,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"J19,J20,J21,J22,J23,J24,J25,J26",8,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",,,control board back: by hand
+control,33k,R_0603_1608Metric,"R29,R59,R89,R119",4,1% 0603,,,control board back: by hand
+control,10k,R_0603_1608Metric,"R124,R162",2,1% 0603,,,control board back: by hand
+control,1k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,R126,1,1% 1206 >=0.25W (output short / inrush / LED current),,,control board back: by hand
+control,30k,R_0603_1608Metric,R128,1,1% 0603,,,control board back: by hand
+control,2R2,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,"R146,R147",2,1% 1206 >=0.25W (output short / inrush / LED current),,,control board back: by hand
+control,0R,R_0603_1608Metric,"R148,R149",2,0R 0603 net tie,,,control board back: by hand
+control,10k lin,Potentiometer_Alpha_RD901F-40_Single_Vertical_MP,"RV1,RV31,RV61,RV91",4,"10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",,,control board front: by hand (through-hole)
+control,SPDT on-off-on,SW_Toggle_Dailywell_2MS1_SPDT,"SW1,SW2,SW3,SW4",4,"sub-miniature SPDT ON-OFF-ON, PCB pins, 2.54 mm pitch (2MS3 = ON-OFF-ON; 2MS1 is ON-NONE-ON, G-09)",Dailywell 2MS3T1B1M2QES,,control board front: by hand (through-hole)
+control,78L05,SOT-89-3,U9,1,"SOT-89: 1 OUT, 2 GND (tab), 3 IN (ST DS0424; JLCPCB C42738, G-09)",ST L78L05ABUTR,,control board back: by hand
+control,TL071H,SOIC-8_3.9x4.9mm_P1.27mm,U10,1,"SOIC-8; FET input (ALL sum, IC13)",TL071HIDR,,control board back: by hand
+card,2n0,C_0603_1608Metric,C1,4,C0G/NP0 50V 0603,,,"card: by hand (SMD, 2nF C0G 0603)"
+card,1u,C_Rect_L7.2mm_W5.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2,C3,4,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V,,card: by hand (through-hole)
+card,4n7,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,C4,4,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C472J5GACTU,C113886,card: JLCPCB SMT (bottom)
+card,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,C5,4,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C911J5GACTU,,"card: by hand (SMD, 910pF C0G 1206)"
+card,220p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,C6,4,"C0G/NP0 50V 1206, 5% (sets the tone; 1% if stocked, G-09)",KEMET C1206C221J5GACTU,C527298,card: JLCPCB SMT (bottom)
+card,100p,C_0603_1608Metric,"C130,C131",8,C0G/NP0 50V 0603,,C14858,card: JLCPCB SMT (bottom)
+card,22p,C_0603_1608Metric,C132,4,C0G/NP0 50V 0603,,C1653,card: JLCPCB SMT (bottom)
+card,100n,C_0603_1608Metric,"C146,C147,C154,C155,C162",20,X7R 50V 0603,,C14663,card: JLCPCB SMT (bottom)
+card,10u,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,C166,4,X5R/X7R 25V 1206,,C14860,card: JLCPCB SMT (bottom)
+card,1N5228B,D_SOD-123,D1,4,"3.9 V 5% zener, SOD-123",MMSZ5228B,C513125,card: JLCPCB SMT (bottom)
+card,1N4148W,D_SOD-123,D130,4,"SOD-123, low leakage",1N4148W,C81598,card: JLCPCB SMT (bottom)
+card,1x8 header,PinHeader_1x08_P2.54mm_Vertical,"J27,J28",8,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",,,card: by hand (through-hole)
+card,110k,R_0603_1608Metric,R2,4,1% 0603,,C25805,card: JLCPCB SMT (bottom)
+card,470k,R_0603_1608Metric,R3,4,1% 0603,,C23178,card: JLCPCB SMT (bottom)
+card,100k,R_0603_1608Metric,"R4,R12,R13",12,1% 0603,,C25803,card: JLCPCB SMT (bottom)
+card,10k,R_0603_1608Metric,"R7,R16,R25,R130,R131",20,1% 0603,,C25804,card: JLCPCB SMT (bottom)
+card,33k,R_0603_1608Metric,R9,4,1% 0603,,C4216,card: JLCPCB SMT (bottom)
+card,4k7,R_0603_1608Metric,R10,4,1% 0603,,C23162,card: JLCPCB SMT (bottom)
+card,330,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,R11,4,1% 1206 >=0.25W (output short / inrush / LED current),,C17930,card: JLCPCB SMT (bottom)
+card,15k,R_0603_1608Metric,"R14,R15",8,1% 0603,,C22809,card: JLCPCB SMT (bottom)
+card,4M7,R_0603_1608Metric,R26,4,1% 0603,,C2930153,card: JLCPCB SMT (bottom)
+card,1k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,"R27,R28",8,1% 1206 >=0.25W (output short / inrush / LED current),,C4410,card: JLCPCB SMT (bottom)
+card,1k5,R_0603_1608Metric,"R132,R133",8,1% 0603,,C22843,card: JLCPCB SMT (bottom)
+card,2k2,R_0603_1608Metric,R150,4,1% 0603,,C4190,card: JLCPCB SMT (bottom)
+card,10M,R_0603_1608Metric,R151,4,1% 0603,,C7250,card: JLCPCB SMT (bottom)
+card,150,R_0603_1608Metric,R158,4,1% 0603,,C22808,card: JLCPCB SMT (bottom)
+card,20k trim,Potentiometer_Bourns_3314J_Vertical,RV8,4,"20k cermet trimmer, SMD 4 mm, top adjust",Bourns 3314J-1-203E,C55069,card: JLCPCB SMT (bottom)
+card,TL074H,SOIC-14_3.9x8.7mm_P1.27mm,U1,4,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR,C2878713,card: JLCPCB SMT (bottom)
+card,DG412,SOIC-16_3.9x9.9mm_P1.27mm,U5,4,"SOIC-16, on = logic high, VL = +5 V (LCSC C553989, G-09)",Vishay DG412DY-T1-E3,C553989,card: JLCPCB SMT (bottom)
+card,VTL5C3/2,PerkinElmer_VTL5Cx2_Drill0.9,VC1,4,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08); user's pick 2026-12-10: Taobao CXD, body 12.4 x 10.5 x 7.5, no curves",CXD XL-VTL5C3/2,,card: by hand (through-hole)

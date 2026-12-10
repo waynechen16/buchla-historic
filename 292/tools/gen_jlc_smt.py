@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""JLCPCB SMT assembly files for the 292 main board: BOM + placement (CPL), next to the Gerber zip (as 258).
+"""JLCPCB SMT assembly files for the 292 channel card (card version, 2026-12-10): BOM + placement (CPL), next to the
+Gerber zips (as 258), and the parts list for one module.
 
-  fab/292_bom.csv, fab/292_cpl.csv   every SMD part is on the bottom (B.Cu): order assembly on the Bottom side only
-  fab/292_handfit.csv               SMD parts JLCPCB does not stock in this package: they stay off the BOM and CPL
+  fab/292-card_bom.csv, fab/292-card_cpl.csv   every SMD part of the card is on the bottom (B.Cu): order assembly on the
+                                              Bottom side only; 4 cards per module
+  fab/292_handfit.csv   per module, what is soldered by hand: the card's SMD parts JLCPCB does not stock in this package,
+                        and every part of the control board (its back is hand-soldered, user 2026-12-10; the lamps on its
+                        front); through-hole parts on both boards
+  fab/292_parts.csv     the whole module's parts list (control board + 4 cards): value, footprint, quantity, spec / MPN
+                        from docs/netlist.csv, LCSC part when it is on the card's JLCPCB files, where it is fitted
 
 BOM columns as JLCPCB asks: Comment, Designator, Footprint, JLCPCB Part #. CPL: Designator, Mid X, Mid Y, Layer,
 Rotation (SMD parts only, board coordinates, the same origin as the Gerbers). Written as the KiCad JLCPCB plugin
@@ -14,7 +20,7 @@ JLCPCB's placement preview overlays); the same comparison gives 258's measured v
 LCSC numbers were picked on 2026-12-04 from the JLCPCB catalogue snapshot of 2026-11-22 (in stock; Basic, then
 Preferred, then the largest stock). Through-hole parts (jacks, pots, toggles, LEDs, vactrols, WIMA film caps, power
 header) and the test-point pads are not on these files. Still look through JLCPCB's placement preview before paying.
-Run with KiCad's own python3:  .../python3 292/tools/gen_jlc_smt.py   (reads kicad/292.kicad_pcb)
+Run with KiCad's own python3:  .../python3 292/tools/gen_jlc_smt.py   (reads kicad/292-card.kicad_pcb, 292-control.kicad_pcb)
 """
 import csv, pathlib, re
 import pcbnew
@@ -67,23 +73,34 @@ HAND = {("2n0", C06): "2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by
         ("PWR LED", "LED_0805_2012Metric"): "power lamp, white 0805 on the FRONT under the 2 mm light pipe: assembly is bottom only; fit by hand"}
 
 
-def main():
-    b = pcbnew.LoadBoard(str(ROOT / "kicad/292.kicad_pcb"))
-    groups, cpl, hand, tht = {}, [], [], []
+CARDS = 4                                              # identical channel cards per module
+NET = {r["ref"]: r for r in csv.DictReader(open(ROOT / "docs/netlist.csv"))}
+srt = lambda s: (re.sub(r"\d.*", "", s), int(re.sub(r"\D", "", s) or 0), s)  # noqa: E731
+
+
+def parts(k):
+    """(ref, value, footprint, SMD?, side, footprint object) for every part of board k"""
+    b = pcbnew.LoadBoard(str(ROOT / f"kicad/292-{k}.kicad_pcb"))
     for f in b.GetFootprints():
-        ref = f.GetReference()
         pads = [q for q in f.Pads() if q.GetNumber()]
-        if ref.startswith("TP"):
-            continue                                   # test points are bare pads, nothing to place
-        if not pads or any(q.GetAttribute() != pcbnew.PAD_ATTRIB_SMD for q in pads):
+        smd = bool(pads) and all(q.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for q in pads)
+        yield f.GetReference(), f.GetValue().split(" (")[0], f.GetFPID().GetLibItemName().wx_str(), smd, "Bottom" if f.IsFlipped() else "Top", f, pads
+
+
+def main():
+    groups, cpl, hand, tht = {}, [], [], []
+    for ref, val, name, smd, side, f, pads in parts("card"):
+        if ref.startswith("TP") or ref.startswith("H"):
+            continue                                   # test point = bare pad; H1 = the M3 hole
+        if not smd:
             tht.append(ref)
             continue                                   # through-hole parts are fitted by hand
-        name = f.GetFPID().GetLibItemName().wx_str()
-        key = (f.GetValue().split(" (")[0], name)
+        key = (val, name)
         if key in HAND:
-            hand.append((ref, key[0], name, HAND[key]))
+            hand.append(("card x4", ref, val, name, HAND[key]))
             continue
         assert key in LCSC, f"{ref}: no JLCPCB part for {key}"
+        assert side == "Bottom", f"{ref}: SMD on the card's top side"
         lcsc, buy = LCSC[key]
         g = groups.setdefault(lcsc, [buy, [], name, lcsc])
         g[1].append(ref)
@@ -91,30 +108,59 @@ def main():
         for q in pads:
             bb.Merge(q.GetBoundingBox())
         c = bb.GetCenter()
-        rot = f.GetOrientation().AsDegrees()
-        if f.IsFlipped():
-            rot = 180 - rot                            # bottom: mirrored about the Y axis
-        rot = (rot + ROT.get(name, 0)) % 360
-        cpl.append([ref, f"{pcbnew.ToMM(c.x):.4f}mm", f"{-pcbnew.ToMM(c.y):.4f}mm", "Bottom" if f.IsFlipped() else "Top", f"{rot:g}"])
-    srt = lambda s: (re.sub(r"\d.*", "", s), int(re.sub(r"\D", "", s) or 0), s)  # noqa: E731
+        rot = (180 - f.GetOrientation().AsDegrees() + ROT.get(name, 0)) % 360   # bottom: mirrored about the Y axis, then ROT
+        cpl.append([ref, f"{pcbnew.ToMM(c.x):.4f}mm", f"{-pcbnew.ToMM(c.y):.4f}mm", side, f"{rot:g}"])
     OUT.mkdir(exist_ok=True)
-    with open(OUT / "292_bom.csv", "w", newline="") as fh:
+    with open(OUT / "292-card_bom.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #", "Quantity"])
         for buy, refs, fpn, lcsc in sorted(groups.values(), key=lambda g: srt(sorted(g[1], key=srt)[0])):
             refs = sorted(refs, key=srt)
             w.writerow([buy, ",".join(refs), fpn, lcsc, len(refs)])
-    with open(OUT / "292_cpl.csv", "w", newline="") as fh:
+    with open(OUT / "292-card_cpl.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         w.writerows(sorted(cpl, key=lambda r: srt(r[0])))
+    # the whole module: control board once, the card four times
+    jlc = {r for g in groups.values() for r in g[1]}
+    rows = {}
+    for k, n in (("control", 1), ("card", CARDS)):
+        for ref, val, name, smd, side, f, pads in parts(k):
+            if ref.startswith("H") and k == "card":
+                continue                               # the card's M3 hole
+            if ref.startswith("TP"):
+                continue
+            if k == "card" and ref in jlc:
+                where = "card: JLCPCB SMT (bottom)"
+            elif k == "card":
+                where = "card: by hand" + (" (SMD, " + HAND[(val, name)].split(":")[0] + ")" if (val, name) in HAND else " (through-hole)")
+            else:
+                where = "control board %s: by hand" % ("front" if side == "Top" else "back")
+                if not smd:
+                    where += " (through-hole)"
+                if smd and side == "Bottom":
+                    hand.append(("control", ref, val, name, "control board back, hand-soldered (user, 2026-12-10)"))
+                elif smd:
+                    hand.append(("control", ref, val, name, HAND.get((val, name), "front 0805 under its light pipe: hand-soldered")))
+            if not smd and k == "control":
+                tht.append(ref)
+            nr = NET.get(ref, {})
+            key = (k, val, name, where)
+            r = rows.setdefault(key, [k, val, name, [], 0, nr.get("spec", "") if ref[0] != "H" else "M3 solder-in standoff, body 5.5 x 11, locating pin 4 x 1.5 (user's part)",
+                                      nr.get("mpn", ""), LCSC.get((val, name), ("", ""))[0] if k == "card" and ref in jlc else "", where])
+            r[3].append(ref); r[4] += n
+    with open(OUT / "292_parts.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["Board", "Value", "Footprint", "Designators", "Qty per module", "Spec", "MPN", "LCSC", "Fitted"])
+        for r in sorted(rows.values(), key=lambda r: (r[0] != "control", srt(sorted(r[3], key=srt)[0]))):
+            w.writerow([r[0], r[1], r[2], ",".join(sorted(r[3], key=srt)), r[4], r[5], r[6], r[7], r[8]])
     with open(OUT / "292_handfit.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["Designator", "Value", "Footprint", "Why it is not on the JLCPCB files"])
-        w.writerows(sorted(hand, key=lambda h: srt(h[0])))
-    sides = {sd: sum(r[3] == sd for r in cpl) for sd in ("Top", "Bottom")}
-    print(f"fab/292_bom.csv: {len(groups)} lines; fab/292_cpl.csv: {len(cpl)} placements (top {sides['Top']}, bottom {sides['Bottom']})")
-    print(f"fab/292_handfit.csv: {[h[0] for h in sorted(hand, key=lambda h: srt(h[0]))]}")
+        w.writerow(["Board", "Designator", "Value", "Footprint", "Why it is fitted by hand"])
+        w.writerows(sorted(hand, key=lambda h: (h[0], srt(h[1]))))
+    print(f"fab/292-card_bom.csv: {len(groups)} lines; fab/292-card_cpl.csv: {len(cpl)} placements, all bottom (x{CARDS} cards per module)")
+    print(f"fab/292_handfit.csv: card {[h[1] for h in hand if h[0] != 'control']}, control board {sum(h[0] == 'control' for h in hand)} SMD parts")
+    print(f"fab/292_parts.csv: {len(rows)} lines, {sum(r[4] for r in rows.values())} parts per module")
     print(f"through-hole, fitted by hand: {len(tht)} ({', '.join(sorted(tht, key=srt))})")
 
 

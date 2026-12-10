@@ -1,10 +1,43 @@
-Designator,Value,Footprint,Why it is not on the JLCPCB files
-C1,2n0,C_0603_1608Metric,"2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by hand (C1/31/61/91, R3/C1 network)"
-C5,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,"910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"
-C31,2n0,C_0603_1608Metric,"2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by hand (C1/31/61/91, R3/C1 network)"
-C35,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,"910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"
-C61,2n0,C_0603_1608Metric,"2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by hand (C1/31/61/91, R3/C1 network)"
-C65,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,"910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"
-C91,2n0,C_0603_1608Metric,"2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by hand (C1/31/61/91, R3/C1 network)"
-C95,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,"910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"
-D145,PWR LED,LED_0805_2012Metric,"power lamp, white 0805 on the FRONT under the 2 mm light pipe: assembly is bottom only; fit by hand"
+Board,Designator,Value,Footprint,Why it is fitted by hand
+card x4,C1,2n0,C_0603_1608Metric,"2nF C0G 0603: none in stock at JLCPCB (0805 only); fit by hand (C1/31/61/91, R3/C1 network)"
+card x4,C5,910p,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,"910pF C0G 1206: none in stock at JLCPCB (0603 only); fit by hand, KEMET C1206C911J5GACTU"
+control,C142,22u,CP_Elec_5x5.4,"control board back, hand-soldered (user, 2026-12-10)"
+control,C143,22u,CP_Elec_5x5.4,"control board back, hand-soldered (user, 2026-12-10)"
+control,C144,1u,C_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,C145,1u,C_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,C170,100n,C_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,C171,100n,C_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,D131,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D132,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D134,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D135,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D137,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D138,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D140,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D141,LED,LED_0805_LightPipe_LEP3.0,front 0805 under its light pipe: hand-soldered
+control,D142,B5819W,D_SOD-123,"control board back, hand-soldered (user, 2026-12-10)"
+control,D143,B5819W,D_SOD-123,"control board back, hand-soldered (user, 2026-12-10)"
+control,D144,B5819W,D_SOD-123,"control board back, hand-soldered (user, 2026-12-10)"
+control,D145,PWR LED,LED_0805_2012Metric,"power lamp, white 0805 on the FRONT under the 2 mm light pipe: assembly is bottom only; fit by hand"
+control,J19,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,J20,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,J21,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,J22,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,J23,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,J24,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,J25,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,J26,1x8 socket,PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1Right,"control board back, hand-soldered (user, 2026-12-10)"
+control,R29,33k,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R59,33k,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R89,33k,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R119,33k,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R124,10k,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R126,1k,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,"control board back, hand-soldered (user, 2026-12-10)"
+control,R128,30k,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R146,2R2,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,"control board back, hand-soldered (user, 2026-12-10)"
+control,R147,2R2,R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,"control board back, hand-soldered (user, 2026-12-10)"
+control,R148,0R,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R149,0R,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,R162,10k,R_0603_1608Metric,"control board back, hand-soldered (user, 2026-12-10)"
+control,U9,78L05,SOT-89-3,"control board back, hand-soldered (user, 2026-12-10)"
+control,U10,TL071H,SOIC-8_3.9x4.9mm_P1.27mm,"control board back, hand-soldered (user, 2026-12-10)"
