@@ -288,7 +288,7 @@
 		(uuid "927b3020-d809-4bd9-95fd-49dd74c263e6")
 	)
 	(embedded_fonts no)
-	(model "${KICAD10_3DMODEL_DIR}/Potentiometer_THT.3dshapes/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.step"
+	(model "${KIPRJMOD}/292.3dshapes/Pot_Alpha_RD901F_standin.step"
 		(offset
 			(xyz 0 0 0)
 		)

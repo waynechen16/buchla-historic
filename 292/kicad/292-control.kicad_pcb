@@ -412,7 +412,7 @@
 			(uuid "7aac8918-352e-4a8f-b989-6774af62ce14")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Potentiometer_THT.3dshapes/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Pot_Alpha_RD901F_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -746,7 +746,7 @@
 			(uuid "35d55571-116e-4b88-82f6-46e289333f89")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Potentiometer_THT.3dshapes/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Pot_Alpha_RD901F_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1173,7 +1173,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1509,7 +1509,7 @@
 			(uuid "d5a6edcf-9689-4f2f-8b40-6c6cd98f1dd6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Potentiometer_THT.3dshapes/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Pot_Alpha_RD901F_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1936,7 +1936,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2431,7 +2431,7 @@
 			(uuid "915bd77d-6882-4f56-959b-bec8e9d885e4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Potentiometer_THT.3dshapes/Potentiometer_Alpha_RD901F-40-00D_Single_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Pot_Alpha_RD901F_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2858,7 +2858,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3286,7 +3286,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3713,7 +3713,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4140,7 +4140,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5464,7 +5464,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5891,7 +5891,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6563,7 +6563,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6990,7 +6990,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8290,7 +8290,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8717,7 +8717,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9144,7 +9144,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9733,7 +9733,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -10160,7 +10160,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -10832,7 +10832,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11504,7 +11504,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Audio.3dshapes/Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical.step"
+		(model "${KIPRJMOD}/292.3dshapes/Jack_3.5mm_PJ398SM_standin.step"
 			(offset
 				(xyz 0 0 0)
 			)
