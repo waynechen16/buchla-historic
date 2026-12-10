@@ -40,7 +40,8 @@ VIEWS = {"front": ("top", "-55,0,35", 0.9), "back": ("bottom", "55,0,-35", 0.9),
 procs = []
 for name, (side, rot, zoom) in VIEWS.items():
     a = [CLI, "pcb", "render", str(tmp / "assembly.kicad_pcb"), "-o", str(OUT / f"292_assembly_{name}.png"), "--side", side,
-         "--width", "1600", "--height", "1300" if rot else "1000", "--quality", "high", "--zoom", str(zoom)]
+         "--width", "1600", "--height", "1300" if rot else "1000", "--quality", "high", "--zoom", str(zoom),
+         "--use-board-stackup-colors"]                    # control board: blue mask, white silk (tools/set_colours.py)
     if rot: a += ["--perspective", "--rotate", rot]
     procs.append(subprocess.Popen(a, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
 for q in procs: q.wait()

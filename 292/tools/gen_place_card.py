@@ -135,6 +135,7 @@ def make(refs,title,box):
     return b,nets,FP
 def save(b,key):
     p=PCBS[key]; pcbnew.SaveBoard(str(p),b); (p.parent/f".{p.stem}_pcb.sha256").write_text(hashlib.sha256(p.read_bytes()).hexdigest()); print("wrote",p)
+    if "outdir" not in ARG: subprocess.run([sys.executable,"-I",str(ROOT/"tools/set_colours.py"),key],check=True)   # blue mask, white silk, OSP (as 258)
 PTH=pcbnew.PAD_ATTRIB_PTH
 def back(fp):
     fp.SetPosition(V(0,0)); fp.SetOrientationDegrees(0)
