@@ -14,7 +14,7 @@ double X0,Y0,X1,Y1; int NX,NY,NC;
 struct Pad{int net;double x,y,w,h;int rnd,f;int cx,cy;}; struct Net{int cls,grp,mode,hard,as=-1;vector<int> pads;vector<pair<int,int>> late;vector<int> avoid;vector<pair<int,double>> apart;};
 struct Seg{int l,c;}; struct Route{vector<vector<int>> paths;vector<int> vias;bool ok=false;};   // path = node ids l*NC+c in order
 vector<Pad> P; vector<Net> N; vector<Route> R;
-vector<int> own[2][2]; vector<uint8_t> novia,nogo,pz; vector<uint16_t> occ[2][2],halo[3]; vector<float> hist[2],base[2]; vector<uint8_t> shal[3]; vector<uint8_t> fb[2],qno[2],qv,avm,pm[2]; float PW=6.f; bool strictOn=false;  // fb: no F copper (metal bodies, ground bridges); qno/qv: no MS track/via; avm: late pads
+vector<int> own[2][2]; vector<uint8_t> novia,nogo,pz; vector<uint16_t> occ[2][2],halo[3]; vector<float> hist[2],base[2]; vector<uint8_t> shal[3]; vector<uint8_t> fb[2],qno[2],qv,avm,pm[2]; float PW=6.f; bool strictOn=false, strictF=false;   // strictF (env STRICTF=1, card version): AGND and repair links also keep off F rects / nogo  // fb: no F copper (metal bodies, ground bridges); qno/qv: no MS track/via; avm: late pads
 inline int id(int x,int y){return y*NX+x;}
 double dist(const Pad&p,double x,double y){ if(p.rnd) return max(0.0,hypot(x-p.x,y-p.y)-p.w/2); double dx=max(0.0,fabs(x-p.x)-p.w/2),dy=max(0.0,fabs(y-p.y)-p.h/2); return hypot(dx,dy);}
 template<class F> void around(double x,double y,double rx,double ry,F f){int a=max(0,(int)floor((x-rx-X0)/G)),b=min(NX-1,(int)ceil((x+rx-X0)/G)),c=max(0,(int)floor((y-ry-Y0)/G)),d=min(NY-1,(int)ceil((y+ry-Y0)/G)); for(int j=c;j<=d;j++)for(int i=a;i<=b;i++)f(id(i,j),X0+i*G,Y0+j*G);}
@@ -38,8 +38,8 @@ bool route(int n,double pres){
     for(auto&p:R[m].paths)for(int v:p){int l=v/NC,c0=v%NC,x=c0%NX,y=c0/NX; for(int j=max(0,y-kk);j<=min(NY-1,y+kk);j++)for(int i=max(0,x-kk);i<=min(NX-1,x+kk);i++){ if((i-x)*(i-x)+(j-y)*(j-y)>r2)continue; int c=id(i,j); if(!pm[l][c]){pm[l][c]=1;pmt.push_back(l*NC+c);} }} }
   auto pmclear=[&]{for(int v:pmt)pm[v/NC][v%NC]=0;};
   int me=net.as>=0?net.as:n;
-  auto cost=[&](int l,int c,float&out){ int o=own[l][k][c]; if(o!=-1&&o!=me) return false; if(l==0&&fb[k][c]&&net.mode!=1&&net.as<0) return false; if(net.hard&&qno[l][c]) return false; if(avoidOn&&avm[c]) return false; if(strictOn&&occ[l][k][c]) return false; float m=base[l][c]; if(pz[c]&&k==0)m+=4; m+=pres*occ[l][k][c]+(occ[l][k][c]?hist[l][c]:0.3f*hist[l][c]); if(og&&(halo[og][c]||shal[og][c]))m+=1.2f; if(pm[l][c])m+=PW; out=m; return true;};
-  auto viaok=[&](int c,float&out){ if((net.mode==1&&pz[c])||novia[c]||(nogo[c]&&net.mode!=1&&net.as<0)||(net.hard&&qv[c])||(avoidOn&&avm[c])||(strictOn&&(occ[0][1][c]||occ[1][1][c])))return false; for(int l=0;l<2;l++){int o=own[l][1][c]; if(o!=-1&&o!=me)return false;} out=30+pres*8*(occ[0][1][c]+occ[1][1][c])+(0)+hist[0][c]+hist[1][c]; return true;};
+  auto cost=[&](int l,int c,float&out){ int o=own[l][k][c]; if(o!=-1&&o!=me) return false; if(l==0&&fb[k][c]&&(strictF||(net.mode!=1&&net.as<0))) return false; if(net.hard&&qno[l][c]) return false; if(avoidOn&&avm[c]) return false; if(strictOn&&occ[l][k][c]) return false; float m=base[l][c]; if(pz[c]&&k==0)m+=4; m+=pres*occ[l][k][c]+(occ[l][k][c]?hist[l][c]:0.3f*hist[l][c]); if(og&&(halo[og][c]||shal[og][c]))m+=1.2f; if(pm[l][c])m+=PW; out=m; return true;};
+  auto viaok=[&](int c,float&out){ if((net.mode==1&&pz[c])||novia[c]||(nogo[c]&&(strictF||(net.mode!=1&&net.as<0)))||(net.hard&&qv[c])||(avoidOn&&avm[c])||(strictOn&&(occ[0][1][c]||occ[1][1][c])))return false; for(int l=0;l<2;l++){int o=own[l][1][c]; if(o!=-1&&o!=me)return false;} out=30+pres*8*(occ[0][1][c]+occ[1][1][c])+(0)+hist[0][c]+hist[1][c]; return true;};
   vector<int> left=net.pads; vector<int> tree; auto addpad=[&](int p){int c=id(P[p].cx,P[p].cy);if(P[p].f!=2)tree.push_back(NC+c);if(P[p].f)tree.push_back(c);};   // f: 0 back SMD, 1 through hole, 2 front SMD
   vector<vector<int>> groups; if(net.mode==1){ for(int p:left) if(!P[p].f) groups.push_back({p}); } else { for(auto&q:net.late) left.erase(find(left.begin(),left.end(),q.first)); groups.push_back(left); for(auto&q:net.late) groups.push_back({q.first,q.second}); }
   // late pads (an IC supply pin) join the net only through their anchor (its decoupling cap), so the supply reaches the cap first
@@ -65,7 +65,7 @@ bool route(int n,double pres){
     if(tovia){tovia=false;break;} todo.erase(find(todo.begin(),todo.end(),gp)); addpad(gp);
    } }
   for(int c:net.avoid)avm[c]=0; pmclear(); r.ok=true; return true; }
-int main(int,char**a){ FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y0,&X1,&Y1); NX=lround((X1-X0)/G)+1;NY=lround((Y1-Y0)/G)+1;NC=NX*NY;
+int main(int,char**a){ strictF=getenv("STRICTF")&&atoi(getenv("STRICTF")); FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y0,&X1,&Y1); NX=lround((X1-X0)/G)+1;NY=lround((Y1-Y0)/G)+1;NC=NX*NY;
  int nh; fscanf(f,"%d",&nh); vector<array<double,3>> H(nh); for(auto&h:H)fscanf(f,"%lf %lf %lf",&h[0],&h[1],&h[2]);
  int nn; fscanf(f,"%d",&nn); N.resize(nn);R.resize(nn); for(auto&n:N)fscanf(f,"%d %d %d %d",&n.cls,&n.grp,&n.mode,&n.hard);
  int np; fscanf(f,"%d",&np); P.resize(np); for(int i=0;i<np;i++){auto&p=P[i];fscanf(f,"%d %lf %lf %lf %lf %d %d",&p.net,&p.x,&p.y,&p.w,&p.h,&p.rnd,&p.f);p.cx=lround((p.x-X0)/G);p.cy=lround((p.y-Y0)/G); if(p.net>=0)N[p.net].pads.push_back(i);}
@@ -123,7 +123,7 @@ int main(int,char**a){ FILE*f=fopen(a[1],"r"); fscanf(f,"%lf %lf %lf %lf",&X0,&Y
  if((nrp||nrr)&&nfx){ fclose(o); int ok=count_if(ord.begin(),ord.end(),[&](int n){return R[n].ok;}); fprintf(stderr,"repair: %d of %d nets routed (%d links), best conflicts %d, clashing after clean-up %ld\n",ok,(int)ord.size(),nrp,best,c2); return 0; }
  int ag=-1; for(int i=0;i<nn;i++)if(N[i].mode==1)ag=i; vector<int> used=R[ag].vias; int ns=0;
  for(int n=0;n<nn;n++)if(n!=ag&&N[n].mode!=2)for(int v:R[n].vias)used.push_back(v);
- for(double y=Y0+3;y<Y1-2;y+=7)for(double x=X0+3;x<X1-2;x+=7){ int bc=-1;double bd=1e9; around(x,y,2,2,[&](int c,double a,double d){ double e=hypot(a-x,d-y); if(e>=bd||e>2)return; if(a>PZ[0]-.6&&a<PZ[2]+.6&&d>PZ[1]-.6&&d<PZ[3]+.6)return; if(novia[c])return; for(int l=0;l<2;l++){int o=own[l][1][c]; if(o!=-1&&o!=ag)return; if(occ[l][1][c])return;} for(int v:used)if(hypot(v%NX-c%NX,v/NX-c/NX)<30)return; bd=e;bc=c;});
+ for(double y=Y0+3;y<Y1-2;y+=7)for(double x=X0+3;x<X1-2;x+=7){ int bc=-1;double bd=1e9; around(x,y,2,2,[&](int c,double a,double d){ double e=hypot(a-x,d-y); if(e>=bd||e>2)return; if(a>PZ[0]-.6&&a<PZ[2]+.6&&d>PZ[1]-.6&&d<PZ[3]+.6)return; if(novia[c]||(strictF&&nogo[c]))return; for(int l=0;l<2;l++){int o=own[l][1][c]; if(o!=-1&&o!=ag)return; if(occ[l][1][c])return;} for(int v:used)if(hypot(v%NX-c%NX,v/NX-c/NX)<30)return; bd=e;bc=c;});
   if(bc>=0){used.push_back(bc);ns++;fprintf(o,"V %d %.3f %.3f\n",ag,X0+(bc%NX)*G,Y0+(bc/NX)*G);} }
  fprintf(stderr,"%d stitching vias\n",ns);
  fprintf(stderr,"best conflicts %d, %.0f mm, %d vias\n",best,len,nv); }

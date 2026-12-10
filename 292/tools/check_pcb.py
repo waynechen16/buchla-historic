@@ -72,6 +72,64 @@ for k in range(8):
 lim=lambda r:20.0 if r in ten else 7.0                                     # F7 10u is bulk: 20 mm (user, 2026-12-04)
 far_=sorted(((round(v,1),r) for r,v in dd.items() if v>lim(r)),reverse=True)
 ok(len(ten)==4 and not far_,f"decoupling: 100n per op-amp / DG412 supply pin within 7 mm (worst {max(v for r,v in dd.items() if r not in ten):.1f}), F7 10u at each TL074H V- within 20 mm (worst {max(dd[r] for r in ten):.1f}); far {far_}")
+# routed lengths (layout review 2026-12-05 L-02/L-05/L-06/L-08): a cap near its pin but joined by a long detour does not count.
+# route(net, pad a, pad b) = shortest copper path along the tracks (T junctions included) and the vias on it.
+import heapq
+from collections import defaultdict
+def route(qa,qb):
+    net=qa.GetNetname(); segs=[]; vias=set()
+    for t in b.GetTracks():
+        if t.GetNetname()!=net: continue
+        if t.Type()==pcbnew.PCB_VIA_T: vias.add(xy(t.GetPosition()))
+        else: segs.append((xy(t.GetStart()),xy(t.GetEnd())))
+    pts=list({p for s_ in segs for p in s_}|vias); adj=defaultdict(list)
+    on=lambda p,a,c:abs(math.dist(a,p)+math.dist(p,c)-math.dist(a,c))<.02
+    for a,c in segs:
+        ps=sorted([p for p in pts if p in(a,c) or on(p,a,c)],key=lambda p:math.dist(a,p))
+        for u,v in zip(ps,ps[1:]): adj[u].append(v); adj[v].append(u)
+    inside=lambda q,p:q.GetBoundingBox().Contains(pcbnew.VECTOR2I(pcbnew.FromMM(p[0]+OFF[0]),pcbnew.FromMM(p[1]+OFF[1])))
+    dst={p for p in pts if inside(qb,p)}; D_={p:(0,0) for p in pts if inside(qa,p)}; h=[(0,0,p) for p in D_]
+    while h:
+        d_,n_,p=heapq.heappop(h)
+        if p in dst: return d_,n_
+        if (d_,n_)>D_[p]: continue
+        for q in adj[p]:
+            c_=(d_+math.dist(p,q),n_+(q in vias))
+            if c_<D_.get(q,(1e9,0)): D_[q]=c_; heapq.heappush(h,(*c_,q))
+    return math.inf,0
+npq=lambda r,n:[q for q in F[r].Pads() if q.GetNetname().lstrip("/")==n][0]
+ipin=lambda u,n:F[u].FindPadByNumber(n)
+rt={}
+for k in range(8):
+    u=f"U{k+1}"; pv,pn=("4","11") if k<4 else ("13","4")
+    rt[dec[2*k]]=route(npq(dec[2*k],"V+"),ipin(u,pv)); rt[dec[2*k+1]]=route(npq(dec[2*k+1],"V-"),ipin(u,pn))
+    if k<4: rt[ten[k]]=route(npq(ten[k],"V-"),ipin(u,pn))
+for k in range(4): rt[dec[16+k]]=route(npq(dec[16+k],"VL"),ipin(f"U{5+k}","12"))
+u9=[r for r in NET if NET[r]["value"]=="78L05"][0]
+for r in NET:
+    if NET[r]["value"] in("1u",) and "LGND" in NET[r]["pins"]: n_="V+" if "=V+" in NET[r]["pins"] else "VL"; rt[r]=route(npq(r,n_),npq(u9,n_))
+clamp=[r for r in NET if NET[r]["value"]=="B5819W" and "=VL" in NET[r]["pins"]][0]; rt[clamp]=route(npq(clamp,"VL"),npq(u9,"VL"))
+rlim=lambda r:(15.0,2) if r in ten else (8.0,2)
+far_=sorted((round(v[0],1),v[1],r) for r,v in rt.items() if v[0]>rlim(r)[0] or v[1]>rlim(r)[1])
+ok(not far_,f"decoupling as routed: 100n / 1u / VL clamp <= 8 mm and <= 2 vias to their pin (worst {max(v[0] for r,v in rt.items() if r not in ten):.1f} mm), F7 10u <= 15 mm (worst {max(rt[r][0] for r in ten):.1f}); over {far_}")
+# power entry (L-01/L-02): every power-entry part inside the PGND pour, nothing else in it; each 22u right after its 2R2
+pz=[z for z in b.Zones() if z.GetNetname()=="PGND"][0].GetBoundingBox(); pzb=box(pz)
+pin_=[r for r in NET if r!="J14" and set(re.findall(r"=([^;]+)",NET[r]["pins"]))&{"PGND","P12F","N12F","+12V","-12V"} and NET[r]["value"]!="0R"]+["J14"]
+inz=lambda q:q[0]>=pzb[0]-.01 and q[1]>=pzb[1]-.01 and q[2]<=pzb[2]+.01 and q[3]<=pzb[3]+.01
+outz=[r for r in pin_ if not inz(box(cy(r,pcbnew.B_CrtYd)))]
+inn=[r for r in F if r not in pin_ and NET.get(r,{}).get("value")!="0R" and F[r].IsFlipped() and hit(box(cy(r,pcbnew.B_CrtYd)),pzb)]
+ok(not outz and not inn,f"PGND area {[round(v,1) for v in pzb]}: power-entry parts inside (outside: {outz}), no other back part in it ({inn})")
+r22=[(r,route(npq(r,n_),npq([s for s in NET if NET[s]['value']=='2R2' and '='+n_ in NET[s]['pins']][0],n_))) for n_ in("V+","V-") for r in NET if NET[r]["value"]=="22u" and "="+n_ in NET[r]["pins"]]
+ok(all(v[0]<=10 for _,v in r22),f"22u filter caps routed <= 10 mm from their 2R2 {[(r,round(v[0],1),v[1]) for r,v in r22]}")
+# sensitive signal nets: copper length against the pads' half perimeter (a long detour picks up the neighbours)
+def ratio(n_):
+    ps=[xy(q.GetPosition()) for f in F.values() for q in f.Pads() if q.GetNetname().lstrip("/")==n_]
+    hp=max(p[0] for p in ps)-min(p[0] for p in ps)+max(p[1] for p in ps)-min(p[1] for p in ps)
+    ln=sum(pcbnew.ToMM(t.GetLength()) for t in b.GetTracks() if t.Type()!=pcbnew.PCB_VIA_T and t.GetNetname().lstrip("/")==n_)
+    return ln,hp
+sens=[n_ for n_ in {q.GetNetname().lstrip("/") for f in F.values() for q in f.Pads()} if re.match(r"(INJ|SC|NA|NB|FB7|FB8|SUM)_|SUMN$|SUMP$",n_)]
+lng=sorted((round(l_-1.5*h_-10,1),n_,round(l_,1)) for n_ in sens for l_,h_ in [ratio(n_)] if l_>1.5*h_+10)
+ok(not lng,f"sensitive nets (inputs, LDR / summing / feedback nodes) no longer than 1.5 x their pads' half perimeter + 10 mm; over {lng[-5:]}")
 # silk references (tools/gen_silk.py): shown on the part's own side, never on a part of that side
 SL=lambda r:pcbnew.B_SilkS if F[r].IsFlipped() else pcbnew.F_SilkS
 bodyb={r:box(cy(r,pcbnew.B_CrtYd if F[r].IsFlipped() else pcbnew.F_CrtYd)) for r in F}

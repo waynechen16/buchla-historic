@@ -45,8 +45,28 @@ for k,c in enumerate(CH):
     u=byref[f"U{k+1}"][3]
     ok((u["1"],u["2"],u["3"],u["7"],u["6"],u["5"],u["8"],u["9"],u["10"],u["4"],u["11"])==
        (f"DRV_{c}",f"SUM_{c}",f"NI9_{c}",f"BUF_{c}",f"FB7_{c}",f"INB_{c}",f"OUT_{c}",f"FB8_{c}",f"NB_{c}","V+","V-"),f"U{k+1} = ch {c} IC9/IC7/IC8")
-ok(byref["U4"][3]["12"]=="SUMP" and byref["U4"][3]["13"]=="SUMN" and byref["U4"][3]["14"]=="ALLO","U4 D = IC13 sum")
-ok(all(byref[f"U{i}"][3]["13"]==byref[f"U{i}"][3]["14"] and byref[f"U{i}"][3]["12"]=="AGND" for i in (1,2,3)),"U1-U3 D spare = follower to AGND")
+ok(byref["U10"][3]["3"]=="SUMP" and byref["U10"][3]["2"]=="SUMN" and byref["U10"][3]["6"]=="ALLO","U10 = IC13 sum (control board)")
+# ---------- card version: four identical cards, connected only through their headers, each header mated by a socket ----------
+HDR={c:(f"J{27+2*k}",f"J{28+2*k}") for k,c in enumerate(CH)}; SOK={c:(f"J{19+2*k}",f"J{20+2*k}") for k,c in enumerate(CH)}
+gen=lambda n,c:re.sub(f"_{c}$","_*",n)
+def card(c):
+    sp={"R29","R59","R89","R119"}
+    return {r for r,v,o,p in parts if r not in sp and not r.startswith("J") and (any(n.endswith("_"+c) for n in p.values()) or v==f"X_{c}")}
+cards={c:card(c) for c in CH}
+pw={c:[r for r,v,o,p in parts if v=="100n" or v=="10u"] for c in CH}
+def ctx(c):   # supply decoupling belongs with the IC it sits at: the k-th pair of each kind
+    k=CH.index(c); d=[r for r,v,o,p in parts if v=="100n"]; t=[r for r,v,o,p in parts if v=="10u"]
+    return {d[2*k],d[2*k+1],d[8+2*k],d[8+2*k+1],d[16+k],t[k]}
+for c in CH: cards[c]|=ctx(c)|set(HDR[c])
+lines={c:{n for r in cards[c] if not r.startswith("J") for n in byref[r][3].values()}&{n for r,v,o,p in parts if r not in cards[c] and not r.startswith("J") for n in p.values()} for c in CH}
+for c in CH:
+    hn={n for r in HDR[c] for n in byref[r][3].values()}
+    ok(lines[c]<=hn,f"card {c}: every line to the rest of the module is on its headers {sorted(lines[c]-hn)}")
+    ok(all(byref[h][3]==byref[s][3] for h,s in zip(HDR[c],SOK[c])),f"card {c}: socket {SOK[c]} pin for pin = header {HDR[c]}")
+sig=lambda c:sorted((byref[r][1].replace(f"X_{c}","X_*"),tuple(sorted((k,gen(n,c)) for k,n in byref[r][3].items()))) for r in cards[c] if r[0]!="U" and not r.startswith("J"))
+ok(all(sig(c)==sig("A") for c in CH),"the four cards are the same circuit (values and connections, channel suffix aside)")
+ok(all(len(cards[c])==len(cards["A"]) for c in CH),f"cards have {len(cards['A'])} parts each")
+ok(all(byref[f"U{i}"][3]["13"]==byref[f"U{i}"][3]["14"] and byref[f"U{i}"][3]["12"]=="AGND" for i in (1,2,3,4)),"U1-U4 D spare = follower to AGND (every card the same)")
 SWP={1:("3","2","1"),2:("14","15","16"),3:("11","10","9"),4:("6","7","8")}
 switches=[]   # (S, D, IN)
 for u in (5,6,7,8):

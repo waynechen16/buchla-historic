@@ -1,0 +1,105 @@
+(footprint "Standoff_M3_Solder_D5.5_H11_Pin4x1.5"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "M3 solder-in standoff, brass nickel plated: body 5.5 dia x 11 high, locating pin 4.0 dia x 1.5 long soldered into a plated 4.2 hole (Taobao ZHONGTONGDA item 655855111684, M3x5.5x11+4x1.5). 292: one per channel card on the control board back; keys and holds the card. Solder ring (6.4) and mask opening only on the standoff's own side; 0.2 mm ring under solder mask on the other side (the pin, 1.5 long, stays inside the 1.6 board): the other side may lie under a front part (user, 2026-12-10)")
+	(tags "standoff spacer M3 solder SMT nut")
+	(property "Reference" "REF**"
+		(at 0 -4.3 0)
+		(layer "F.SilkS")
+		(uuid "63c1d8d9-0a63-444f-8550-e4a8a4b9faac")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "Standoff_M3_Solder_D5.5_H11_Pin4x1.5"
+		(at 0 4.3 0)
+		(layer "F.Fab")
+		(uuid "f1084732-0a07-49da-8f75-e976dec79ad1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "44aad215-d8b1-451d-a489-98ed32fe8041")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0015b3f6-b466-4d29-96b2-ffceb5a6b6c5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_circle
+		(center 0 0)
+		(end 3.4 0)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "5ad01114-e8b4-4e9e-9870-88c8f7b5517d")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 3.45 0)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "9079babe-3c6f-4828-8000-26af322835e8")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 2.75 0)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "58674ac6-0a72-48c8-9f12-8e493de1cf72")
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 6.4 6.4)
+		(drill 4.2)
+		(layers "*.Cu" "F.Mask")
+		(remove_unused_layers no)
+		(padstack
+			(mode front_inner_back)
+			(layer "Inner"
+				(shape circle)
+				(size 4.6 4.6)
+			)
+			(layer "B.Cu"
+				(shape circle)
+				(size 4.6 4.6)
+			)
+		)
+		(uuid "3f2bbea9-ffc8-4cb7-837b-ca6256875094")
+	)
+	(embedded_fonts no)
+)

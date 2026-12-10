@@ -378,7 +378,7 @@
 		(uuid "c132472b-25e4-4bd4-9fc1-c6330a1f8a0f")
 	)
 	(embedded_fonts no)
-	(model "${KICAD10_3DMODEL_DIR}/OptoDevice.3dshapes/PerkinElmer_VTL5Cx2.step"
+	(model "${KIPRJMOD}/292.3dshapes/VTL5C3-2.step"
 		(offset
 			(xyz 0 0 0)
 		)

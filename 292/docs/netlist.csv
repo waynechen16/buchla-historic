@@ -166,7 +166,8 @@ J18,3.5mm jack,new,T=OJ2_D;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM
 U1,TL074H,new,4=V+;11=V-;1=DRV_A;2=SUM_A;3=NI9_A;5=INB_A;6=FB7_A;7=BUF_A;8=OUT_A;9=FB8_A;10=NB_A;12=AGND;13=SPARE1;14=SPARE1,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
 U2,TL074H,new,4=V+;11=V-;1=DRV_B;2=SUM_B;3=NI9_B;5=INB_B;6=FB7_B;7=BUF_B;8=OUT_B;9=FB8_B;10=NB_B;12=AGND;13=SPARE2;14=SPARE2,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
 U3,TL074H,new,4=V+;11=V-;1=DRV_C;2=SUM_C;3=NI9_C;5=INB_C;6=FB7_C;7=BUF_C;8=OUT_C;9=FB8_C;10=NB_C;12=AGND;13=SPARE3;14=SPARE3,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
-U4,TL074H,new,4=V+;11=V-;1=DRV_D;2=SUM_D;3=NI9_D;5=INB_D;6=FB7_D;7=BUF_D;8=OUT_D;9=FB8_D;10=NB_D;12=SUMP;13=SUMN;14=ALLO,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
+U4,TL074H,new,4=V+;11=V-;1=DRV_D;2=SUM_D;3=NI9_D;5=INB_D;6=FB7_D;7=BUF_D;8=OUT_D;9=FB8_D;10=NB_D;12=AGND;13=SPARE4;14=SPARE4,"SOIC-14; FET input, IB 1 pA typ (4.7M at IC8 input); 37 nV/rtHz; output 0.1-0.2 V from rail at 10k (TI SLOS080W, G-07)",TL074HIDR
+U10,TL071H,new,1=NC;2=SUMN;3=SUMP;4=V-;5=NC;6=ALLO;7=V+;8=NC,"SOIC-8; FET input (ALL sum, IC13)",TL071HIDR
 R124,10k,1977,1=SUMN;2=AGND,1% 0603,
 R128,30k,1977,1=ALLO;2=SUMN,1% 0603,
 R126,1k,1977,1=ALLO;2=ALLJ,1% 1206 >=0.25W (output short / inrush / LED current),
@@ -236,3 +237,21 @@ TP7,X_A,new,1=X_A,,
 TP8,X_B,new,1=X_B,,
 TP9,X_C,new,1=X_C,,
 TP10,X_D,new,1=X_D,,
+C170,100n,new,1=V+;2=AGND,X7R 50V 0603,
+C171,100n,new,1=AGND;2=V-,X7R 50V 0603,
+J19,1x8 socket,new,1=OJ_A;2=OJ2_A;3=AGND;4=OUT_A;5=CVJ_A;6=W_A;7=V+;8=V-,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J27,1x8 header,new,1=OJ_A;2=OJ2_A;3=AGND;4=OUT_A;5=CVJ_A;6=W_A;7=V+;8=V-,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",
+J20,1x8 socket,new,1=INJ_A;2=AGND;3=LP_A;4=GATE_A;5=LPL_A;6=GATEL_A;7=VL;8=LGND,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J28,1x8 header,new,1=INJ_A;2=AGND;3=LP_A;4=GATE_A;5=LPL_A;6=GATEL_A;7=VL;8=LGND,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",
+J21,1x8 socket,new,1=OJ_B;2=OJ2_B;3=AGND;4=OUT_B;5=CVJ_B;6=W_B;7=V+;8=V-,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J29,1x8 header,new,1=OJ_B;2=OJ2_B;3=AGND;4=OUT_B;5=CVJ_B;6=W_B;7=V+;8=V-,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",
+J22,1x8 socket,new,1=INJ_B;2=AGND;3=LP_B;4=GATE_B;5=LPL_B;6=GATEL_B;7=VL;8=LGND,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J30,1x8 header,new,1=INJ_B;2=AGND;3=LP_B;4=GATE_B;5=LPL_B;6=GATEL_B;7=VL;8=LGND,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",
+J23,1x8 socket,new,1=OJ_C;2=OJ2_C;3=AGND;4=OUT_C;5=CVJ_C;6=W_C;7=V+;8=V-,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J31,1x8 header,new,1=OJ_C;2=OJ2_C;3=AGND;4=OUT_C;5=CVJ_C;6=W_C;7=V+;8=V-,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",
+J24,1x8 socket,new,1=INJ_C;2=AGND;3=LP_C;4=GATE_C;5=LPL_C;6=GATEL_C;7=VL;8=LGND,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J32,1x8 header,new,1=INJ_C;2=AGND;3=LP_C;4=GATE_C;5=LPL_C;6=GATEL_C;7=VL;8=LGND,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",
+J25,1x8 socket,new,1=OJ_D;2=OJ2_D;3=AGND;4=OUT_D;5=CVJ_D;6=W_D;7=V+;8=V-,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J33,1x8 header,new,1=OJ_D;2=OJ2_D;3=AGND;4=OUT_D;5=CVJ_D;6=W_D;7=V+;8=V-,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",
+J26,1x8 socket,new,1=INJ_D;2=AGND;3=LP_D;4=GATE_D;5=LPL_D;6=GATEL_D;7=VL;8=LGND,"1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",
+J34,1x8 header,new,1=INJ_D;2=AGND;3=LP_D;4=GATE_D;5=LPL_D;6=GATEL_D;7=VL;8=LGND,"1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",

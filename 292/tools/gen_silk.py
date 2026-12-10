@@ -1,14 +1,17 @@
 """Silkscreen of kicad/292.kicad_pcb: every reference BESIDE its part (never on it), clear of pads, footprint silk,
 via holes, the other parts and the other texts; test-point net names, trimmer names, power polarity, title block.
 Only silk texts change: placement and copper are left alone. Refuses a hand-edited board (as gen_pcb.py).
-Run with KiCad's python3:  gen_silk.py [board]      (gen_pcb.py runs it as its last step)"""
+Run with KiCad's python3:  gen_silk.py [board] [title=...] [rev=...]      (gen_pcb.py runs it as its last step)"""
 import hashlib, math, pathlib, sys
 import pcbnew
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 PCB=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/"kicad/292.kicad_pcb"; STAMP=PCB.parent/f".{PCB.stem}_pcb.sha256"
 if not STAMP.exists() or STAMP.read_text()!=hashlib.sha256(PCB.read_bytes()).hexdigest():
     sys.exit(f"{PCB.name} was edited by hand (or has no stamp): not touching it")
-REV="rev 0.1"; TITLE="292 QUAD LOPASS GATE"; BODY="2026-12  recreation of the Buchla 292C\n(c) 2026 Wayne Chen  CERN-OHL-S-2.0"
+REV="rev 0.1"; TITLE="292 QUAD LOPASS GATE"
+_A=dict(a.split("=",1) for a in sys.argv[2:] if "=" in a)
+if "title" in _A: TITLE=_A["title"]                                    # card version: "292 QUAD LOPASS GATE  CONTROL" / "... CARD x4"
+if "rev" in _A: REV=_A["rev"]; BODY="2026-12  recreation of the Buchla 292C\n(c) 2026 Wayne Chen  CERN-OHL-S-2.0"
 A=dict(a.split("=") for a in sys.argv[2:] if "=" in a); SZ=.8; WREF=float(A.get("w",.6)); BM=float(A.get("body",.25)); LIM=float(A.get("lim",4.5))   # height: KiCad's default minimum; references are narrow so they fit beside the parts
 mm=pcbnew.FromMM; T=pcbnew.ToMM; F_,B_=pcbnew.F_SilkS,pcbnew.B_SilkS
 b=pcbnew.LoadBoard(str(PCB)); FP={f.GetReference():f for f in b.GetFootprints()}
@@ -62,7 +65,7 @@ def padbox(ref,net):
     return [min(a[0] for a in q),min(a[1] for a in q),max(a[2] for a in q),max(a[3] for a in q)]
 notes=[]
 # ---- power polarity at the header: the two end pairs, named where the cable's stripe goes ----
-for net,alts in(("-12V",("-12V RED STRIPE","-12V RED","-12V")),("+12V",("+12V",))):
+for net,alts in(("-12V",("-12V RED STRIPE","-12V RED","-12V")),("+12V",("+12V",))) if "J14" in FP else ():   # the board with the power header
     for s in alts:
         t=text(s,B_,.9)
         if spot(t,B_,padbox("J14",net),10.0,vias=False) is not None: break

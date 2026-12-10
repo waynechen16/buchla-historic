@@ -86,20 +86,27 @@ def core(c,k):
 for k,c in enumerate(CH):
     o=30*k; x=COL[k]; T.update(core(c,k))
     T[f"R{27+o}"]=(x-ODX,YOU+9.2,90); T[f"R{28+o}"]=(x+ODX,YOL-7.8,90)          # 1k output resistors between the two jack rows
-    T[f"R{13+o}"]=(x-4.6,YI-3.0,90)                                                # IN jack load
+    T[f"R{13+o}"]=(x-4.6 if k else x+3.4,YI-3.0,90)                                # IN jack load (A: right of J1, out of the PGND area)
     T[find("10k",f"LP_{c}","LGND")]=(x-4.3,YM-3.0,90); T[find("10k",f"GATE_{c}","LGND")]=(x-4.3,YM+3.0,90)
     T[find("1k5",f"LP_{c}",f"LPL_{c}")]=(x+3.2,YM-3.0,90); T[find("1k5",f"GATE_{c}",f"GATEL_{c}")]=(x+3.2,YM+3.0,90)
     T[f"R{29+o}"]=(62.0+4.5*k,74.0,90)                                             # into the ALL sum at U4 D
-T.update({"R124":(76.5,62.0,90),"R128":(76.5,57.0,90),"R126":(XCV+4.8,YOL+3.0,90),
-   "U9":(20.0,95.0,0),find("1u","V+","LGND"):(18.5,91.0,0),find("1u","VL","LGND"):(22.0,91.0,0),find("B5819W","VL","V+"):(25.5,93.0,90)})
-# power entry, bottom left (fixed, not annealed): header, series Schottkys, 2R2, 22u, the two 0R ground ties. PZ = PGND pour.
-PWR={"J14":(12.0,113.4,90),find("B5819W","+12V","P12F"):(3.6,99.0,0),find("2R2","P12F","V+"):(8.4,99.0,0),
-   find("B5819W","N12F","-12V"):(3.6,102.1,0),find("2R2","N12F","V-"):(8.4,102.1,0),
-   find("22u","V+","PGND"):(13.6,104.3,90),find("22u","PGND","V-"):(19.65,104.3,90),find("0R","AGND","PGND"):(3.6,105.2,0),find("0R","LGND","PGND"):(8.4,105.2,0)}
+T.update({"R124":(76.5,46.0,90),"R128":(76.5,50.0,90),"R126":(XCV+4.8,YOL+3.0,90),
+   "U9":(20.0,92.5,0),find("1u","V+","LGND"):(18.5,91.0,0),find("1u","VL","LGND"):(22.0,91.0,0),find("B5819W","VL","V+"):(25.5,93.0,90)})
+# power entry, bottom left (fixed, not annealed). PZ = PGND pour; everything of the entry stays inside it and nothing else
+# goes in (layout review 2026-12-05 L-01/L-02). Header at the bottom edge (as far left as J1's pads allow); above it, in
+# signal order: Schottky -> 2R2 (row y 106.6), then the 22u right above its 2R2 (row y 102.0), the rails leave upward.
+# R148 (AGND-PGND) straddles the top edge of PZ, so its AGND pad sits on the AGND pour.
+PWR={"J14":(11.5,112.6,90),find("B5819W","+12V","P12F"):(3.5,105.9,0),find("2R2","P12F","V+"):(8.9,105.9,0),
+   find("B5819W","N12F","-12V"):(14.4,105.9,0),find("2R2","N12F","V-"):(19.8,105.9,0),
+   find("22u","V+","PGND"):(4.8,99.2,0),find("22u","PGND","V-"):(17.2,99.2,0),find("0R","AGND","PGND"):(11.0,96.2,90),find("0R","LGND","PGND"):(11.0,99.0,0)}
+# (J14 0.7 mm up from the bottom edge: its own silk outline must stay on the board; 22u row right under the top of PZ, leaving
+#  2.6 mm above the Schottky / 2R2 row for their labels; the 22u 0.7 mm clear of R149 between them)
 tps=sorted((r for r in NET if r.startswith("TP") and not NET[r]["value"].startswith("X_")),key=lambda r:int(r[2:]))
-for r in tps: PWR[r]=(21.0,98.6,0) if NET[r]["value"]=="PGND" else (2.4,40.0+4.0*tps.index(r),0)
+for r in tps: PWR[r]=(11.0,102.0,0) if NET[r]["value"]=="PGND" else (2.4,40.0+4.0*tps.index(r),0)
 PWR[find("10k","V+","PWRL")]=(77.0,106.0,90)                                  # series power lamp (2026-12-04): its resistor, back, beside the lamp
-T.update(PWR); PZ=(0.9,97.5,22.9,118.4)
+T.update(PWR); PZ=(X0,96.2,22.9,118.4)
+PIN={r for r in PWR if r=="J14" or set(pins(r).values())&{"PGND","P12F","N12F","+12V","-12V"}}-{find("0R","AGND","PGND")}   # must lie inside PZ
+PEDGE={find("0R","AGND","PGND")}                                                                               # on the edge of PZ
 # the power lamp: 0805 on the front under the panel's light pipe. Kept out of P (the panel parts) so it changes nothing in the
 # vactrol and back-part placement; nothing on the back is near it
 LAMP={find("PWR LED","PWRL","LGND"):g["PWR_LED"]}
@@ -186,7 +193,16 @@ for ref in T:
     var[ref]=vs
 THB={r for r in T if any(p.GetAttribute()==pcbnew.PAD_ATTRIB_PTH for p in FP[r].Pads())}
 keep=[[t[0]-CLR,t[1]-CLR,t[2]+CLR,t[3]+CLR] for _,t in tht]
-keep+= [[x-1.75,y-1.75,x+1.75,y+1.75] for r_,(x,y) in P.items() if re.fullmatch(r'J\d+',r_) and r_!='J14']   # jack centre keepouts (router holes, r 1.55)
+NTHT=len(keep)
+keep+= [[x-1.75,y-1.75,x+1.75,y+1.75] for r_,(x,y) in P.items() if re.fullmatch(r'J\d+',r_) and r_!='J14']   # jack centre keepouts (router holes, r 1.55); J14's plastic body may sit on them (only pads matter there)
+# panel pot wipers (pin 2): the front under the pot's metal body is closed to copper, so the wiper can only leave on the
+# back between pins 1 and 3; keep a back channel across the pin row open on both sides (two parts beside the pin can
+# otherwise cage it in: seed 6's W_C at RV61 had to cross FB8_B)
+for r_ in P:
+    ps={q.GetNumber():padbox(q) for q in FP[r_].Pads()} if r_.startswith("RV") else {}
+    if not {"1","2","3"}<=set(ps): continue
+    (x1,y1),(x2,y2),(x3,y3)=[((ps[k][0]+ps[k][2])/2,(ps[k][1]+ps[k][3])/2) for k in ("1","2","3")]
+    keep.append([x2-4.0,y2-.8,x2+4.0,y2+.8] if abs(x3-x1)<abs(y3-y1) else [x2-.8,y2-4.0,x2+.8,y2+4.0])
 GS=4.0; grid={}
 def cells(q):
     for i in range(int((q[0]+5)//GS),int((q[2]+5)//GS)+1):
@@ -203,11 +219,14 @@ GAP=float(ARG.get("gap",0.5)); HG=GAP/2
 def rect(ref,x,y,v): _,hw,hh,_=var[ref][v]; return [x-hw-HG,y-hh-HG,x+hw+HG,y+hh+HG]
 def ok_at(ref,x,y,v,ignore=()):
     q=rect(ref,x,y,v); q0=[q[0]+HG,q[1]+HG,q[2]-HG,q[3]-HG]
-    if q0[0]<X0+.3 or q0[2]>X1-.3 or q0[1]<Y0+.3 or q0[3]>Y1-.3: return False
+    if q0[0]<X0+.3-1e-6 or q0[2]>X1-.3+1e-6 or q0[1]<Y0+.3-1e-6 or q0[3]>Y1-.3+1e-6: return False
+    if ref in PIN:
+        if q0[0]<PZ[0]-1e-6 or q0[1]<PZ[1]-1e-6 or q0[2]>PZ[2]+1e-6 or q0[3]>PZ[3]+1e-6: return False
+    elif ref not in PEDGE and hit(q0,PZ): return False
     seen=set()
     for c in cells(q):
         for o in kgrid.get(c,()):
-            if hit(q0,o): return False
+            if hit(q0,o) and not (ref=="J14" and o in keep[NTHT:]): return False
         for r2 in grid.get(c,()):
             if r2 in seen or r2==ref or r2 in ignore: continue
             seen.add(r2)
@@ -239,13 +258,14 @@ fixed={}
 for r in P:
     for p in FP[r].Pads():
         if p.GetNetname(): q=padbox(p); fixed.setdefault(p.GetNetname(),[]).append(((q[0]+q[2])/2,(q[1]+q[3])/2))
-POUR={"AGND","LGND","PGND"}
+POUR={"AGND","PGND"}                                                           # LGND is routed (tracks), so it is costed (review L-07)
 def weight(n):
     n=n.lstrip("/")
     if n in POUR or n.startswith("unconnected"): return 0
     if n in("V+","V-"): return 0.15
+    if n=="LGND": return 0.5
     if n in("VL",): return 0.4
-    if re.match(r"(NA|NB|SS|SC|SUM|INB|INC|FB7|FB8|X|T|NI9|CVC|SG)_|SUMP|SUMN",n): return 3.0
+    if re.match(r"(NA|NB|SS|SC|SUM|INB|INC|FB7|FB8|X|T|NI9|CVC|SG|LK)_|SUMP|SUMN",n): return 3.0
     return 1.0
 pnets={}
 for ref in T:
@@ -259,6 +279,8 @@ for k in range(8):
     DEC+= [(dec[2*k],"V+",u,pv),(dec[2*k+1],"V-",u,pn)]
 DEC+= [(dec[16+k],"VL",f"U{5+k}","12") for k in range(4)]
 DEC+= [(find("1u","V+","LGND"),"V+","U9","3"),(find("1u","VL","LGND"),"VL","U9","1")]
+DEC+= [(find("B5819W","VL","V+"),"VL","U9","1")]                                  # VL clamp diode beside the 78L05 (review L-08)
+DEC+= [("R124","SUMN","U4","net:SUMN"),("R128","SUMN","U4","net:SUMN")]          # ALL summer: its inverting-input resistors at U4 (review L-08)
 DEC+= [d for k in range(4) for d in((ten[k],"V-",f"U{k+1}","11"),(ten[k],"LGND",f"D{1+30*k}","net:LGND"))]   # F7: V- end at the TL074H, LGND end at that channel's LED return (zener)
 def padxy(ref,num=None,net=None):
     x,y,v=pos[ref]
@@ -272,10 +294,28 @@ def ncost(n):
             if nn==n: xs.append(x+px); ys.append(y+py)
     for a_,b_ in fixed.get(n,()): xs.append(a_); ys.append(b_)
     return NW[n]*(max(xs)-min(xs)+max(ys)-min(ys)) if len(xs)>1 else 0
+# fixed through-hole pads (front parts) of other nets: one lying on the straight line from a decoupling cap to its IC pin
+# blocks that short link on both layers (seed 6: VC3 pins 4 / 5 between C151 and U3 pin 11, routed 9.5 mm for 4.7 mm)
+THP=[]; thg={}
+for r in P:
+    for p in FP[r].Pads():
+        if p.GetAttribute()==pcbnew.PAD_ATTRIB_PTH:
+            q=padbox(p); THP.append(((q[0]+q[2])/2,(q[1]+q[3])/2,max(q[2]-q[0],q[3]-q[1])/2,p.GetNetname().lstrip("/")))
+for k,t_ in enumerate(THP):
+    for c in cells([t_[0]-t_[2],t_[1]-t_[2],t_[0]+t_[2],t_[1]+t_[2]]): thg.setdefault(c,[]).append(k)
+def sdist(p,a,b):
+    dx,dy=b[0]-a[0],b[1]-a[1]; L2=dx*dx+dy*dy
+    s=0 if L2==0 else max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2))
+    return math.dist(p,(a[0]+s*dx,a[1]+s*dy))
+def thblock(a_,b_,net):
+    ks=set()
+    for c in cells([min(a_[0],b_[0])-1,min(a_[1],b_[1])-1,max(a_[0],b_[0])+1,max(a_[1],b_[1])+1]): ks.update(thg.get(c,()))
+    return sum(1 for k in ks if THP[k][3]!=net and sdist(THP[k][:2],a_,b_)<THP[k][2]+0.45)
 def dcost(d):
     c,n,u,pn=d; a_=padxy(c,net=n); b_=padxy(u,net=pn[4:]) if pn.startswith("net:") else padxy(u,num=pn)
     e=math.dist(a_,b_)
-    if c in TEN: return (0.5 if n=="LGND" else 1.0)*(0.5*e+20.0*max(0.0,e-17.0))   # F7 bulk 10u: anywhere within ~17 mm (check: 20 mm), a light pull only
+    if n in("V+","V-","VL"): e+=4.0*min(2,thblock(a_,b_,n))                         # each through-hole pad in the way counts as 4 mm more
+    if c in TEN: return 0.25*(0.5*e+20.0*max(0.0,e-12.0)) if n=="LGND" else 2.0*e+20.0*max(0.0,e-6.0)   # F7 10u: V- end within ~6 mm of its TL074H (review L-06), LGND end loosely
     return 4.0*e+20.0*max(0.0,e-3.0)                                                 # beyond 3 mm a 100n/1u does little: pull hard
 byref={}
 for n in pnets:
@@ -343,7 +383,7 @@ for rnd in range(4):
     better=0
     for d in sorted(DEC,key=lambda d:-dcur[d]):
         c,n,u,pn=d
-        if n=="LGND" or c in TEN or dcost(d)<=4.0*3.5: continue
+        if n=="LGND" or dcost(d)<=(2.0*6.0 if c in TEN else 4.0*3.5): continue
         px,py=padxy(u,net=pn[4:]) if pn.startswith("net:") else padxy(u,num=pn); best=None
         opts=[]
         for v in range(len(var[c])):
@@ -403,12 +443,24 @@ tmp=pathlib.Path(tempfile.mkdtemp()); exe=tmp/"route"
 sdk=subprocess.run(["xcrun","--show-sdk-path"],text=True,capture_output=True).stdout.strip()
 subprocess.run(["clang++","-O2","-std=c++17","-isysroot",sdk,f"-I{sdk}/usr/include/c++/v1","-o",str(exe),str(ROOT/"tools/route.cpp")],check=True)
 N=list(nets); idx={n:i for i,n in enumerate(N)}; base=lambda n:n.lstrip("/")
-pads=[]
+pads=[]; pi={}
 for r_,fp in FP.items():
     for q in fp.Pads():
         bb=q.GetBoundingBox(); c=bb.Centre();   # box centre: SOT-89 tab pad's anchor is off its copper
         th=q.GetAttribute()==pcbnew.PAD_ATTRIB_PTH
-        pads.append((idx.get(q.GetNetname(),-1),pcbnew.ToMM(c.x)-OFF[0],pcbnew.ToMM(c.y)-OFF[1],pcbnew.ToMM(bb.GetWidth()),pcbnew.ToMM(bb.GetHeight()),int(q.GetShape()==pcbnew.PAD_SHAPE_CIRCLE),1 if th else 0))
+        f_=1 if th else 0 if q.IsOnLayer(pcbnew.B_Cu) else 2                     # 0 back SMD, 1 through hole, 2 front SMD (the power lamp D145)
+        pi[(r_,q.GetNumber())]=len(pads)
+        pads.append((idx.get(q.GetNetname(),-1),pcbnew.ToMM(c.x)-OFF[0],pcbnew.ToMM(c.y)-OFF[1],pcbnew.ToMM(bb.GetWidth()),pcbnew.ToMM(bb.GetHeight()),int(q.GetShape()==pcbnew.PAD_SHAPE_CIRCLE),f_))
+# decoupling as routed (layout review 2026-12-05 L-06/L-08): an IC supply pin joins its rail only through its own cap
+# (route.cpp "late" pads: the rail reaches the cap first, then a separate short link cap -> pin). Further parts on the same
+# pin (the F7 10u, the VL clamp diode) get a short link of their own straight to the pin.
+LT=[]; anchor={}
+for cr,nn_,u,pn_ in DEC:
+    if nn_ not in("V+","V-","VL") or pn_.startswith("net:"): continue
+    cp=[q.GetNumber() for q in FP[cr].Pads() if base(q.GetNetname())==nn_][0]; ni_=idx["/"+nn_] if "/"+nn_ in idx else idx[nn_]
+    if (u,pn_) not in anchor: anchor[(u,pn_)]=pi[(cr,cp)]; LT.append((ni_,pi[(u,pn_)],pi[(cr,cp)]))
+    else: LT.append((ni_,pi[(cr,cp)],pi[(u,pn_)]))                             # a link of its own straight to the pin
+assert len({t[1] for t in LT})==len(LT),"a pad is late twice"
 jacks=[r for r in P if r.startswith("J")]
 kz=[(*P[r],1.55) for r in jacks]                                                   # jack centre keepouts (as 206)
 o=[f"{X0} {Y0} {X1} {Y1}",str(len(kz))]+[f"{x} {y} {r}" for x,y,r in kz]+[str(len(N))]
@@ -416,7 +468,7 @@ o+= [f"{int(base(n) in WIDE)} 0 {2 if n.startswith('unconnected-') else 1 if bas
 o+= [str(len(pads))]+[f"{n} {x:.4f} {y:.4f} {w:.4f} {h:.4f} {r} {f}" for n,x,y,w,h,r,f in pads]
 fr=[(x-8.65,y-6.41,x+5.1,y+6.41) for x,y in (P[f"RV{1+30*k}"] for k in range(4))]+[(x-2.6,y-4.1,x+2.6,y+4.1) for x,y in (P[f"SW{k+1}"] for k in range(4))]   # metal bodies on the front
 o+= [str(len(fr))]+[" ".join(f"{v:.3f}" for v in q) for q in fr]+[" ".join(map(str,PZ))]
-o+= ["1.0","0","0","0.8","0","0","6"]
+o+= ["1.0","0","0","0.8",str(len(LT))]+[" ".join(map(str,t)) for t in LT]+["0","6"]
 LY=(pcbnew.F_Cu,pcbnew.B_Cu)
 def add_route(path):
     for ln in path.read_text().splitlines():
@@ -510,7 +562,7 @@ for att in range(int(ARG.get('attempts',1))):
         print("\n".join(l for l in r_.stderr.splitlines() if not l.startswith("it ") or l.startswith("it 0 ")) [-800:])
         add_route(tmp/"out.txt")
     for l in LY:
-        e=.55; pour(gn("AGND"),l,[(X0+e,Y0+e),(X1-e,Y0+e),(X1-e,Y1-e),(X0+e,Y1-e)],0)
+        e=.55; g_=.3; pour(gn("AGND"),l,[(X0+e,Y0+e),(X1-e,Y0+e),(X1-e,Y1-e),(PZ[2]+g_,Y1-e),(PZ[2]+g_,PZ[1]-g_),(X0+e,PZ[1]-g_)],0)   # AGND never inside PZ (L-01)
         pour(gn("PGND"),l,[(PZ[0],PZ[1]),(PZ[2],PZ[1]),(PZ[2],PZ[3]),(PZ[0],PZ[3])],1)
     b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     for _ in range(3):
@@ -539,40 +591,43 @@ def mk(n_,L,x1,y1,x2,y2,w):
     else: k=pcbnew.PCB_TRACK(b); k.SetStart(V(x1,y1)); k.SetEnd(V(x2,y2)); k.SetLayer(LY[L]); k.SetWidth(mm(w)); k.SetNet(nets[n_]); b.Add(k)
 NORIP={gn("AGND"),gn("PGND")}
 tried=set()
-for rnd in range(80):
-    cs=sorted(clusters(),key=len,reverse=True)
-    if len(cs)<2: break
-    main=[p for i in cs[0] for p in pts(i) if not inPZ(p[0],p[1])]; cand=[]
-    for c_ in cs[1:]:                                                          # up to 6 link places per cluster, >= 3 mm apart, nearest first
-        near=sorted((min((math.dist(a[:2],m_[:2]),a,m_) for m_ in main) for i in c_ for a in pts(i)),key=lambda q:q[0]) if main else []
-        took=[]
-        for d_,a,m_ in near:
-            if len(took)<6 and all(math.dist(a[:2],t_[:2])>=3 for t_ in took): took.append(a); cand.append((d_,(ag_i,*a,*m_)))
-    todo_=[(rad,pr) for rad in (1.0,2.0,3.5,5.0) for _,pr in sorted(cand) if (round(pr[1],1),round(pr[2],1),rad) not in tried]
-    if not todo_: break
-    rad,pr=todo_[0]; tried.add((round(pr[1],1),round(pr[2],1),rad)); pairs=[pr]
-    rip=set()
-    for t_ in b.GetTracks():
-        n_=t_.GetNetname()
-        if n_ in NORIP or n_ not in idx: continue
-        q=T_(t_)
-        if any(segd(q[2:4],q[4:6],p[1:3],p[4:6])<rad for p in pairs): rip.add(n_)
-    gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
-    for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
-    fx=[f"{idx[q[0]]} {q[1]} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f} {q[5]:.3f} {q[6]:.3f}" for q in map(T_,b.GetTracks()) if q[0] in idx]
-    (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+[str(len(pairs))]+[" ".join(f"{v:.3f}" if isinstance(v,float) else str(v) for v in p) for p in pairs]+[str(len(rip))]+[str(idx[n_]) for n_ in sorted(rip)]))
-    r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":"60"})
-    msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]; print(f"  rip-up {rad} mm at ({pr[1]:.1f},{pr[2]:.1f}): {len(pairs)} links, {len(rip)} nets pulled;",msg[-1] if msg else r_.stderr[-300:])
-    m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
-    if m and m.group(1)==m.group(2) and m.group(3)=="0":
-        add_route(tmp/"rout.txt")
-    else:
-        for q in gone: mk(*q)
-    b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-    for _ in range(2):
-        a_,r2=stitch()
-        if not a_: break
+def agnd_join():
+    """join stranded AGND clusters to the main one (each link by local rip-up; kept only if all route clean)"""
+    for rnd in range(80):
+        cs=sorted(clusters(),key=len,reverse=True)
+        if len(cs)<2: break
+        main=[p for i in cs[0] for p in pts(i) if not inPZ(p[0],p[1])]; cand=[]
+        for c_ in cs[1:]:                                                          # up to 6 link places per cluster, >= 3 mm apart, nearest first
+            near=sorted((min((math.dist(a[:2],m_[:2]),a,m_) for m_ in main) for i in c_ for a in pts(i)),key=lambda q:q[0]) if main else []
+            took=[]
+            for d_,a,m_ in near:
+                if len(took)<6 and all(math.dist(a[:2],t_[:2])>=3 for t_ in took): took.append(a); cand.append((d_,(ag_i,*a,*m_)))
+        todo_=[(rad,pr) for rad in (1.0,2.0,3.5,5.0) for _,pr in sorted(cand) if (round(pr[1],1),round(pr[2],1),rad) not in tried]
+        if not todo_: break
+        rad,pr=todo_[0]; tried.add((round(pr[1],1),round(pr[2],1),rad)); pairs=[pr]
+        rip=set()
+        for t_ in b.GetTracks():
+            n_=t_.GetNetname()
+            if n_ in NORIP or n_ not in idx: continue
+            q=T_(t_)
+            if any(segd(q[2:4],q[4:6],p[1:3],p[4:6])<rad for p in pairs): rip.add(n_)
+        gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
+        for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+        fx=[f"{idx[q[0]]} {q[1]} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f} {q[5]:.3f} {q[6]:.3f}" for q in map(T_,b.GetTracks()) if q[0] in idx]
+        (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+[str(len(pairs))]+[" ".join(f"{v:.3f}" if isinstance(v,float) else str(v) for v in p) for p in pairs]+[str(len(rip))]+[str(idx[n_]) for n_ in sorted(rip)]))
+        r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":"60"})
+        msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]; print(f"  rip-up {rad} mm at ({pr[1]:.1f},{pr[2]:.1f}): {len(pairs)} links, {len(rip)} nets pulled;",msg[-1] if msg else r_.stderr[-300:])
+        m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
+        if m and m.group(1)==m.group(2) and m.group(3)=="0":
+            add_route(tmp/"rout.txt")
+        else:
+            for q in gone: mk(*q)
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+        for _ in range(2):
+            a_,r2=stitch()
+            if not a_: break
+            b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+agnd_join()
 # place=: the new parts' pads (not on a pour) get links to the nearest copper of their net (or to the net's other new pad),
 # each routed by local rip-up like the AGND links above; kept only if it routes with no conflicts
 def reaches(q):
@@ -631,6 +686,153 @@ if NEWP:
     lost=[f"{r}.{q.GetNumber()}" for r in NEWP for q in FP[r].Pads() if q.GetNetname() in idx and q.GetNetname() not in NORIP and not reaches(q)]
     print("new parts: pads without copper", lost or "none")
 print("AGND clusters left:",len(clusters()))
+# decoupling links as routed (layout review L-06; the same numbers as check_pcb.py): a cap -> pin path along the copper
+# longer than its limit (100n / 1u / VL clamp 8 mm, F7 10u 15 mm, both <= 2 vias) has its own link (late pad -> anchor)
+# taken out and rerouted first with the nets near the straight line pulled up; kept only if all route clean and it got shorter
+def cpath(qa,qb):
+    """shortest copper path pad qa -> pad qb on their net: (mm, vias, the tracks / vias on it)"""
+    net_=qa.GetNetname(); its=[t_ for t_ in b.GetTracks() if t_.GetNetname()==net_]; adj={}; nodes={}
+    key=lambda v:(round(pcbnew.ToMM(v.x),3),round(pcbnew.ToMM(v.y),3))
+    vias_={key(t_.GetPosition()):t_ for t_ in its if t_.Type()==pcbnew.PCB_VIA_T}
+    segs=[(key(t_.GetStart()),key(t_.GetEnd()),t_) for t_ in its if t_.Type()!=pcbnew.PCB_VIA_T]
+    pts_=set(vias_)|{p for s_ in segs for p in s_[:2]}
+    on_=lambda p,a,c:abs(math.dist(a,p)+math.dist(p,c)-math.dist(a,c))<.02
+    for a,c,t_ in segs:
+        ps=sorted([p for p in pts_ if p in(a,c) or on_(p,a,c)],key=lambda p:math.dist(a,p))
+        for u_,w_ in zip(ps,ps[1:]): adj.setdefault(u_,[]).append((w_,t_)); adj.setdefault(w_,[]).append((u_,t_))
+    inside=lambda q,p:q.GetBoundingBox().Contains(pcbnew.VECTOR2I(pcbnew.FromMM(p[0]),pcbnew.FromMM(p[1])))
+    dst={p for p in pts_ if inside(qb,p)}; D_={p:(0,0) for p in pts_ if inside(qa,p)}; prev={}; h=[(0,0,p) for p in D_]
+    import heapq
+    while h:
+        d_,n_,p=heapq.heappop(h)
+        if (d_,n_)>D_[p]: continue
+        if p in dst:
+            used=[]; x_=p
+            while x_ in prev: x_,t_=prev[x_]; used.append(t_)
+            return d_,n_,used
+        for q,t_ in adj.get(p,[]):
+            c_=(d_+math.dist(p,q),n_+(q in vias_))
+            if c_<D_.get(q,(1e9,0)): D_[q]=c_; prev[q]=(p,t_); heapq.heappush(h,(*c_,q))
+    return math.inf,0,[]
+def link_vias(qa,qb):
+    """the vias on the link's path (cpath lists only the tracks reliably)"""
+    _,_,used=cpath(qa,qb); ks={(round(pcbnew.ToMM(t_.GetStart().x),3),round(pcbnew.ToMM(t_.GetStart().y),3)) for t_ in used}|{(round(pcbnew.ToMM(t_.GetEnd().x),3),round(pcbnew.ToMM(t_.GetEnd().y),3)) for t_ in used}
+    return [t_ for t_ in b.GetTracks() if t_.Type()==pcbnew.PCB_VIA_T and t_.GetNetname()==qa.GetNetname() and (round(pcbnew.ToMM(t_.GetPosition().x),3),round(pcbnew.ToMM(t_.GetPosition().y),3)) in ks]
+def padq(ref,num): return [q for q in FP[ref].Pads() if q.GetNumber()==num][0]
+MEAS=[]                                                                        # (cap pad, IC pin pad, limit mm, late pad, anchor pad)
+for (ni_,lp,ap),(cr,nn_,u,pn_) in zip(LT,[d for d in DEC if d[1] in("V+","V-","VL") and not d[3].startswith("net:")]):
+    cq=[q for q in FP[cr].Pads() if base(q.GetNetname())==nn_][0]
+    lq=[padq(r_,n_) for (r_,n_),i_ in pi.items() if i_==lp][0]; aq=[padq(r_,n_) for (r_,n_),i_ in pi.items() if i_==ap][0]
+    MEAS.append((cq,padq(u,pn_),15.0 if cr in ten else 8.0,lq,aq))
+def dec_over():
+    out=[]
+    for cq,iq,lim_,lq,aq in MEAS:
+        d_,n_,_=cpath(cq,iq)
+        if d_>lim_ or n_>2: out.append((d_,n_,cq,iq,lim_,lq,aq))
+    return sorted(out,key=lambda v:-v[0])
+# sensitive nets as routed (the same rule as check_pcb.py: copper <= 1.5 x the pads' half perimeter + 10 mm): a net that
+# came out as a long detour is pulled up with the nets near the straight lines between its pads (spanning tree) and
+# rerouted; kept only if all route clean, it got within its limit, no other net came back much longer and no
+# decoupling link got worse
+SENS=lambda n_:bool(re.match(r"(INJ|SC|NA|NB|FB7|FB8|SUM)_|SUMN$|SUMP$",base(n_)))
+def nlen(n_): return sum(pcbnew.ToMM(t_.GetLength()) for t_ in b.GetTracks() if t_.GetNetname()==n_ and t_.Type()!=pcbnew.PCB_VIA_T)
+def npads(n_): return [q for fp in FP.values() for q in fp.Pads() if q.GetNetname()==n_]
+def slim(n_):
+    ps=[(pcbnew.ToMM(q.GetPosition().x),pcbnew.ToMM(q.GetPosition().y)) for q in npads(n_)]
+    return 1.5*(max(p[0] for p in ps)-min(p[0] for p in ps)+max(p[1] for p in ps)-min(p[1] for p in ps))+10
+def sens_over(): return sorted(((nlen(n_)-slim(n_),n_) for n_ in idx if SENS(n_) and nlen(n_)>slim(n_)),reverse=True)
+def mst(ps):
+    if not ps: return []
+    inn=[ps[0]]; out_=ps[1:]; ed=[]
+    while out_:
+        d_,a,c=min((math.dist(a[:2],c[:2]),a,c) for a in inn for c in out_); ed.append((a,c)); inn.append(c); out_.remove(c)
+    return ed
+dec_sum=lambda:sum(max(0,v[0]-v[4]) for v in dec_over())
+tried_s=set()
+for rnd in range(8):
+    so=[v for v in sens_over() if v[1] not in tried_s]
+    print(f"sensitive nets over the limit: {len(so)}",[(n_,round(e_,1)) for e_,n_ in so])
+    if not so: break
+    e0,sn=so[0]; tried_s.add(sn); ed=mst([pts(q)[0] for q in npads(sn)]); l0=nlen(sn)
+    for rad,it_ in [(r_,i_) for r_ in (1.0,2.0,3.5,5.0) for i_ in ("60","150")]:
+        rip={sn}
+        for t_ in b.GetTracks():
+            n_=t_.GetNetname()
+            if n_ in NORIP or n_ not in idx: continue
+            q=T_(t_)
+            if any(segd(q[2:4],q[4:6],a[:2],c[:2])<rad for a,c in ed): rip.add(n_)
+        len0={n_:nlen(n_) for n_ in rip}; ds0=dec_sum()
+        gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
+        for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+        fx=[f"{idx[q[0]]} {q[1]} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f} {q[5]:.3f} {q[6]:.3f}" for q in map(T_,b.GetTracks()) if q[0] in idx]
+        (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+["0",str(len(rip))]+[str(idx[x_]) for x_ in sorted(rip)]))
+        r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":it_})
+        msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]
+        m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
+        keep_=False; l1=math.inf; worse=[]
+        if m and m.group(1)==m.group(2) and m.group(3)=="0":
+            add_route(tmp/"rout.txt"); b.BuildConnectivity(); l1=nlen(sn)
+            # another sensitive net must stay within its own limit (or not get longer if it was already over); a plain net may
+            # come back longer (at most double, +20 mm) as long as the pulled-up copper as a whole got shorter
+            worse=[n_ for n_ in rip if n_!=sn and (nlen(n_)>slim(n_) and nlen(n_)>len0[n_]+.5 if SENS(n_) else nlen(n_)>max(2*len0[n_],len0[n_]+20.0))]
+            grow=[f"{base(n_)} {len0[n_]:.0f}->{nlen(n_):.0f}" for n_ in rip if n_!=sn and nlen(n_)>len0[n_]+3]
+            if grow: print("    longer:",", ".join(grow))
+            if l1<=slim(sn) and not worse and sum(map(nlen,rip))<sum(len0.values()) and dec_sum()<=ds0+.01: keep_=True
+            else:
+                for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+        print(f"  {sn}: {l0:.1f} mm (limit {slim(sn):.1f}), {rad} mm / {it_} it, {len(rip)} nets pulled;",(msg[-1] if msg else r_.stderr[-200:]),"->",f"{l1:.1f} mm,","kept" if keep_ else f"not kept{' (longer: '+','.join(worse)+')' if worse else ''}")
+        if keep_: break
+        for q in gone: mk(*q)
+        b.BuildConnectivity()
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+# then the decoupling links (after the sensitive nets: their reroute must not lengthen a link, checked by dec_sum)
+for rnd in range(len(MEAS)):
+    ov=dec_over()
+    print(f"decoupling over the limit: {len(ov)}",[(round(v[0],1),v[1],v[2].GetParentFootprint().GetReference()) for v in ov])
+    if not ov: break
+    fixed_=False
+    for d0,n0,cq,iq,lim_,lq,aq in ov:
+        if fixed_: break
+        worse=[]
+        for two,rad,it_ in [(t_,r_,i_) for i_ in ("60","150") for t_,r_ in [(0,1.0),(0,2.0),(0,3.5),(0,5.0),(1,1.0),(1,2.0),(1,3.5),(1,5.0)]]:   # two: the link alone first (the pulled-up nets out of the way), then those nets around it
+            _,_,used=cpath(lq,aq); lv=link_vias(lq,aq); lk=list({t_.m_Uuid.AsString():t_ for t_ in used+lv}.values())   # a path can pass a track twice: restore it once
+            if not used: break
+            a_=pts(lq)[0]; c_=pts(aq)[0]; pr=(idx[lq.GetNetname()],*a_,*c_)
+            rip=set()
+            for t_ in b.GetTracks():
+                n_=t_.GetNetname()
+                if n_ in NORIP or n_ not in idx or n_==lq.GetNetname(): continue
+                q=T_(t_)
+                if segd(q[2:4],q[4:6],a_[:2],c_[:2])<rad: rip.add(n_)
+            nlen=lambda n_:sum(pcbnew.ToMM(t_.GetLength()) for t_ in b.GetTracks() if t_.GetNetname()==n_ and t_.Type()!=pcbnew.PCB_VIA_T)
+            len0={n_:nlen(n_) for n_ in rip}
+            gone_l=[T_(t_) for t_ in lk]; gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
+            for t_ in lk: b.Remove(t_)
+            for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
+            before={t_.m_Uuid.AsString() for t_ in b.GetTracks()}
+            prs=" ".join(f"{v:.3f}" if isinstance(v,float) else str(v) for v in pr)
+            for st_ in ([(1,[])] if two else [])+[(0 if two else 1,sorted(rip))]:
+                fx=[f"{idx[q[0]]} {q[1]} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f} {q[5]:.3f} {q[6]:.3f}" for q in map(T_,b.GetTracks()) if q[0] in idx]
+                (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+[str(st_[0])]+([prs] if st_[0] else [])+[str(len(st_[1]))]+[str(idx[x_]) for x_ in st_[1]]))
+                r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":it_})
+                msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]
+                m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
+                if not (m and m.group(1)==m.group(2) and m.group(3)=="0"): break
+                add_route(tmp/"rout.txt"); b.BuildConnectivity()
+            keep_=False; d1,n1=math.inf,0
+            if m and m.group(1)==m.group(2) and m.group(3)=="0":
+                d1,n1,_=cpath(cq,iq)
+                worse=[n_ for n_ in rip if nlen(n_)>max(1.3*len0[n_],len0[n_]+5.0) or SENS(n_) and nlen(n_)>slim(n_)>=len0[n_]]   # the pulled-up nets must not come back much longer (a sensitive one not over its limit)
+                if ((d1<=lim_ and n1<=2) or (d1<d0-0.5 and n1<=n0)) and not worse: keep_=True
+            if not keep_:
+                for t_ in [t_ for t_ in b.GetTracks() if t_.m_Uuid.AsString() not in before]: b.Remove(t_)
+            ref_=cq.GetParentFootprint().GetReference()
+            print(f"  {ref_}: {d0:.2f} mm / {n0} vias, {'link first, ' if two else ''}{rad} mm / {it_} it, {len(rip)} nets pulled;",(msg[-1] if msg else r_.stderr[-200:]),"->",f"{d1:.2f} mm / {n1} vias,","kept" if keep_ else f"not kept{' (longer: '+','.join(worse)+')' if m and m.group(1)==m.group(2) and m.group(3)=='0' and worse else ''}")
+            if keep_: fixed_=True; break
+            for q in gone_l+gone: mk(*q)
+            b.BuildConnectivity()
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    if not fixed_: break
 board_save()
 # DRC clean-up: a dangling stub is deleted; at a crossing / clearance / short the nets with copper within a radius are
 # pulled up and rerouted (route.cpp repair mode, no links; everything else is a wall). Kept only if all route clean.
@@ -658,35 +860,47 @@ for rnd in range(30):
     px,py=v["items"][0]["pos"]["x"]-OFF[0],v["items"][0]["pos"]["y"]-OFF[1]
     own_={tu[i["uuid"]].GetNetname() for i in v["items"] if i["uuid"] in tu}
     done_=False
-    for rad in (1.0,2.0,3.5,5.0):
-        if (round(px,1),round(py,1),rad) in seen: continue
-        seen.add((round(px,1),round(py,1),rad))
-        rip=set(n_ for n_ in own_ if n_ not in NORIP and n_ in idx)
+    own_l=sorted(n_ for n_ in own_ if n_ not in NORIP and n_ in idx)
+    for rad,it_,hold in [(r_,i_,None) for i_ in ("60","150") for r_ in (1.0,2.0,3.5,5.0)]+([(r_,"150",h_) for h_ in own_l for r_ in (2.0,3.5,5.0)] if len(own_l)>1 else []):   # a tight spot may need more negotiation rounds, or one of the two nets held where it is
+        if (round(px,1),round(py,1),rad,it_,hold) in seen: continue
+        seen.add((round(px,1),round(py,1),rad,it_,hold))
+        rip=set(n_ for n_ in own_l if n_!=hold)
         for t_ in b.GetTracks():
             n_=t_.GetNetname(); q=T_(t_)
-            if n_ not in NORIP and n_ in idx and segd(q[2:4],q[4:6],(px,py),(px,py))<rad: rip.add(n_)
+            if n_ not in NORIP and n_ in idx and segd(q[2:4],q[4:6],(px,py),(px,py))<rad and n_!=hold: rip.add(n_)
+        len0={n_:nlen(n_) for n_ in rip}
         gone=[T_(t_) for t_ in b.GetTracks() if t_.GetNetname() in rip]
         for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
         fx=[f"{idx[q[0]]} {q[1]} {q[2]:.3f} {q[3]:.3f} {q[4]:.3f} {q[5]:.3f} {q[6]:.3f}" for q in map(T_,b.GetTracks()) if q[0] in idx]
         (tmp/"rin.txt").write_text("\n".join(o+[str(len(fx))]+fx+["0",str(len(rip))]+[str(idx[n_]) for n_ in sorted(rip)]))
-        r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":"60"})
-        msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]; print(f"  {v['type']} at ({px:.1f},{py:.1f}): {rad} mm, {len(rip)} nets pulled;",msg[-1] if msg else r_.stderr[-300:])
+        r_=subprocess.run([str(exe),str(tmp/"rin.txt"),str(tmp/"rout.txt")],text=True,capture_output=True,env={**os.environ,"ITER":it_})
+        msg=[l for l in r_.stderr.splitlines() if l.startswith("repair:")]; print(f"  {v['type']} at ({px:.1f},{py:.1f}): {rad} mm{', '+base(hold)+' held' if hold else ''}, {len(rip)} nets pulled;",msg[-1] if msg else r_.stderr[-300:])
         m=re.search(r"repair: (\d+) of (\d+) nets routed .* clashing after clean-up (\d+)",msg[-1] if msg else "")
         if m and m.group(1)==m.group(2) and m.group(3)=="0":
             add_route(tmp/"rout.txt"); b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); board_save()
-            if len(drc_bad())<len(bad_): done_=True; break
+            over_=[n_ for n_ in rip if SENS(n_) and nlen(n_)>slim(n_)>=len0[n_]]   # a sensitive net must not come back over its limit
+            if over_: print("    sensitive net now too long:",[base(n_) for n_ in over_])
+            elif len(drc_bad())<len(bad_): done_=True; break
             for t_ in [t_ for t_ in b.GetTracks() if t_.GetNetname() in rip]: b.Remove(t_)
         for q in gone: mk(*q)
         b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); board_save()
     if not done_: print("  could not clear",v["type"],"at",at_(v)); stuck.add(at_(v))
 print("DRC copper findings left:",len(drc_bad()))
+# the repairs above can cut a piece off the AGND pour: stitch and join again
+b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+for _ in range(3):
+    a_,r2=stitch()
+    if not a_: break
+    b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+if len(clusters())>1: tried.clear(); agnd_join()
+print("AGND clusters left after the repairs:",len(clusters())); board_save()
 # ---- project rules (kept in the .kicad_pro so KiCad and kicad-cli use the same numbers; as 206) ----
 if PCB==ROOT/"kicad/292.kicad_pcb":
     pro=ROOT/"kicad/292.kicad_pro"; d=json.loads(pro.read_text())
     bs=d.setdefault("board",{}).setdefault("design_settings",{})
     bs.setdefault("rules",{}).update({"min_clearance":.2,"min_track_width":.2,"min_via_diameter":.6,"min_through_hole_diameter":.3,"min_copper_edge_clearance":.5,"min_hole_clearance":.25,"min_hole_to_hole":.25,"min_via_annular_width":.13})
     c={"clearance":.2,"track_width":.25,"via_diameter":.6,"via_drill":.3,"diff_pair_gap":.25,"diff_pair_width":.2,"microvia_diameter":.3,"microvia_drill":.1,"wire_width":6,"bus_width":12,"line_style":0,"pcb_color":"rgba(0, 0, 0, 0.000)","schematic_color":"rgba(0, 0, 0, 0.000)"}
-    d["net_settings"]={"classes":[{**c,"name":"Default","priority":2147483647},{**c,"name":"Power","track_width":.6,"priority":0}],"meta":{"version":4},"net_colors":None,"netclass_assignments":None,"netclass_patterns":[{"netclass":"Power","pattern":n} for n in sorted(WIDE)]}
+    d["net_settings"]={"classes":[{**c,"name":"Default","priority":2147483647},{**c,"name":"Power","track_width":.6,"priority":0}],"meta":{"version":4},"net_colors":None,"netclass_assignments":None,"netclass_patterns":[{"netclass":"Power","pattern":p_} for n in sorted(WIDE) for p_ in (n,"/"+n)]}   # nets are "/V+" etc. (L-15)
     pro.write_text(json.dumps(d,indent=2)+"\n")
 # starved thermals (KiCad default: >= 2 spokes): turn the spokes 45 deg, then make the pad solid (as 206)
 fix=[]

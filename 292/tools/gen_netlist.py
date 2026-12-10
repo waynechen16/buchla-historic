@@ -8,6 +8,9 @@ times. Channel A..D use the drawing number + 30*k (A 0, B 30, C 60, D 90) for R/
 The drawing labels two capacitors "C3" (1 uF input, 220 pF at the LDR junction); the 220 pF is C6 here.
 Sum amp keeps the drawing's R124/R126/R128. R28 (drawing: 100R to P12) feeds the panel's second output
 (two outputs per channel, as on the 292C panel), raised to 1k like R27. Its jacks are J15-J18 (J1-J14 unchanged). New parts start at 130 (R), 130 (C), 130 (D).
+Card version (2026-12-10): each channel is a plug-in card behind the control board; the ALL sum (drawing IC13) has its own
+op-amp U10 on the control board so the four cards are identical (U1-U4 section D are all spare). Card headers J27-J34 and
+control-board sockets J19-J26 carry 15 lines per card (CARD_TOP / CARD_BOT below; pin n = n-th from the left seen from the front).
 Dropped from B2920C: R5/R6/C2 (P12 remote CV), R17-R24 + IC5/6 74LS05 (mode logic, LEDs),
 R19/R20/R122/R123 (remote lines), LF13331 local-enable section (K1 6-7-8).
 """
@@ -65,12 +68,13 @@ for k,c in enumerate(CH):
         add(f"J{3*k+j+1}","3.5mm jack","new",pT=t,pTN=tn,pS="AGND")
     add(f"J{15+k}","3.5mm jack","new",pT=n("OJ2"),pTN="NC",pS="AGND")              # OUT 2
 # ---- op-amps: U1-U4 TL074H; section A = IC9 (LED driver), B = IC7 (input), C = IC8 (output) of channel A-D;
-#      U1-U3 D spare (follower to AGND), U4 D = IC13 (ALL sum) ----
+#      section D spare (follower to AGND) on every card; the ALL sum (IC13) is U10 on the control board ----
 for k,c in enumerate(CH):
     d=dict(p4="V+",p11="V-",p1=f"DRV_{c}",p2=f"SUM_{c}",p3=f"NI9_{c}",p5=f"INB_{c}",p6=f"FB7_{c}",p7=f"BUF_{c}",
            p8=f"OUT_{c}",p9=f"FB8_{c}",p10=f"NB_{c}")
-    d.update(dict(p12="SUMP",p13="SUMN",p14="ALLO") if c=="D" else dict(p12="AGND",p13=f"SPARE{k+1}",p14=f"SPARE{k+1}"))
+    d.update(dict(p12="AGND",p13=f"SPARE{k+1}",p14=f"SPARE{k+1}"))
     add(f"U{k+1}","TL074H","new",**d)
+add("U10","TL071H","new",p1="NC",p2="SUMN",p3="SUMP",p4="V-",p5="NC",p6="ALLO",p7="V+",p8="NC")   # IC13: SOIC-8 (1, 5, 8 not connected on the H part)
 add("R124","10k","1977",p1="SUMN",p2="AGND"); add("R128","30k","1977",p1="ALLO",p2="SUMN"); add("R126","1k","1977",p1="ALLO",p2="ALLJ")
 add("J13","3.5mm jack","new",pT="ALLJ",pTN="NC",pS="AGND")
 # ---- mode switches: U5-U8 DG412 (quad SPST, on = logic high), one per channel (A-D); switch 4 spare: IN, S and D to AGND (off) ----
@@ -105,6 +109,16 @@ for c in CH: add(new("R"),"150","new",p1=f"C4S_{c}",p2=f"SC_{c}")   # G-03: C4 t
 # ---- series power lamp 2026-12-04: same panel spot as 258 / 281 (77.5, 109.25); 0805 on the front under a 2 mm light pipe ----
 add(new("R"),"10k","new",p1="V+",p2="PWRL"); add(new("D"),"PWR LED","new",pA="PWRL",pK="LGND")   # about 1 mA (white, Vf ~3 V), returns through LGND
 for i,nn in enumerate(("V+","V-","VL","AGND","LGND","PGND","X_A","X_B","X_C","X_D"),1): add(f"TP{i}",nn,"new",p1=nn)
+# ---- card version 2026-12-10: ALL-sum op-amp decoupling, card connectors ----
+add(new("C"),"100n","new",p1="V+",p2="AGND"); add(new("C"),"100n","new",p1="AGND",p2="V-")   # U10
+CARD_TOP=["OJ","OJ2","AGND","OUT","CVJ","W","V+","V-"]      # top edge of the card, left to right seen from the front
+CARD_BOT=["INJ","AGND","LP","GATE","LPL","GATEL","VL","LGND"]
+cn=lambda n,c:n if n in("AGND","V+","V-","VL","LGND") else f"{n}_{c}"
+for k,c in enumerate(CH):
+    for j,row in enumerate((CARD_TOP,CARD_BOT)):
+        pins={f"p{i+1}":cn(n,c) for i,n in enumerate(row)}
+        add(f"J{19+2*k+j}","1x8 socket","new",**pins)       # control board back, SMD
+        add(f"J{27+2*k+j}","1x8 header","new",**pins)       # card front, THT
 # ---- purchasing spec (blank mpn = still to choose) ----
 def spec(ref,val,org):
     if ref.startswith("VC"): return "dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)","Xvive VTL5C3/2"
@@ -128,6 +142,9 @@ def spec(ref,val,org):
     if val=="1N5228B": return "3.9 V 5% zener, SOD-123","MMSZ5228B"
     if val=="1N4148W": return "SOD-123, low leakage","1N4148W"
     if val=="B5819W": return "Schottky 40V 1A SOD-123","B5819W"
+    if val=="1x8 socket": return "1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",""
+    if val=="1x8 header": return "1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",""
+    if val=="TL071H": return "SOIC-8; FET input (ALL sum, IC13)","TL071HIDR"
     if val=="LED": return "3 mm THT LED through the panel (colour TBD, SPEC 6)",""
     if val=="PWR LED": return "white 0805 LED on the board front under a 2 mm light pipe (series power lamp, as 258)",""
     return "",""

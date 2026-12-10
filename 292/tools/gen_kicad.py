@@ -116,6 +116,8 @@ def hook(ref,lid,x,y,rot,mir,unit,skip=()):
                 above=any(Q[1]<P[1] for Q in side); below=any(Q[1]>P[1] for Q in side)
                 if not(above and below):
                     v=(0,-1) if below else (0,1); F=(E[0],E[1]+v[1]*STUB); wire(E,F); pwr(net,*F,v); continue
+                if NET[ref]["value"].startswith("1x8"):                       # connector: past the neighbours' labels
+                    F=(P[0]+d[0]*STUB*5,P[1]); wire(E,F); pwr(net,*F,d); continue
             pwr(net,*E,d)
         else: label(net,*E,{(1,0):0,(-1,0):180,(0,-1):90,(0,1):270}[d])
 # ---------------- symbols and footprints per part ----------------
@@ -126,8 +128,12 @@ FP={"R":"Resistor_SMD:R_0603_1608Metric","R1206":"Resistor_SMD:R_1206_3216Metric
     "DG412":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","78L05":"Package_TO_SOT_SMD:SOT-89-3",
     "J":"292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard","J14":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "SW":"292:SW_Toggle_Dailywell_2MS1_SPDT","RV":"292:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",
-    "TRIM":"Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical","VC":"292:PerkinElmer_VTL5Cx2_Drill0.9","TP":"TestPoint:TestPoint_Pad_D1.5mm"}
-DS={"TL074H":"https://www.ti.com/lit/gpn/TL074H","DG412":"https://www.renesas.com/us/en/document/dst/dg411-dg412-dg413-datasheet"}
+    "TRIM":"Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical","TL071H":"Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "HDR":"Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical","SOCK":"Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1{}","VC":"292:PerkinElmer_VTL5Cx2_Drill0.9","TP":"TestPoint:TestPoint_Pad_D1.5mm"}
+# SMD socket pad stagger (Pin1Left / Pin1Right) per socket: the one whose pads clear the solder pads of the front parts
+# above it (found by tools/gen_place_card.py, which checks it again)
+SOCK_RIGHT={"J22","J23","J26"}
+DS={"TL074H":"https://www.ti.com/lit/gpn/TL074H","TL071H":"https://www.ti.com/lit/gpn/TL071H","DG412":"https://www.renesas.com/us/en/document/dst/dg411-dg412-dg413-datasheet"}
 def sym(ref):
     r=NET[ref]; v=r["value"]; c=re.match(r"[A-Z]+",ref)[0]; sp=r["spec"]
     if c=="R": return "Device:R",FP["R1206" if "1206" in sp else "R"]
@@ -138,7 +144,9 @@ def sym(ref):
     if c=="RV": return ("Device:R_Potentiometer_Trim",FP["TRIM"]) if "trim" in v else ("Device:R_Potentiometer_MountingPin",FP["RV"])
     if c=="D": return {"LED":("Device:LED",FP["LED"]),"PWR LED":("Device:LED",FP["PWRLED"]),"1N5228B":("Device:D_Zener",FP["D"]),"B5819W":("Device:D_Schottky",FP["D"])}.get(v,("Device:D",FP["D"]))
     if c=="VC": return "Isolator:VTL5Cx2",FP["VC"]
-    if c=="U": return {"TL074H":"Amplifier_Operational:TL074","DG412":"Analog_Switch:DG412xY","78L05":"Regulator_Linear:L78L05_SOT89"}[v],FP[v]
+    if c=="U": return {"TL071H":"Amplifier_Operational:TL071","TL074H":"Amplifier_Operational:TL074","DG412":"Analog_Switch:DG412xY","78L05":"Regulator_Linear:L78L05_SOT89"}[v],FP[v]
+    if c=="J" and v=="1x8 header": return "Connector_Generic:Conn_01x08",FP["HDR"]
+    if c=="J" and v=="1x8 socket": return "Connector:Conn_01x08_Socket",FP["SOCK"].format("Right" if ref in SOCK_RIGHT else "Left")
     if c=="J": return ("Connector_Generic:Conn_02x05_Odd_Even",FP["J14"]) if ref=="J14" else ("Connector_Audio:AudioJack2_SwitchT",FP["J"])
     if c=="SW": return "Switch:SW_SPDT",FP["SW"]
     if c=="TP": return "Connector:TestPoint",FP["TP"]
@@ -159,8 +167,9 @@ def part(ref,x,y,rot=0,mir=None,unit=1,name=None):
     elif not ups: rt,vt=(0,-top-5.0),(0,-top-2.6)
     elif not downs: rt,vt=(0,bot+2.6),(0,bot+5.0)
     else: rt,vt=(0,-top-3.2),(0,bot+3.2)
-    shown=NET[ref]["value"] if ref=="J14" else v            # panel names are drawn as text, not stored as values
-    place(lid,ref,shown,x,y,rot,mir,unit,fp,extra=ex,rt=rt,vt=vt,hideval=ref.startswith("TP") or (ref[0]=="J" and ref!="J14"))
+    if ref=="U10": rt,vt=(2.0,-top-3.2,"left"),(2.0,bot+3.2,"left")      # clear of the vertical V- label under pin 4
+    shown=NET[ref]["value"] if ref=="J14" or v.startswith("1x8") else v            # panel names are drawn as text, not stored as values
+    place(lid,ref,shown,x,y,rot,mir,unit,fp,extra=ex,rt=rt,vt=vt,hideval=ref.startswith("TP") or (ref[0]=="J" and ref!="J14" and not v.startswith("1x8")))
     if ref[0]=="J" and name: text(name,x-3,y+(rt[1] if rt else -6)-1.5,1.5,True)
     if ref=="J14": return j14(lid,x,y)
     hook(ref,lid,x,y,rot,mir,unit)
@@ -218,11 +227,12 @@ for row,u in enumerate((5,6,7,8)):
     y=YS+G(10+16*row)
     for un in (1,2,3,4): part(f"U{u}",G(14+22*(un-1)),y,0,None,un)
     part(f"U{u}",G(104),y,0,None,5)
-text("OP-AMPS  U1-U4 TL074H: power units, spare sections (U1-U3 D)",G(124),YS,2.2,True)
+text("OP-AMPS  U1-U4 TL074H (one per card): power units",G(124),YS,2.2,True)
 for i in range(4): part(f"U{i+1}",G(130+14*i),YS+G(12),0,None,5)
-for i in range(3): part(f"U{i+1}",G(130+20*i),YS+G(32),0,"x",4)
-text("ALL OUT  IC13 (U4 D): non-inverting, gain 4 over four 33k (R29) = unity per channel",G(124),YS+G(46),1.8,True)
-part("U4",G(140),YS+G(58),0,"x",4)
+text("OP-AMPS  U1-U4 TL074H section D: spare on every card (follower to AGND)",G(124),YS+G(24),1.5)
+for i in range(4): part(f"U{i+1}",G(130+18*i),YS+G(32),0,"x",4)
+text("ALL OUT  IC13 = U10 TL071H on the control board: non-inverting, gain 4 over four 33k (R29) = unity per channel",G(124),YS+G(46),1.8,True)
+part("U10",G(140),YS+G(58))
 for i,r in enumerate(("R124","R128","R126")): part(r,G(158+6*i),YS+G(58))
 part("J13",G(186),YS+G(58),0,"y",name="ALL")
 # power
@@ -235,7 +245,7 @@ part("U9",G(296),YS+G(14))
 text("Power lamp (front, under a 2 mm light pipe; same panel spot on 258/281/292)",G(280),YS+G(26),1.3)
 part(newp("10k")[-1],G(288),YS+G(32)); part(newp("PWR LED")[0],G(296),YS+G(32),90)
 for i,r in enumerate(newp("1u")+newp("10u")): part(r,G(240+6*i),YS+G(32))   # 10u: F7, V- to LGND at each TL074H
-text("Decoupling: one 100n per supply pin, next to U1-U8; 10u V- to LGND at U1-U4 (LED current)",G(210),YS+G(40),1.5)
+text("Decoupling: one 100n per supply pin, next to U1-U8 and U10; 10u V- to LGND at U1-U4 (LED current)",G(210),YS+G(40),1.5)
 for i,r in enumerate(newp("100n")): part(r,G(214+6.5*(i%7)),YS+G(48+12*(i//7)))
 text("Power flags",G(270),YS+G(40),1.5)
 for i,n in enumerate(("+12V","-12V","PGND","AGND","LGND")):
@@ -247,6 +257,17 @@ text("Test points (X_n: calibrate the knee with RV8)",G(270),YS+G(70),1.5)
 for i in range(10): part(f"TP{i+1}",G(272+5*i),YS+G(76))
 text("Circuit after drawing B2920C (Buchla & Associates, 9/25/77), Quad Lopass Gate Model 292C. Values and origin: docs/netlist.csv; deviations: docs/SPEC.md section 5.",G(8),YS+G(84),1.6)
 text("Buchla 300 remote interface (LF13331 control, 74LS05, P12) not built; modes are switched by SW1-SW4 through DG412. Refs: channel B/C/D = drawing number + 30/60/90.",G(8),YS+G(88),1.6)
+# ---------------- card connectors (card version 2026-12-10) ----------------
+XC=G(334)
+box(XC-G(4),G(4),XC+G(124),G(122))
+text("CARD CONNECTORS  each channel is a card behind the control board (card A carries channel A's part numbers; B-D are the same board)",XC,G(8),2.2,True)
+text("J19-J26: 1x8 SMD sockets on the control board back.  J27-J34: 1x8 pin headers on the card front.  Pin n = n-th from the left seen from the front.",XC,G(12),1.5)
+text("Mated height 11.0 mm; one M3 standoff per card (control board H1-H4, card hole H1) holds the card and keys it: turned round it does not fit.",XC,G(15),1.5)
+for k,c in enumerate(CH):
+    x=XC+G(8+30*k); text(f"CARD {c}",x-G(4),G(22),2.0,True)
+    for j,(ttl,y) in enumerate((("top edge",G(30)),("bottom edge",G(74)))):
+        text(ttl,x-G(4),y-G(4),1.3)
+        part(f"J{19+2*k+j}",x+G(2),y+G(10)); part(f"J{27+2*k+j}",x+G(18),y+G(10))
 # ---------------- output ----------------
 pts={}                                            # junction where >= 3 wire ends / pass-throughs meet
 for a,b in WIRES:
@@ -258,7 +279,7 @@ for p in pts:
 for p,c in pts.items():
     if c>=3: BODY.append(f'\t(junction (at {n2(p[0])} {n2(p[1])}) (diameter 0) (color 0 0 0 0) (uuid "{uid()}"))')
 for a,b in sorted(WIRES): BODY.append(f'\t(wire (pts (xy {n2(a[0])} {n2(a[1])}) (xy {n2(b[0])} {n2(b[1])})) (stroke (width 0) (type default)) (uuid "{uid()}"))')
-out=f'(kicad_sch\n\t(version 20250114)\n\t(generator "gen_kicad")\n\t(generator_version "1.0")\n\t(uuid "{ROOTID}")\n\t(paper "A1")\n\t(title_block (title "292 Quad Lopass Gate") (date "2026-11-29") (rev "0.1") (company "Buchla Historic (Eurorack 3U)") (comment 1 "After drawing B2920C, 9/25/77"))\n\t(lib_symbols\n'
+out=f'(kicad_sch\n\t(version 20250114)\n\t(generator "gen_kicad")\n\t(generator_version "1.0")\n\t(uuid "{ROOTID}")\n\t(paper "A0")\n\t(title_block (title "292 Quad Lopass Gate") (date "2026-11-29") (rev "0.1") (company "Buchla Historic (Eurorack 3U)") (comment 1 "After drawing B2920C, 9/25/77"))\n\t(lib_symbols\n'
 out+="\n".join("\t\t"+dump(s,2) for s in USED.values())+"\n\t)\n"+"\n".join(BODY)+'\n\t(sheet_instances (path "/" (page "1")))\n\t(embedded_fonts no)\n)\n'
 (K/"292.kicad_sch").write_text(out)
 pro=K/"292.kicad_pro"
