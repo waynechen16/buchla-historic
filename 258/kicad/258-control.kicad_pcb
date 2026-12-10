@@ -470,7 +470,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -1215,7 +1215,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -1610,7 +1610,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -2005,7 +2005,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -2400,7 +2400,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -2795,7 +2795,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -3190,7 +3190,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -3587,7 +3587,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -4684,7 +4684,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -5079,7 +5079,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -5475,7 +5475,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -6220,7 +6220,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -8015,7 +8015,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -9110,7 +9110,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -10446,7 +10446,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)
@@ -10843,7 +10843,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/258.3dshapes/PJ398SM_WQP518MA.step"
+		(model "${KIPRJMOD}/../../series/3dshapes/PJ398SM_WQP518MA.step"
 			(offset
 				(xyz 0 -6.48 0)
 			)

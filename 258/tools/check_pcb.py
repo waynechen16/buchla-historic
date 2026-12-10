@@ -15,6 +15,7 @@ import csv, json, pathlib, re, subprocess, sys, tempfile
 import pcbnew
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent / "series")); import models3d   # series/models3d.py
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 OFF = (50.0, 30.0)
 DY, CARD_H = 57.0, 40.0
@@ -73,6 +74,8 @@ def common(name, refs, allow=()):
             if w != got and not got.startswith("unconnected-"):
                 wrong.append(f"{r}.{q.GetNumber()} {got or '-'} != {w or '-'}")
     ok(not wrong, f"{name}: every pad on the net docs/netlist.csv gives it {wrong[:6]}")
+    m3 = models3d.missing(pcb)
+    ok(not m3, f"{name}: every footprint has a 3D model file that exists {m3}")
     return b, fp
 
 
