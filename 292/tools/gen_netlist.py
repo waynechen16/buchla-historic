@@ -121,7 +121,7 @@ for k,c in enumerate(CH):
         add(f"J{27+2*k+j}","1x8 header","new",**pins)       # card front, THT
 # ---- purchasing spec (blank mpn = still to choose) ----
 def spec(ref,val,org):
-    if ref.startswith("VC"): return "dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)","Xvive VTL5C3/2"
+    if ref.startswith("VC"): return "dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08); user's pick 2026-12-10: Taobao CXD, body 12.4 x 10.5 x 7.5, no curves","CXD XL-VTL5C3/2"
     if ref.startswith("RV") and "trim" in val: return "20k cermet trimmer, SMD 4 mm, top adjust","Bourns 3314J-1-203E"
     if ref.startswith("RV"): return "10k linear panel pot, 9 mm vertical, metal bushing (Alpha RD901F footprint)",""
     if val=="0R": return "0R 0603 net tie",""
@@ -145,7 +145,7 @@ def spec(ref,val,org):
     if val=="1x8 socket": return "1x8 female header 2.54 mm, SMD, vertical; mates with the card header at 11.0 mm board gap (= M3 standoff)",""
     if val=="1x8 header": return "1x8 male pin header 2.54 mm, THT, vertical; plugs into the control board socket at 11.0 mm board gap",""
     if val=="TL071H": return "SOIC-8; FET input (ALL sum, IC13)","TL071HIDR"
-    if val=="LED": return "3 mm THT LED through the panel (colour TBD, SPEC 6)",""
+    if val=="LED": return "0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",""
     if val=="PWR LED": return "white 0805 LED on the board front under a 2 mm light pipe (series power lamp, as 258)",""
     return "",""
 for r in rows: r+=list(spec(r[0],r[1],r[2]))

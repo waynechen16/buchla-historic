@@ -10,7 +10,7 @@ RV8,20k trim,1977,1=T_A;2=X_A;3=X_A,"20k cermet trimmer, SMD 4 mm, top adjust",B
 R10,4k7,1977,1=X_A;2=LGND,1% 0603,
 D1,1N5228B,1977,A=X_A;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R11,330 (1977: 470),1977,1=DRV_A;2=LK_A,1% 1206 >=0.25W (output short / inrush / LED current),
-VC1,VTL5C3/2,1977,1=LK_A;2=X_A;3=BUF_A;4=NA_A;5=NB_A,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
+VC1,VTL5C3/2,1977,1=LK_A;2=X_A;3=BUF_A;4=NA_A;5=NB_A,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08); user's pick 2026-12-10: Taobao CXD, body 12.4 x 10.5 x 7.5, no curves",CXD XL-VTL5C3/2
 C3,1u,1977,1=INJ_A;2=INC_A,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R13,100k,1977,1=INJ_A;2=AGND,1% 0603,
 R12,100k,1977,1=INC_A;2=AGND,1% 0603,
@@ -33,9 +33,9 @@ SW1,SPDT on-off-on,new,1=LP_A;2=VL;3=GATE_A,"sub-miniature SPDT ON-OFF-ON, PCB p
 R130,10k,new,1=LP_A;2=LGND,1% 0603,
 R131,10k,new,1=GATE_A;2=LGND,1% 0603,
 R132,1k5,new,1=LP_A;2=LPL_A,1% 0603,
-D131,LED,new,A=LPL_A;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D131,LED,new,A=LPL_A;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 R133,1k5,new,1=GATE_A;2=GATEL_A,1% 0603,
-D132,LED,new,A=GATEL_A;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D132,LED,new,A=GATEL_A;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 J1,3.5mm jack,new,T=INJ_A;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J2,3.5mm jack,new,T=CVJ_A;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J3,3.5mm jack,new,T=OJ_A;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
@@ -51,7 +51,7 @@ RV38,20k trim,1977,1=T_B;2=X_B;3=X_B,"20k cermet trimmer, SMD 4 mm, top adjust",
 R40,4k7,1977,1=X_B;2=LGND,1% 0603,
 D31,1N5228B,1977,A=X_B;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R41,330 (1977: 470),1977,1=DRV_B;2=LK_B,1% 1206 >=0.25W (output short / inrush / LED current),
-VC2,VTL5C3/2,1977,1=LK_B;2=X_B;3=BUF_B;4=NA_B;5=NB_B,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
+VC2,VTL5C3/2,1977,1=LK_B;2=X_B;3=BUF_B;4=NA_B;5=NB_B,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08); user's pick 2026-12-10: Taobao CXD, body 12.4 x 10.5 x 7.5, no curves",CXD XL-VTL5C3/2
 C33,1u,1977,1=INJ_B;2=INC_B,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R43,100k,1977,1=INJ_B;2=AGND,1% 0603,
 R42,100k,1977,1=INC_B;2=AGND,1% 0603,
@@ -74,9 +74,9 @@ SW2,SPDT on-off-on,new,1=LP_B;2=VL;3=GATE_B,"sub-miniature SPDT ON-OFF-ON, PCB p
 R134,10k,new,1=LP_B;2=LGND,1% 0603,
 R135,10k,new,1=GATE_B;2=LGND,1% 0603,
 R136,1k5,new,1=LP_B;2=LPL_B,1% 0603,
-D134,LED,new,A=LPL_B;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D134,LED,new,A=LPL_B;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 R137,1k5,new,1=GATE_B;2=GATEL_B,1% 0603,
-D135,LED,new,A=GATEL_B;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D135,LED,new,A=GATEL_B;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 J4,3.5mm jack,new,T=INJ_B;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J5,3.5mm jack,new,T=CVJ_B;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J6,3.5mm jack,new,T=OJ_B;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
@@ -92,7 +92,7 @@ RV68,20k trim,1977,1=T_C;2=X_C;3=X_C,"20k cermet trimmer, SMD 4 mm, top adjust",
 R70,4k7,1977,1=X_C;2=LGND,1% 0603,
 D61,1N5228B,1977,A=X_C;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R71,330 (1977: 470),1977,1=DRV_C;2=LK_C,1% 1206 >=0.25W (output short / inrush / LED current),
-VC3,VTL5C3/2,1977,1=LK_C;2=X_C;3=BUF_C;4=NA_C;5=NB_C,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
+VC3,VTL5C3/2,1977,1=LK_C;2=X_C;3=BUF_C;4=NA_C;5=NB_C,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08); user's pick 2026-12-10: Taobao CXD, body 12.4 x 10.5 x 7.5, no curves",CXD XL-VTL5C3/2
 C63,1u,1977,1=INJ_C;2=INC_C,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R73,100k,1977,1=INJ_C;2=AGND,1% 0603,
 R72,100k,1977,1=INC_C;2=AGND,1% 0603,
@@ -115,9 +115,9 @@ SW3,SPDT on-off-on,new,1=LP_C;2=VL;3=GATE_C,"sub-miniature SPDT ON-OFF-ON, PCB p
 R138,10k,new,1=LP_C;2=LGND,1% 0603,
 R139,10k,new,1=GATE_C;2=LGND,1% 0603,
 R140,1k5,new,1=LP_C;2=LPL_C,1% 0603,
-D137,LED,new,A=LPL_C;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D137,LED,new,A=LPL_C;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 R141,1k5,new,1=GATE_C;2=GATEL_C,1% 0603,
-D138,LED,new,A=GATEL_C;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D138,LED,new,A=GATEL_C;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 J7,3.5mm jack,new,T=INJ_C;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J8,3.5mm jack,new,T=CVJ_C;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J9,3.5mm jack,new,T=OJ_C;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
@@ -133,7 +133,7 @@ RV98,20k trim,1977,1=T_D;2=X_D;3=X_D,"20k cermet trimmer, SMD 4 mm, top adjust",
 R100,4k7,1977,1=X_D;2=LGND,1% 0603,
 D91,1N5228B,1977,A=X_D;K=LGND,"3.9 V 5% zener, SOD-123",MMSZ5228B
 R101,330 (1977: 470),1977,1=DRV_D;2=LK_D,1% 1206 >=0.25W (output short / inrush / LED current),
-VC4,VTL5C3/2,1977,1=LK_D;2=X_D;3=BUF_D;4=NA_D;5=NB_D,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08)",Xvive VTL5C3/2
+VC4,VTL5C3/2,1977,1=LK_D;2=X_D;3=BUF_D;4=NA_D;5=NB_D,"dual-LDR vactrol, one LED (pin 1 LED-, 2 LED+); 55k @1 mA, ~2k @40 mA; buy 6-8, match 4 (SPEC 7.1, G-08); user's pick 2026-12-10: Taobao CXD, body 12.4 x 10.5 x 7.5, no curves",CXD XL-VTL5C3/2
 C93,1u,1977,1=INJ_D;2=INC_D,"PET film 63V, 5 mm pitch, body up to 7.2x5.5 (footprint W5.5, G-02)",WIMA MKS2 1u 63V
 R103,100k,1977,1=INJ_D;2=AGND,1% 0603,
 R102,100k,1977,1=INC_D;2=AGND,1% 0603,
@@ -156,9 +156,9 @@ SW4,SPDT on-off-on,new,1=LP_D;2=VL;3=GATE_D,"sub-miniature SPDT ON-OFF-ON, PCB p
 R142,10k,new,1=LP_D;2=LGND,1% 0603,
 R143,10k,new,1=GATE_D;2=LGND,1% 0603,
 R144,1k5,new,1=LP_D;2=LPL_D,1% 0603,
-D140,LED,new,A=LPL_D;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D140,LED,new,A=LPL_D;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 R145,1k5,new,1=GATE_D;2=GATEL_D,1% 0603,
-D141,LED,new,A=GATEL_D;K=LGND,"3 mm THT LED through the panel (colour TBD, SPEC 6)",
+D141,LED,new,A=GATEL_D;K=LGND,"0805 LED on the board front under a 3 mm light pipe (LEP3.0 flat head with step, rod 7 mm; colour TBD, SPEC 6; user, 2026-12-10)",
 J10,3.5mm jack,new,T=INJ_D;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J11,3.5mm jack,new,T=CVJ_D;TN=AGND;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA
 J12,3.5mm jack,new,T=OJ_D;TN=NC;S=AGND,"mono, switched, vertical THT (= PJ398SM)",WQP518MA

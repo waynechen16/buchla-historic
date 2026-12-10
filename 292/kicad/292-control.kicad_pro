@@ -72,7 +72,31 @@
       "diff_pair_dimensions": [],
       "drc_exclusions": [
         [
-          "pth_inside_courtyard|125700000|58650000|ab96c1c6-ac5a-471f-816b-d14750af982f|bb2a4283-fce1-4840-94d4-b4cbe4519c88",
+          "pth_inside_courtyard|125700000|57500000|54c6ce84-5b86-4728-9726-80dc46bc3d61|00c9b709-f266-4565-9f96-bc4912ec0257",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|58000000|82580001|79742fc5-448a-490f-8c5b-7ad303966331|c573cc37-94fa-4b3f-aef9-6d85173cff08",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|86200000|57500000|3aa8c58d-2cc7-4c6b-9f4b-0110111886f3|4c7eebcd-681a-470c-a2d5-3f65e46bfb7d",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|70300001|49880000|77e0ff0a-b06c-4652-9852-af6b8fd0fc26|53ad7e3a-ed7b-4cbb-9341-fa0c2ff672cf",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|84699999|49880000|246f6d14-0262-4c9f-b5a4-48ab8f5e8a0c|53ad7e3a-ed7b-4cbb-9341-fa0c2ff672cf",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|102700000|135880000|d822e829-6b51-4831-a79d-39884f7086df|a5b6d351-8d36-4919-86f4-1708839f461d",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|113500001|49880000|647d240f-69d2-4576-8500-69d0103b7ce8|d554c38c-a3ea-40a8-836f-32379b235919",
           ""
         ]
       ],
@@ -278,47 +302,45 @@
   "net_settings": {
     "classes": [
       {
-        "bus_width": 12,
         "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "Default",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2147483647,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
-        "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
-        "wire_width": 6
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "name": "Default",
+        "priority": 2147483647
       },
       {
-        "bus_width": 12,
         "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "Power",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.6,
-        "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
-        "wire_width": 6
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "name": "Power",
+        "priority": 0
       }
     ],
     "meta": {
-      "version": 5
+      "version": 4
     },
-    "net_colors": {},
-    "netclass_assignments": {},
+    "net_colors": null,
+    "netclass_assignments": null,
     "netclass_patterns": [
       {
         "netclass": "Power",

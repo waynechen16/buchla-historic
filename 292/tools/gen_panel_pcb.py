@@ -3,7 +3,7 @@ series panel style "score" (series/PANEL_STYLE.md): 1.6 mm FR4, black mask, ENIG
 
 Geometry and lettering come from tools/gen_panel.py (run it first: it writes panel/292_panel_ink.json).
   ink            -> F.Silkscreen: filled glyph outlines, rules, channel lines with their arrow heads, CV lines
-  holes, slots   -> Edge.Cuts: 17 jacks (6.2), 4 pots (7.2), 4 toggles (5.0), 8 mode LEDs (3.2), the power light pipe
+  holes, slots   -> Edge.Cuts: 17 jacks (6.2), 4 pots (7.2), 4 toggles (5.0), 8 mode LED light pipes (3.1), the power light pipe
                     (2.0; series spot 77.5, 109.25), 4 rack slots
   front art      -> F.Cu pour (no net; it grounds through the jack nuts) with tone lines left out, F.Mask openings = gold.
                     Theme (PANEL_STYLE suggestion for the 292): a five-line staff that is pinched to almost one line and

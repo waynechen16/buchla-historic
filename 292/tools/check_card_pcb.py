@@ -35,8 +35,18 @@ for k,b in B.items():
     vt=Counter(v["type"] for v in D["violations"] if not v.get("excluded"))
     ok(not vt,f"{k}: DRC findings (all severities) {dict(vt)}")
     xs=[v for v in D["violations"] if v.get("excluded")]
-    good=[v for v in xs if v["type"]=="pth_inside_courtyard" and re.fullmatch(r"PTH pad 1 \[<no net>\] of H\d",v["items"][0]["description"])]
-    ok(len(good)==len(xs),f"{k}: DRC exclusions only for a standoff hole under a front part's edge (user, 2026-12-10): "+(", ".join(re.sub(r".* of ","",v["items"][0]["description"])+" under "+v["items"][1]["description"].replace("Footprint ","") for v in good) or "none")+(f"; other exclusions {[v['type'] for v in xs if v not in good]}" if len(good)!=len(xs) else ""))
+    jk=lambda v:re.fullmatch(r"PTH pad \w+ \[.*\] of J([1-9]|1[0-35-8])",v["items"][0]["description"]) and re.fullmatch(r"Footprint J(19|2[0-6])",v["items"][1]["description"])
+    good=[v for v in xs if v["type"]=="pth_inside_courtyard" and (re.fullmatch(r"PTH pad 1 \[<no net>\] of H\d",v["items"][0]["description"]) or jk(v))]
+    deep=[]
+    for v in good:
+        if not jk(v): continue
+        jr=re.sub(r".* of ","",v["items"][0]["description"]); sr=v["items"][1]["description"].split()[-1]
+        pp=min(F[k][jr].Pads(),key=lambda q:math.hypot(pcbnew.ToMM(q.GetPosition().x)-v["items"][0]["pos"]["x"],pcbnew.ToMM(q.GetPosition().y)-v["items"][0]["pos"]["y"]))
+        pb=pp.GetBoundingBox(); cb=F[k][sr].GetCourtyard(pcbnew.B_CrtYd).BBox()
+        dep=min(pcbnew.ToMM(pb.GetRight()-cb.GetLeft()),pcbnew.ToMM(cb.GetRight()-pb.GetLeft()),pcbnew.ToMM(pb.GetBottom()-cb.GetTop()),pcbnew.ToMM(cb.GetBottom()-pb.GetTop()))
+        if dep>0.65: deep.append((jr,sr,round(dep,2)))
+    ok(not deep,f"{k}: a jack pin in a socket courtyard reaches at most 0.65 mm in (copper stays >= 0.5 mm off); deeper {deep}")
+    ok(len(good)==len(xs),f"{k}: DRC exclusions only for a standoff hole under a front part's edge, or a jack pin in a socket courtyard's margin (user, 2026-12-10): "+(", ".join(re.sub(r".* of ","",v["items"][0]["description"])+" under "+v["items"][1]["description"].replace("Footprint ","") for v in good) or "none")+(f"; other exclusions {[v['type'] for v in xs if v not in good]}" if len(good)!=len(xs) else ""))
     hp=[q for r,f in F[k].items() if re.fullmatch(r"H\d",r) and k=="control" for q in f.Pads()]
     sz=lambda q,L:round(pcbnew.ToMM(q.GetSize(L).x),2)
     ok(all(sz(q,pcbnew.B_Cu)>=6.0 and sz(q,pcbnew.F_Cu)<=4.7 and q.IsOnLayer(pcbnew.B_Mask) and not q.IsOnLayer(pcbnew.F_Mask) for q in hp),
@@ -85,6 +95,26 @@ ok(not any(hit(cards[i],cards[j]) for i in range(4) for j in range(i)) and all(h
 hp_=[p for p,_,_,_ in hdr]; cc=((eb[0]+eb[2])/2,(eb[1]+eb[3])/2); rot=lambda p:(2*cc[0]-p[0],2*cc[1]-p[1])
 nr=min(math.dist(rot(p),q) for p in hp_ for q in hp_); hc=[xy(q.GetPosition()) for q in F["card"]["H1"].Pads()][0]
 ok(nr>1.0 and math.dist(rot(hc),hc)>8,f"keying: a card turned round has no pin on a socket hole (nearest {nr:.2f} mm) and its hole {math.dist(rot(hc),hc):.1f} mm from the standoff")
+fps={F["control"][r].GetFPID().GetLibItemName().wx_str() for r in SOCK}
+ok(len(fps)==1,f"control: all eight sockets the same part (user, 2026-12-10): {sorted(fps)}")
+hx,hy=[xy(q.GetPosition()) for q in F["card"]["H1"].Pads()][0]; near=[]
+for t in B["card"].GetTracks():
+    a,c=xy(t.GetStart()),xy(t.GetEnd()); w=pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu) if t.Type()==pcbnew.PCB_VIA_T else t.GetWidth())/2
+    dx,dy=c[0]-a[0],c[1]-a[1]; L2=dx*dx+dy*dy; u=0 if L2==0 else max(0,min(1,((hx-a[0])*dx+(hy-a[1])*dy)/L2))
+    if math.hypot(a[0]+u*dx-hx,a[1]+u*dy-hy)-w<3.5: near.append(nn(t))
+for z in B["card"].Zones():
+    if z.GetIsRuleArea(): continue
+    for L in (pcbnew.F_Cu,pcbnew.B_Cu):
+        if not z.IsOnLayer(L): continue
+        fl=z.GetFilledPolysList(L)
+        for i in range(fl.OutlineCount()):
+            for j in range(fl.Outline(i).PointCount()):
+                q=fl.Outline(i).CPoint(j)
+                if math.hypot(pcbnew.ToMM(q.x)-OFF[0]-hx,pcbnew.ToMM(q.y)-OFF[1]-hy)<3.5-.01: near.append(f"{nn(z)} pour"); break
+for f in F["card"].values():
+    for q in f.Pads():
+        if q.GetAttribute()!=pcbnew.PAD_ATTRIB_NPTH and nn(q) and math.dist(xy(q.GetPosition()),(hx,hy))<3.5+max(pcbnew.ToMM(q.GetSize().x),pcbnew.ToMM(q.GetSize().y))/2: near.append(f.GetReference())
+ok(not near,f"card: no copper within 3.5 mm of the M3 hole on either side (standoff and screw head, review C-02); found {sorted(set(near))[:6]}")
 H11=[q for q in F["control"]["H1"].Pads()]; ok(H11 and abs(pcbnew.ToMM(H11[0].GetDrillSize().x)-4.2)<.01,"standoff footprint: 4.2 mm hole for the 4 mm locating pin")
 # ---------------- control board: panel parts at gen_panel.py's positions, pin directions ----------------
 g={}
@@ -120,8 +150,8 @@ for k in F:
             for r2,t in thp:
                 if r2!=r and sh.Collide(t.GetEffectiveShape(pcbnew.B_Cu),pcbnew.FromMM(.5)): sb.append((r,q.GetNumber(),r2)); break
     ok(not sb,f"{k}: back SMD pads >= 0.5 mm from through-hole pads {sb[:6]}")
-    smf=[r for r in F[k] if not F[k][r].IsFlipped() and any(q.GetAttribute()==pcbnew.PAD_ATTRIB_SMD for q in F[k][r].Pads()) and NET.get(r,{}).get("value")!="PWR LED"]
-    ok(not smf,f"{k}: every SMD part on the back (one-sided assembly); on the front {smf}")
+    smf=[r for r in F[k] if not F[k][r].IsFlipped() and any(q.GetAttribute()==pcbnew.PAD_ATTRIB_SMD for q in F[k][r].Pads()) and NET.get(r,{}).get("value") not in("PWR LED","LED")]
+    ok(not smf,f"{k}: every SMD part on the back except the lamps under the light pipes (hand-soldered); on the front {smf}")
 ties=[r for r in FCt if NET.get(r,{}).get("value")=="0R"]
 ok(sorted(tuple(sorted(set(pins(r).values()))) for r in ties)==[("AGND","PGND"),("LGND","PGND")],"AGND and LGND meet PGND only through the two 0R ties (control board)")
 # ---------------- routed: decoupling and sensitive nets ----------------

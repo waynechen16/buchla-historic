@@ -81,10 +81,12 @@ for r_,fp in FP.items():
         pi[(r_,q.GetNumber())]=len(pads)
         pads.append((idx.get(q.GetNetname(),-1),T(c.x)-OFF[0],T(c.y)-OFF[1],T(bb.GetWidth()),T(bb.GetHeight()),int(q.GetShape()==pcbnew.PAD_SHAPE_CIRCLE),f_))
 # hole keepouts: the standoff / card hole (no net), and each jack's centre on the control board (as 206 / gen_pcb.py)
+HOLE_KEEP=3.5     # card's M3 hole: no copper within 3.5 mm on either side (the standoff and the screw head press there; review C-02)
 kz=[]
 for r_,fp in FP.items():
     for q in fp.Pads():
-        if not q.GetNetname() and q.GetDrillSize().x>0: x,y=P_(q.GetPosition()); kz.append((x,y,T(q.GetSize().x)/2+.3))
+        if not q.GetNetname() and q.GetDrillSize().x>0:
+            x,y=P_(q.GetPosition()); kz.append((x,y,HOLE_KEEP if KIND=="card" and r_=="H1" else T(q.GetSize().x)/2+.3))
 fr=[]                                                                            # metal bodies on the front (pots, toggles)
 for r_,fp in FP.items():
     if fp.IsFlipped(): continue
@@ -141,6 +143,15 @@ def pour(net,layer,poly,prio):
     z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); z.SetZoneName(f"{base(net)}_{'F' if layer==pcbnew.F_Cu else 'B'}")
     ol=z.Outline(); ol.NewOutline()
     for x,y in poly: q=V(x,y); ol.Append(q.x,q.y)
+    b.Add(z)
+def hole_keepout():
+    """rule area round the card's M3 hole, both copper layers: no pour, track or via (review C-02)"""
+    hx,hy=P_(FP["H1"].GetPosition()); z=pcbnew.ZONE(b); z.SetIsRuleArea(True)
+    ls=pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu); z.SetLayerSet(ls)
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    (z.SetDoNotAllowZoneFills if hasattr(z,"SetDoNotAllowZoneFills") else z.SetDoNotAllowCopperPour)(True); z.SetZoneName("M3 hole keep-out")
+    ol=z.Outline(); ol.NewOutline()
+    for i in range(32): q=V(hx+HOLE_KEEP*math.cos(i*math.pi/16)/math.cos(math.pi/32),hy+HOLE_KEEP*math.sin(i*math.pi/16)/math.cos(math.pi/32)); ol.Append(q.x,q.y)
     b.Add(z)
 def fill(): b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 AG=gn("AGND"); ag_i=idx[AG]
@@ -240,6 +251,7 @@ for att in range(3):
     add_route(tmp/"out.txt")
     e=.55
     for l in LY: pour(AG,l,[(X0+e,Y0+e),(X1-e,Y0+e),(X1-e,Y1-e),(X0+e,Y1-e)],0)
+    if KIND=="card" and not any(z.GetIsRuleArea() for z in b.Zones()): hole_keepout()
     fill()
     for _ in range(3):
         a_,r2=stitch(); print(f"AGND island vias added {a_}, pieces left unjoined {r2-1}")
@@ -335,13 +347,19 @@ for k in range(3):
         fixes.append((r_,q.GetNumber()))
     fill(); board_save()
 print("thermal fixes:",fixes or "none")
-# standoff hole under the edge of a front part (user, 2026-12-10: no spot clears every front part for all four cards; the
-# pin stays inside the board and the ring is on the back only): recorded as reviewed DRC exclusions, and nothing else
+# reviewed DRC exclusions, and nothing else (both user, 2026-12-10):
+#  - a standoff hole under the edge of a front part (no spot clears every front part for all four cards; the pin stays inside
+#    the board and the ring is on the back only)
+#  - a front jack's pin inside the margin of a card socket's courtyard (the cards' top row aligned and one socket part: no
+#    spot avoids it; gen_place_card.py keeps pads and socket body >= 0.5 mm from the solder joint, the pin <= 0.6 mm in)
+XOK=lambda v:v["type"]=="pth_inside_courtyard" and (re.fullmatch(r"PTH pad 1 \[<no net>\] of H\d",v["items"][0]["description"])
+    or (re.fullmatch(r"PTH pad \w+ \[.*\] of J([1-9]|1[0-35-8])",v["items"][0]["description"]) and re.fullmatch(r"Footprint J(19|2[0-6])",v["items"][1]["description"])))
 pro=PCB.with_suffix(".kicad_pro"); d_=json.loads(pro.read_text()); ex=d_["board"]["design_settings"].setdefault("drc_exclusions",[])
-ex[:]=[e_ for e_ in ex if not e_.startswith("pth_inside_courtyard|")]
+key_=lambda e_:e_[0] if isinstance(e_,list) else e_                   # KiCad 10 stores [key, comment]
+ex[:]=[e_ for e_ in ex if not key_(e_).startswith("pth_inside_courtyard|")]
 for v in drc()["violations"]:
-    if v["type"]=="pth_inside_courtyard" and re.fullmatch(r"PTH pad 1 \[<no net>\] of H\d",v["items"][0]["description"]):
-        it=v["items"]; ex.append("pth_inside_courtyard|%d|%d|%s|%s"%(round(it[0]["pos"]["x"]*1e6),round(it[0]["pos"]["y"]*1e6),it[0]["uuid"],it[1]["uuid"])); print("  DRC exclusion:",v["items"][0]["description"],"under",v["items"][1]["description"])
+    if XOK(v):
+        it=v["items"]; ex.append(["pth_inside_courtyard|%d|%d|%s|%s"%(round(it[0]["pos"]["x"]*1e6),round(it[0]["pos"]["y"]*1e6),it[0]["uuid"],it[1]["uuid"]),""]); print("  DRC exclusion:",v["items"][0]["description"],"under",v["items"][1]["description"])
 pro.write_text(json.dumps(d_,indent=2)+"\n")
 j=drc(); cnt={}
 for v in j["violations"]: cnt[v["type"]]=cnt.get(v["type"],0)+1

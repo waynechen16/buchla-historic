@@ -38,7 +38,7 @@ INK,AL="#1f4389","#d9d7d1"
 JB=(-4.5,-6.0,4.5,6.5)                     # WQP518MA body incl. lug (206)
 PB=(-8.65,-6.41,5.1,6.41)                  # Alpha RD901F 9 mm pot, about the shaft, pins to the left
 TB=(-2.54,-4.07,2.54,4.07)                 # Dailywell 2MS1 body
-LB=(-2.4,-2.21,2.4,2.21)                   # 3 mm LED incl. leads (courtyard)
+LB=(-1.9,-1.9,1.9,1.9)                     # mode LED: 3 mm light pipe, its 3.8 mm step against the panel back (user, 2026-12-10)
 PL=(-1.0,-1.0,1.0,1.0)                     # power lamp: 0805 LED under a 2 mm light pipe
 PWR_LED=(77.5,109.25)                      # series power lamp: the same spot on 258 / 281 / 292 (user, 2026-12-04)
 rear=[("ALL",X_CV,Y_OL,JB)]+[(f"OUT {c}1",x-OUT_DX,Y_OU,JB) for c,x in zip("ABCD",COL)]+[(f"OUT {c}2",x+OUT_DX,Y_OL,JB) for c,x in zip("ABCD",COL)]
@@ -105,7 +105,7 @@ def ink():
 def holes(f,s="none"):
     o=[R(x-RACK[0]/2,y-RACK[1]/2,*RACK,RACK[1]/2,f,s) for x,y in SCREW]
     o+= [C(x,y,3.1,f,s) for n,x,y,b in rear if b is JB]+[C(x,y,3.6,f,s) for n,x,y,b in rear if b is PB]
-    o+= [C(x,y,2.5,f,s) for n,x,y,b in rear if b is TB]+[C(x,y,1.6,f,s) for n,x,y,b in rear if b is LB]+[C(x,y,1.0,f,s) for n,x,y,b in rear if b is PL]
+    o+= [C(x,y,2.5,f,s) for n,x,y,b in rear if b is TB]+[C(x,y,1.55,f,s) for n,x,y,b in rear if b is LB]+[C(x,y,1.0,f,s) for n,x,y,b in rear if b is PL]
     return "".join(o)
 def grad(i,st,v=0): return f'<linearGradient id="{i}" x1="0" y1="0" x2="{0 if v else 1}" y2="{1 if v else 0}">'+"".join(f'<stop offset="{a}" stop-color="{c}"/>' for a,c in st)+'</linearGradient>'
 DEFS="<defs>"+grad("ch",[(0,"#87837b"),(.4,"#f7f5f0"),(1,"#6e6a63")])+grad("nk",[(0,"#a59d90"),(.45,"#e6e0d4"),(1,"#7c7568")])+grad("tl",[(0,"#16386f"),(.4,"#4f78bb"),(1,"#13305f")])+grad("sh",[(0,"#ffffff"),(.5,"#d9d7d1"),(1,"#bdbab2")],1)
@@ -139,11 +139,11 @@ def drill():
     for x in [X_CV]+COL+[x+d for x in COL for d in(-OUT_DX,OUT_DX)]: o+= [L(x,-1,x,-2.5,k,.2),T(x,-3.3,f"{x:.1f}",1.8)]
     for y in sorted({3,Y_OU,Y_OL,*Y_CV,*Y_KNOB,Y_MODE,Y_IN,125.5}): o+= [L(-1,y,-2.5,y,k,.2),T(-3.2,y+.6,f"{y:g}",1.6,k,"end")]
     o+= [T(0,H+8+3.2*i,s,2,"#333","start") for i,s in enumerate((f"{W:.2f} x {H} (16 HP) · columns A-D 14.4 mm apart",
-        f"Jacks Ø6.2 · pots Ø7.2 · toggles Ø5.0 · LEDs Ø3.2 · power light pipe Ø2.0 · knob Ø{KNOB_D:g} (orange)","Blue = rear bodies: WQP518MA, Alpha 9 mm pot, 2MS1, 3 mm LED","Dashed = usable board height 10.0-118.8 (as 206)"))]
+        f"Jacks Ø6.2 · pots Ø7.2 · toggles Ø5.0 · LED light pipes Ø3.1 · power light pipe Ø2.0 · knob Ø{KNOB_D:g} (orange)","Blue = rear bodies: WQP518MA, Alpha 9 mm pot, 2MS1, 3 mm light pipe step","Dashed = usable board height 10.0-118.8 (as 206)"))]
     return "".join(o)
 out=pathlib.Path(__file__).resolve().parents[1]/"panel"; out.mkdir(exist_ok=True)
 vb=(-8,-12,W*2+44,H+36)
-CUT=[("slot",x,y,*RACK) for x,y in SCREW]+[("c",x,y,{JB:3.1,PB:3.6,TB:2.5,LB:1.6,PL:1.0}[b]) for n,x,y,b in rear]
+CUT=[("slot",x,y,*RACK) for x,y in SCREW]+[("c",x,y,{JB:3.1,PB:3.6,TB:2.5,LB:1.55,PL:1.0}[b]) for n,x,y,b in rear]
 INK_SVG=ink()
 (out/"292_panel_ink.json").write_text(json.dumps({"W":W,"H":H,"glyphs":INKPOLY,"lines":LINES,"paths":[],"fills":FILLS,"cuts":CUT}))
 svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{vb[2]}mm" height="{vb[3]}mm" viewBox="{" ".join(map(str,vb))}">'+DEFS+R(*vb,0,"#3b2a22")+metal()+INK_SVG+parts()+f'<g transform="translate({W+24},0)">{R(-13,-9,W+18,H+30,1,"#fff")}{drill()}</g></svg>'

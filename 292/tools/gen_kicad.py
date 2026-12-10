@@ -124,15 +124,15 @@ def hook(ref,lid,x,y,rot,mir,unit,skip=()):
 FP={"R":"Resistor_SMD:R_0603_1608Metric","R1206":"Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
     "C":"Capacitor_SMD:C_0603_1608Metric","C1206":"Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder",
     "film":"Capacitor_THT:C_Rect_L7.2mm_W5.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2","CP":"Capacitor_SMD:CP_Elec_5x5.4",
-    "D":"Diode_SMD:D_SOD-123","LED":"LED_THT:LED_D3.0mm","PWRLED":"LED_SMD:LED_0805_2012Metric","TL074H":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    "D":"Diode_SMD:D_SOD-123","LED":"292:LED_0805_LightPipe_LEP3.0","PWRLED":"LED_SMD:LED_0805_2012Metric","TL074H":"Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
     "DG412":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","78L05":"Package_TO_SOT_SMD:SOT-89-3",
     "J":"292:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_TightCourtyard","J14":"Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
     "SW":"292:SW_Toggle_Dailywell_2MS1_SPDT","RV":"292:Potentiometer_Alpha_RD901F-40_Single_Vertical_MP",
     "TRIM":"Potentiometer_SMD:Potentiometer_Bourns_3314J_Vertical","TL071H":"Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "HDR":"Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical","SOCK":"Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical_SMD_Pin1{}","VC":"292:PerkinElmer_VTL5Cx2_Drill0.9","TP":"TestPoint:TestPoint_Pad_D1.5mm"}
-# SMD socket pad stagger (Pin1Left / Pin1Right) per socket: the one whose pads clear the solder pads of the front parts
-# above it (found by tools/gen_place_card.py, which checks it again)
-SOCK_RIGHT={"J22","J23","J26"}
+# SMD socket pad stagger: one part for all eight (user, 2026-12-10); Pin1Right is the one whose pads clear the front parts'
+# solder pads with the cards where tools/gen_place_card.py puts them (it checks it again)
+SOCK_RIGHT={f"J{i}" for i in range(19,27)}
 DS={"TL074H":"https://www.ti.com/lit/gpn/TL074H","TL071H":"https://www.ti.com/lit/gpn/TL071H","DG412":"https://www.renesas.com/us/en/document/dst/dg411-dg412-dg413-datasheet"}
 def sym(ref):
     r=NET[ref]; v=r["value"]; c=re.match(r"[A-Z]+",ref)[0]; sp=r["spec"]

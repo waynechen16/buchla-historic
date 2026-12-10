@@ -5,10 +5,13 @@ control board (80.0 x 108.8): panel parts (jacks, pots, toggles, lamps) on the f
                (hand-soldered): eight 1x8 SMD sockets for the cards, power entry, +5 V, the ALL sum with its own op-amp, test points.
 channel card  (39.0 x 44.0, four of them, 2 x 2 behind the control board): one channel, every part on the back; two 1x8 pin
                headers on the front, top and bottom edge, carry the 15 lines and hold the card (user, 2026-12-10).
-Right column (C, D) leaves the band y 57.0 .. 69.2 free for the Eurorack power header J14; the left column (A, B) sits lower
-(no header there). SMD sockets: no holes; their pads and plastic body stay 0.5 mm from the front parts' solder joints, and no
-front pin's hole lies inside their courtyard. Rows and card positions found by search (2026-12-10); the pad stagger per socket
-(Pin1Left / Pin1Right) is gen_kicad.py SOCK_RIGHT.
+The Eurorack power header J14 sits at the bottom left, below card B (user, 2026-12-10: reachable, not between two cards); the
+only bottom spot whose pins do not come out under a front part (the IN jacks fill the rest of the bottom row). SMD sockets:
+no holes; their pads and plastic body stay 0.5 mm from the front parts' solder joints, and no front pin's hole lies inside
+their courtyard. All eight are the same part (user, 2026-12-10), Pin1Right (gen_kicad.py SOCK_RIGHT); with that, rows 2.0 mm
+inside the card's edges, the card positions and the standoff spot were found by search (2026-12-10): card A has no slack.
+The top row of cards is aligned (user, 2026-12-10); a jack pin may reach into the margin of a socket's courtyard (reviewed
+DRC exclusion, user 2026-12-10: no spot avoids it with one socket part), its copper still 0.5 mm off.
 Keying (user, 2026-12-10): one M3 solder-in standoff per card (user's part: body 5.5 x 11, locating pin 4 x 1.5, soldered into
 the control board from the back; 292.pretty footprint; a screw from behind holds the card), away from the card's centre, so a
 card turned 180 degrees does not go on. Its ring is clear of the front solder joints; its hole may lie under the edge of a front
@@ -47,10 +50,12 @@ def find(val,*nets):
 dec=[r for r in NET if NET[r]["value"]=="100n"]            # U1..U8 in order: (V+,AGND), (AGND,V-); then the four VL caps
 ten=[r for r in NET if NET[r]["value"]=="10u"]             # F7: U1..U4, V- to LGND
 # ---------------- cards: size, where they sit on the control board, the two pin rows ----------------
-CW,CHT=39.0,44.0; INS=3.4                                  # card size; pin rows this far inside the top and bottom edge
-XT,XB=22.65,19.95                                           # centre x of the top / bottom row on the card
-SO=(34.75,16.15)                                           # M3 standoff, card mm: off centre, so a card turned round meets no hole
-CORG=[(0.95,25.1),(0.95,69.6),(40.95,12.5),(40.95,69.2)]   # card A, B (left), C, D (right): top left corner on the control board
+CW,CHT=39.0,44.0; INS=2.0                                  # card size; pin rows this far inside the top and bottom edge
+XT,XB=24.75,10.5                                            # centre x of the top / bottom row on the card
+SO=(35.0,13.25)                                             # M3 standoff, card mm: off centre, so a card turned round meets no hole
+CORG=[(1.2,14.25),(1.2,62.75),(40.7,14.25),(40.7,67.5)]    # card A, B (left), C, D (right): top left corner on the control board;
+# top row aligned (user, 2026-12-10). Fully aligned would need B at 67.5 (the right column cannot go higher), which leaves J14 no spot
+# off the cards anywhere on the board; so B stays at 62.75 above J14 and the bottom row is 4.75 mm out of line
 # the lines on each row, pin 1 .. 8 = left to right seen from the front (netlist: card A's sockets J19 / J20)
 ROWT,ROWB=([re.sub("_A$","",pins(r)[str(i)]) for i in range(1,9)] for r in("J19","J20"))
 RAIL={"AGND","V+","V-","VL","LGND"}
@@ -65,7 +70,7 @@ for k,(c,x) in enumerate(zip(CH,COL)):
     PANEL[find("LED",f"LPL_{c}","LGND")]=(x+LDX,YM-LDY); PANEL[find("LED",f"GATEL_{c}","LGND")]=(x+LDX,YM+LDY)
 PANEL["J13"]=(XCV,YOL)
 LAMP=find("PWR LED","PWRL","LGND")
-ANCH={"J":(0,6.48,180),"RV":(7.5,2.5,0),"SW":(0,0,180),"D":(1.27,0,0)}
+ANCH={"J":(0,6.48,180),"RV":(7.5,2.5,0),"SW":(0,0,180),"D":(0,0,0)}     # D: 0805 mode LED under its light pipe, centred
 CTRL=set(PANEL)|{LAMP}
 SOCKS={f"J{19+i}" for i in range(8)}; HDRS={f"J{27+i}" for i in range(8)}; MAIN=set(NET)-CTRL-SOCKS-HDRS
 SHARED_SUM={f"R{29+30*k}" for k in range(4)}|{"R124","R128","R126"}
@@ -198,13 +203,13 @@ for k,(ox,oy) in enumerate(CORG):                          # standoffs H1..H4
 print("control board: 8 SMD sockets and 4 standoffs against the front parts' solder pads (%.1f mm):"%CL,errc or "clear")
 BACKP=BACK                                                 # incl. the ALL-sum op-amp U10 and its decoupling (netlist)
 CARDBOX=[[ox,oy,ox+CW,oy+CHT] for ox,oy in CORG]
-def free(q,open_):
+def free(q,open_,gap=GAP):
     if q[0]<X0+.5 or q[2]>X1-.5 or q[1]<Y0+.5 or q[3]>Y1-.5: return False
     if not thclear(q,0.3): return False
     if open_ and any(hit(q,c) for c in CARDBOX): return False          # must stay reachable from behind: not under a card
-    g_=[q[0]-GAP+.01,q[1]-GAP+.01,q[2]+GAP-.01,q[3]+GAP-.01]
+    g_=[q[0]-gap+.01,q[1]-gap+.01,q[2]+gap-.01,q[3]+gap-.01]
     return not any(hit(g_,c) for c in placed.values())
-def place(ref,tx,ty,angles=(0,90,180,270),open_=False):
+def place(ref,tx,ty,angles=(0,90,180,270),open_=False,gap=GAP):
     best=None
     for a,hw,hh,_ in geom(FC,ref,angles):
         for rr in range(0,240):
@@ -213,28 +218,27 @@ def place(ref,tx,ty,angles=(0,90,180,270),open_=False):
             n_=max(1,int(2*math.pi*R_/.25)); ok=False
             for k in range(n_):
                 x=round((tx+R_*math.cos(2*math.pi*k/n_))*4)/4; y=round((ty+R_*math.sin(2*math.pi*k/n_))*4)/4
-                if free([x-hw,y-hh,x+hw,y+hh],open_): best=(R_,x,y,a,hw,hh); ok=True; break
+                if free([x-hw,y-hh,x+hw,y+hh],open_,gap): best=(R_,x,y,a,hw,hh); ok=True; break
             if ok: break
     assert best,ref
     R_,x,y,a,hw,hh=best; put_fp(FC,ref,x,y,a); placed[ref]=[x-hw,y-hh,x+hw,y+hh]; return R_
 def cpin(ref,num=None,net=None):
     p=[p for p in FC[ref].Pads() if (num is None or p.GetNumber()==num) and (net is None or p.GetNetname().lstrip("/")==net)][0].GetPosition(); return mmv(p.x)-OFF[0],mmv(p.y)-OFF[1]
 moved={}
-# power header in the band between the cards, right half (no front part there, so its pins come through freely)
-moved["J14"]=place("J14",69.0,63.0,(90,),True)
+# power header at the bottom left, below card B (no front part there, so its pins come through freely)
+moved["J14"]=place("J14",12.0,113.25,(270,),True,0.3)     # 0.35 mm from card B's socket courtyard: the only way it fits; 270 keeps its silk on the board
 for p in FC["J14"].Pads():
     q=padbox(p,.25)
     errc+= [f"J14 pin {p.GetNumber()} under {r}" for r,c in FRONT if hit(q,c)]
 # per rail: Schottky -> 2R2 -> 22u, beside the header; ground ties; +5 V for the switches' logic
-PWR=[(find("B5819W","+12V","P12F"),55.0,60.3,(0,180)),(find("2R2","P12F","V+"),50.0,60.3,(0,180)),(find("22u","V+","PGND"),49.0,54.0,(0,180)),
-     (find("B5819W","N12F","-12V"),55.0,65.7,(0,180)),(find("2R2","N12F","V-"),50.0,65.7,(0,180)),(find("22u","PGND","V-"),49.0,72.0,(0,180)),
-     (find("0R","AGND","PGND"),45.5,62.0,(90,270)),(find("0R","LGND","PGND"),45.5,65.0,(90,270)),
-     # +5 V under card A, between its rows (card A sits lower since 2026-12-10): 78L05 pin 3 (V+) up, pin 1 (VL) down, each 1u
-     # beside its own pin, the VL clamp diode above
-     ("U9",23.5,59.5,(0,)),(find("1u","V+","LGND"),18.5,58.0,(0,180)),(find("1u","VL","LGND"),18.5,61.0,(0,180)),(find("B5819W","VL","V+"),23.5,55.3,(0,180))]
+PWR=[(find("B5819W","+12V","P12F"),26.5,109.5,(0,180)),(find("2R2","P12F","V+"),31.5,109.5,(0,180)),(find("22u","V+","PGND"),36.5,110.0,(0,180)),
+     (find("B5819W","N12F","-12V"),26.5,116.5,(0,180)),(find("2R2","N12F","V-"),31.5,116.5,(0,180)),(find("22u","PGND","V-"),36.5,115.5,(0,180)),
+     (find("0R","AGND","PGND"),40.0,109.5,(90,270)),(find("0R","LGND","PGND"),40.0,113.0,(90,270)),
+     # +5 V in the gap between cards C and D (9 mm, the widest): 78L05, each 1u beside its own pin, the VL clamp diode
+     ("U9",62.0,62.75,(0,)),(find("1u","V+","LGND"),57.0,61.5,(0,180)),(find("1u","VL","LGND"),57.0,64.0,(0,180)),(find("B5819W","VL","V+"),67.0,62.75,(0,180))]
 for ref,x,y,an in PWR: moved[ref]=place(ref,x,y,an)
 tps=sorted((r for r in BACK if r.startswith("TP")),key=lambda r:int(r[2:]))
-for i,r in enumerate(tps): moved[r]=place(r,2.9+3.0*i,116.0,(0,),True)
+for i,r in enumerate(tps): moved[r]=place(r,44.0+3.0*i,116.0,(0,),True)
 moved[find("10k","V+","PWRL")]=place(find("10k","V+","PWRL"),g["PWR_LED"][0],g["PWR_LED"][1]-4.0)
 # ALL sum beside the ALL jack (J13): op-amp, then each part at the pin it hangs on
 moved["U10"]=place("U10",15.5,29.0)
@@ -245,7 +249,8 @@ left=BACKP-set(placed); assert not left,left
 L=sorted(placed)
 for i,a in enumerate(L):
     q=placed[a]
-    if q[0]<X0+.5 or q[2]>X1-.5 or q[1]<Y0+.5 or q[3]>Y1-.5: errc.append(f"{a} at the edge")
+    m_=.4 if a in SOCKS else .5          # cards A / B: the left sockets' courtyard 0.45 mm from the edge (pads and body > 1.5 mm)
+    if q[0]<X0+m_ or q[2]>X1-m_ or q[1]<Y0+m_ or q[3]>Y1-m_: errc.append(f"{a} at the edge")
     if a[0] not in "JH" and not thclear(q,0.3): errc.append(f"{a} on a solder pad")
     for c in L[i+1:]:
         if hit(q,placed[c]): errc.append(f"{a}-{c} overlap")
@@ -258,7 +263,7 @@ bk,netk,FK=make(CARD|{"J27","J28"},"292 QUAD LOPASS GATE  channel card",(0,0,CW,
 row(FK,"J27",XT,INS,[cnet(n,"A") for n in ROWT],False)
 row(FK,"J28",XB,CHT-INS,[cnet(n,"A") for n in ROWB],False)
 fp=load("MountingHole","MountingHole_3.2mm_M3"); fp.SetReference("H1"); fp.SetValue("M3 hole"); fp.SetPosition(V(*SO)); bk.Add(fp); FK["H1"]=fp
-KEEP=[[SO[0]-3.3,SO[1]-3.3,SO[0]+3.3,SO[1]+3.3]]+[padbox(p,.45) for r in("J27","J28") for p in FK[r].Pads()]       # the header pins come through to the parts' side
+KEEP=[[SO[0]-3.8,SO[1]-3.8,SO[0]+3.8,SO[1]+3.8]]+[padbox(p,.45) for r in("J27","J28") for p in FK[r].Pads()]       # the header pins come through to the parts' side
 ROLES=sorted(CP[0],key=str); TA=[CP[0][r] for r in ROLES]; N=len(TA)
 gen=lambda n:re.sub(r"_A$","_*",n)
 VAR=[[(a,hw,hh,[(dx,dy,gen(n),num,th,pr) for dx,dy,n,num,th,pr in pd]) for a,hw,hh,pd in geom(FK,r)] for r in TA]

@@ -1,5 +1,5 @@
 """Check kicad/292-panel.kicad_pcb against gen_panel.py (panel/292_panel_ink.json) and against the main board
-(kicad/292.kicad_pcb). Run with KiCad's own python3; a path argument checks a trial board instead (no stamp). As 258/tools/check_panel_pcb.py.
+(kicad/292-control.kicad_pcb, card version). Run with KiCad's own python3; a path argument checks a trial board instead (no stamp). As 258/tools/check_panel_pcb.py.
 
   - board as generated (stamp), 1.6 mm, outline 16 HP
   - no parts, no tracks; on the back one solid copper area without a net, between the rails
@@ -7,7 +7,7 @@
     slot and the outline; every gold opening on copper; gold >= 0.2 mm wide; silk 0.3 mm off the gold; a gold land under
     every jack; black mask between gold >= MIN_DAM; no front copper under the rack screw heads (RACK_CLEAR, 2026-12-06)
   - every round hole and rack slot of gen_panel.py, no more
-  - every panel part of the main board sits under its hole: 17 jacks, 4 OFFSET pots, 4 mode toggles, 8 mode LEDs, the power lamp
+  - every panel part of the main board sits under its hole: 17 jacks, 4 OFFSET pots, 4 mode toggles, 8 mode LEDs (light pipes), the power lamp
   - ink kept off the holes and slots; every glyph, line and arrow head there; lines wide enough to print
   - black mask, white silkscreen, ENIG; DRC clean"""
 import hashlib
@@ -26,7 +26,7 @@ import panel_art as art_  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
-PCB, MAIN, STAMP = ROOT / "kicad/292-panel.kicad_pcb", ROOT / "kicad/292.kicad_pcb", ROOT / "kicad/.292-panel_pcb.sha256"
+PCB, MAIN, STAMP = ROOT / "kicad/292-panel.kicad_pcb", ROOT / "kicad/292-control.kicad_pcb", ROOT / "kicad/.292-panel_pcb.sha256"
 TRIAL = len(sys.argv) > 1                                    # a trial board (gen_panel_pcb.py out=...): no stamp
 if TRIAL:
     PCB = pathlib.Path(sys.argv[1]).resolve()
@@ -59,7 +59,7 @@ parts = {}
 for f in m.GetFootprints():
     r = f.GetReference()
     pad = lambda n: xy(f.FindPadByNumber(n).GetPosition())  # noqa: E731
-    if re.fullmatch(r"J\d+", r) and r != "J14":             # jack thread = S + 6.48 / 11.4 of S -> T
+    if re.fullmatch(r"J([1-9]|1[0-35-8])", r):               # jack thread = S + 6.48 / 11.4 of S -> T
         (sx, sy), (tx, ty) = pad("S"), pad("T")
         parts[r] = (sx + (tx - sx) * 6.48 / 11.4, sy + (ty - sy) * 6.48 / 11.4, 3.1, f.IsFlipped())
     elif r in ("RV1", "RV31", "RV61", "RV91"):              # pot bushing = midpoint of the two MP lugs
@@ -67,9 +67,9 @@ for f in m.GetFootprints():
         parts[r] = (sum(u for u, _ in lugs) / 2, sum(v for _, v in lugs) / 2, 3.6, f.IsFlipped())
     elif re.fullmatch(r"SW[1-4]", r):                       # toggle bushing over the common pin 2
         parts[r] = (*pad("2"), 2.5, f.IsFlipped())
-    elif f.GetValue() == "LED":                             # 3 mm LED: between its two leads
+    elif f.GetValue() == "LED":                             # mode LED: 0805 under the 3 mm light pipe (LEP3.0, hole 3.1)
         (ax, ay), (kx, ky) = pad("1"), pad("2")
-        parts[r] = ((ax + kx) / 2, (ay + ky) / 2, 1.6, f.IsFlipped())
+        parts[r] = ((ax + kx) / 2, (ay + ky) / 2, 1.55, f.IsFlipped())
     elif f.GetValue() == "PWR LED":                         # series power lamp: 0805 under the 2 mm light pipe
         (ax, ay), (kx, ky) = pad("1"), pad("2")
         parts[r] = ((ax + kx) / 2, (ay + ky) / 2, 1.0, f.IsFlipped())
@@ -98,9 +98,9 @@ def has(x, y, r, tol=.01):
     return any(math.dist((x, y), c[:2]) < tol and abs(c[2] - r) < .01 for c in circ)
 
 
-n = {r: sum(abs(c[2] - r) < .01 for c in circ) for r in (3.1, 3.6, 2.5, 1.6, 1.0)}
-ok(len(circ) == len(want) == 34 and all(has(*w) for w in want) and (n[3.1], n[3.6], n[2.5], n[1.6], n[1.0]) == (17, 4, 4, 8, 1),
-   f"{len(circ)} round holes at gen_panel positions: {n[3.1]} jacks (6.2 mm), {n[3.6]} pots (7.2), {n[2.5]} toggles (5.0), {n[1.6]} LEDs (3.2), {n[1.0]} power light pipe (2.0)")
+n = {r: sum(abs(c[2] - r) < .01 for c in circ) for r in (3.1, 3.6, 2.5, 1.55, 1.0)}
+ok(len(circ) == len(want) == 34 and all(has(*w) for w in want) and (n[3.1], n[3.6], n[2.5], n[1.55], n[1.0]) == (17, 4, 4, 8, 1),
+   f"{len(circ)} round holes at gen_panel positions: {n[3.1]} jacks (6.2 mm), {n[3.6]} pots (7.2), {n[2.5]} toggles (5.0), {n[1.55]} LED light pipes (3.1), {n[1.0]} power light pipe (2.0)")
 RK = [(x, y) for x in (7.5, 7.5 + 13 * 5.08) for y in (3, 125.5)]     # Doepfer rack-hole centres; slots 5.6 x 3.2 around them
 ok(len(arcs) == 8 and all(abs(a[2] - 1.6) < .01 for a in arcs) and all(sum(abs(a[1] - y) < .01 and abs(abs(a[0] - x) - 1.2) < .01 for a in arcs) == 2 for x, y in RK),
    "4 rack slots 5.6 x 3.2 (horizontal) on the Doepfer hole centres")
@@ -116,9 +116,9 @@ def capd(p, c):
 
 # ---- against the main board ----
 miss = [r for r, (x, y, rad, flipped) in sorted(parts.items()) if flipped or not has(x, y, rad, .05)]
-cnt = {k: sum(abs(v[2] - k) < .01 for v in parts.values()) for k in (3.1, 3.6, 2.5, 1.6, 1.0)}
-ok(not miss and (cnt[3.1], cnt[3.6], cnt[2.5], cnt[1.6], cnt[1.0]) == (17, 4, 4, 8, 1),
-   f"every panel hole has its part on the main board (front side, within 0.05 mm): {cnt[3.1]} jacks, {cnt[3.6]} pots, {cnt[2.5]} toggles, {cnt[1.6]} LEDs, {cnt[1.0]} power lamp {miss}")
+cnt = {k: sum(abs(v[2] - k) < .01 for v in parts.values()) for k in (3.1, 3.6, 2.5, 1.55, 1.0)}
+ok(not miss and (cnt[3.1], cnt[3.6], cnt[2.5], cnt[1.55], cnt[1.0]) == (17, 4, 4, 8, 1),
+   f"every panel hole has its part on the main board (front side, within 0.05 mm): {cnt[3.1]} jacks, {cnt[3.6]} pots, {cnt[2.5]} toggles, {cnt[1.55]} LEDs, {cnt[1.0]} power lamp {miss}")
 # ---- back ----
 cu = [d for d in draw if d.GetLayer() == pcbnew.B_Cu]
 pts, area = [], 0
