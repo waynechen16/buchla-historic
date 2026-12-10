@@ -106,11 +106,13 @@ for n in T.iter("net"):
         pin[(k.get("ref"), k.get("pin"))] = ni
 
 # vendor STEP models in kicad/258.3dshapes (KiCad's own library has none): file, offset, rotation. The jack is
-# 206's model and fit (same footprint). Bourns' 3224W file
+# 206's model, placed by its thread: the thread 6.48 mm from the sleeve pin as Thonk's PJ398SM drawing and the footprint
+# have it (2026-12-10; 206's 7.35 put the model's pins on the pads, but the model's pins are not where the drawing has
+# them, so its thread sat 0.87 mm off the panel hole in 3D). Bourns' 3224W file
 # is in inches with the body toward -Z: turned 180 about X; offset fitted so the wiper tab sits on pad 2 and the body
 # is centred on the pads
 M3D = {"Potentiometer_Bourns_3224W_Vertical": ("Bourns_3224W.stp", (.32, .26, 0), (180, 0, 0)),
-       "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -7.35, 0), (-90, 0, 180)),   # as 206
+       "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -6.48, 0), (-90, 0, 180)),
        # Alpha's model has the shaft at its origin and the pins toward -Y: turned 90, moved onto the footprint's shaft
        "Potentiometer_Alpha_RD901F-40-00D_Single_Vertical": ("Alpha_RD901F-40-15R1.step", (7.5, -2.5, 0), (0, 0, 90))}
 FP = {}
