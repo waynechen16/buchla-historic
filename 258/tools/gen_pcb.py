@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 import pcbnew
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent / "series")); import models3d   # series 3D models (series/models3d.py)
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 FPL = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 FR = "/Users/wayne/Documents/KiCad/7.0/3rdparty/plugins/app_freerouting_kicad-plugin/jar/freerouting-1.9.0.jar"
@@ -105,14 +106,12 @@ for n in T.iter("net"):
     for k in n.iter("node"):
         pin[(k.get("ref"), k.get("pin"))] = ni
 
-# vendor STEP models in kicad/258.3dshapes (KiCad's own library has none): file, offset, rotation. The jack is
-# 206's model, placed by its thread: the thread 6.48 mm from the sleeve pin as Thonk's PJ398SM drawing and the footprint
-# have it (2026-12-10; 206's 7.35 put the model's pins on the pads, but the model's pins are not where the drawing has
-# them, so its thread sat 0.87 mm off the panel hole in 3D). Bourns' 3224W file
+# vendor STEP models in kicad/258.3dshapes (KiCad's own library has none): file, offset, rotation. The jack comes from
+# the series table (series/models3d.py, 2026-12-10): its copy of the maker's model has the pins moved onto the datasheet,
+# so with the thread 6.48 mm from the sleeve pin both the thread (panel hole) and the pins (pads) line up. Bourns' 3224W file
 # is in inches with the body toward -Z: turned 180 about X; offset fitted so the wiper tab sits on pad 2 and the body
 # is centred on the pads
 M3D = {"Potentiometer_Bourns_3224W_Vertical": ("Bourns_3224W.stp", (.32, .26, 0), (180, 0, 0)),
-       "Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles": ("PJ398SM_WQP518MA.step", (0, -6.48, 0), (-90, 0, 180)),
        # Alpha's model has the shaft at its origin and the pins toward -Y: turned 90, moved onto the footprint's shaft
        "Potentiometer_Alpha_RD901F-40-00D_Single_Vertical": ("Alpha_RD901F-40-15R1.step", (7.5, -2.5, 0), (0, 0, 90))}
 FP = {}
@@ -121,6 +120,7 @@ for c in comps:
     lib, name = c.find("footprint").text.split(":")
     fp = pcbnew.FootprintLoad(f"{FPL}/{lib}.pretty", name)
     fp.SetFPID(pcbnew.LIB_ID(lib, name))
+    models3d.attach(fp)                                  # jacks: series/3dshapes
     if name in M3D:
         f_, o_, r_ = M3D[name]
         fp.Models().clear(); m3 = pcbnew.FP_3DMODEL(); m3.m_Filename = "${KIPRJMOD}/258.3dshapes/" + f_
