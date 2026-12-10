@@ -30,6 +30,6 @@ Buchla 歷史模組的 Eurorack 3U 重建系列。純類比硬體專案，**與 
 - 281 三片板組合 3D：`281/tools/gen_assembly.py`（KiCad 內附 python3，只讀板檔）→ `281/docs/3d/281_3d_assembly_*.png` 與 `281_assembly.step.zip`；kicad-cli render 要加 `--use-board-stackup-colors` 面板才是黑底金字
 - 281 面板模擬圖由 `281/tools/gen_panel.py` 產生 `281/panel/281_review.svg/.png`（含零件 courtyard 與面板正面的重疊檢查，必須印出 overlaps: none），同時匯出 `281/panel/281_panel_ink.json`
 - 281 PCB 面板由 `281/tools/gen_panel_pcb.py` 產生 `281/kicad/281-panel.kicad_pcb`（KiCad 內附 python3；先跑 gen_panel.py；系列風格「樂譜」，共用 `series/panel_art.py`；主題 envelope，`theme=` 加 `out=` 產生試作板；`--render` 重畫 `281_panel_pcb_front/back.png`；手改後拒絕覆蓋）；改完跑 `281/tools/check_panel_pcb.py`，必須 ALL PASS
-- 系列共用 3D 模型在 `series/3dshapes/`，對照表在 `series/models3d.py` 的 `MODELS`（KiCad 內建庫沒有 WQP-PJ398SM 插孔的模型）。**每個模組**的 gen_pcb 載入封裝後要呼叫 `models3d.attach(fp)`，check_pcb 要檢查 `models3d.missing(板檔)` 為空；隨時可跑 `python3 -I series/models3d.py <板檔>` 列出缺模型的零件。新零件沒有模型就把 STEP 放進 `series/3dshapes/` 並加一行 `MODELS`。206 的插孔也用系列模型（2026-12-09；推桿、撥桿仍在 `206.3dshapes`）
+- 系列共用 3D 模型在 `series/3dshapes/`，對照表在 `series/models3d.py` 的 `MODELS`（KiCad 內建庫沒有 WQP-PJ398SM 插孔的模型）。**每個模組**的 gen_pcb 載入封裝後要呼叫 `models3d.attach(fp)`，check_pcb 要檢查 `models3d.missing(板檔)` 為空；隨時可跑 `python3 -I series/models3d.py <板檔>` 列出缺模型的零件。新零件沒有模型就把 STEP 放進 `series/3dshapes/` 並加一行 `MODELS`。206 的插孔也用系列模型（2026-12-09；推桿、撥桿仍在 `206.3dshapes`）；292 的插孔、Alpha 旋鈕、vactrol（`series/gen_step_vactrol.py`）也已在表裡，292 的 gen_pcb／check_pcb 還要接上（2026-12-10）
 - `reference/` 唯讀
 - KiCad CLI：`/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli`
