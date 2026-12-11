@@ -245,12 +245,12 @@ R305,10k,,0805,new,1=+12V_F 2=N_LED,
 RV101,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O1_SNI 2=O1_W1 3=O1_SNG,panel CV1 +/- ; value not on B2580C
 RV102,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O1_SNI 2=O1_W2 3=O1_SNG,panel CV2 +/- ; value not on B2580C
 RV103,10kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=AGND 2=O1_WF 3=O1_REFP,panel FREQ
-RV104,50k,,Alpha 9mm vertical,new,1=O1_NFI 2=O1_REFN 3=O1_REFN,panel FINE rheostat (set 50%)
+RV104,50kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O1_NFI 2=O1_REFN 3=O1_REFN,panel FINE rheostat (set 50%)
 RV106,100kA,"Alpha RD901F 9 mm, audio (log) taper",Alpha 9mm vertical,new,1=AGND 2=O1_WFM 3=O1_FMIN,panel FM depth
 RV201,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O2_SNI 2=O2_W1 3=O2_SNG,panel CV1 +/- ; value not on B2580C
 RV202,100kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O2_SNI 2=O2_W2 3=O2_SNG,panel CV2 +/- ; value not on B2580C
 RV203,10kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=AGND 2=O2_WF 3=O2_REFP,panel FREQ
-RV204,50k,,Alpha 9mm vertical,new,1=O2_NFI 2=O2_REFN 3=O2_REFN,panel FINE rheostat (set 50%)
+RV204,50kB,"Alpha RD901F 9 mm, linear taper",Alpha 9mm vertical,new,1=O2_NFI 2=O2_REFN 3=O2_REFN,panel FINE rheostat (set 50%)
 RV206,100kA,"Alpha RD901F 9 mm, audio (log) taper",Alpha 9mm vertical,new,1=AGND 2=O2_WFM 3=O2_FMIN,panel FM depth
 U101,LM4040AIM3-10.0,"shunt reference 10.000 V, 0.1%",SOT-23,new,1=O1_REFP 2=AGND 3=AGND,"+10 V reference (cathode to REFP); pin 1 cathode, 2 anode (verify)"
 U102,LM4040AIM3-10.0,"shunt reference 10.000 V, 0.1%",SOT-23,new,1=AGND 2=O1_REFN 3=O1_REFN,"-10 V reference (anode to REFN); pin 1 cathode, 2 anode (verify)"

@@ -120,7 +120,8 @@ def rows_for_cell(n):
         elif kind == "VAR":  # trimmer or panel pot wired as rheostat: pin 2 (wiper) tied to pin 3
             panel = r in PANEL
             pkg = "Alpha 9mm vertical" if panel else "Bourns 3224W"
-            rows.append((ref(r), fmt(val), "", pkg, tag,
+            # panel rheostat (FINE, 2026-12-12): linear, so the offset (current through R4 + RV4) follows the knob evenly
+            rows.append((ref(r), fmt(val) + ("B" if panel else ""), "Alpha RD901F 9 mm, linear taper" if panel else "", pkg, tag,
                          {"1": net(nodes[0]), "2": net(nodes[1]), "3": net(nodes[1])}, note))
         elif kind == "POT":
             panel = r in PANEL

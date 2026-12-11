@@ -3616,7 +3616,7 @@
 				)
 			)
 		)
-		(property "Value" "50k"
+		(property "Value" "50kB"
 			(at 0 9.86 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -3654,7 +3654,7 @@
 				)
 			)
 		)
-		(property "Part" ""
+		(property "Part" "Alpha RD901F 9 mm, linear taper"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -8044,7 +8044,7 @@
 				)
 			)
 		)
-		(property "Value" "50k"
+		(property "Value" "50kB"
 			(at 0 9.86 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -8082,7 +8082,7 @@
 				)
 			)
 		)
-		(property "Part" ""
+		(property "Part" "Alpha RD901F 9 mm, linear taper"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
