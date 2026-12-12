@@ -32,8 +32,10 @@
   document.addEventListener("DOMContentLoaded", function () {
     pristine = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     var saved = block("erb-edits");
-    var cbs = rd("bomCheckboxes");                             // the browser remembers the checkbox list: drop the old one
-    if (cbs !== null && cbs.split(",").indexOf(GONE) >= 0) wr("bomCheckboxes", config.checkboxes);
+    var cbs = rd("bomCheckboxes");                             // the browser remembers the checkbox list: drop an old one
+    if (cbs !== null && (cbs.split(",").indexOf(GONE) >= 0 ||   // (one with a removed box, or without a box added since,
+        config.checkboxes.split(",").some(function (c) { return cbs.split(",").indexOf(c) < 0; })))   // e.g. 備料 2026-12-12)
+      wr("bomCheckboxes", config.checkboxes);
     if (saved && rd("erb_loadedFrom") !== saved.savedAt) {      // a saved copy opened for the first time: it wins
       for (var k in saved.checkboxes) if (k !== GONE) wr("checkbox_" + k, saved.checkboxes[k]);
       COLS.forEach(function (c) { wr(c.store, JSON.stringify(saved[c.key] || {})); });

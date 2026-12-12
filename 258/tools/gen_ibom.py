@@ -5,7 +5,7 @@ Uses the InteractiveHtmlBom plugin installed for KiCad 7 (v2.8), patched in a te
 (the installed plugin is not touched). Part, Package and Note come from the schematic netlist (kicadxml). A "Fit" field says who
 fits each part: on the one-side VCO card "JLCPCB" for what the JLCPCB files place and is selected in the order, "hand" for the rest
 (fab/258_handfit.csv, the parts left unselected on purpose below, and every through-hole part); the control board is all by hand.
-Checkboxes Sourced and Placed. "JLCPCB Quote" is each JLCPCB line's
+Checkboxes Sourced, 備料 (parts kitted for the build; 2026-12-12) and Placed. "JLCPCB Quote" is each JLCPCB line's
 extended price for the order as the cart showed it (docs/bom/258_vco_oneside_jlc_quote.csv, CART below); "Unit price" is what one
 fitted part costs (extended price / boards ordered / parts on one board) and, for every other part, a price filled in on the
 page; "Total" is worked out on the page as Unit price x Quantity (the parts in that row, on one board), and the header
@@ -136,7 +136,7 @@ with tempfile.TemporaryDirectory() as d:
         r = subprocess.run([sys.executable, str(p / "generate_interactive_bom.py"), "--no-browser", "--dest-dir", str(out), "--name-format", name,
                             "--include-tracks", "--include-nets", "--highlight-pin1", "all", "--extra-data-file", str(xml),
                             "--show-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price,Total,Sourced website,Note",
-                            "--group-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price", "--checkboxes", "Sourced,Placed", "--blacklist", "TP*", str(ROOT / f"kicad/{BOARDS[board]}.kicad_pcb")],
+                            "--group-fields", "Value,Footprint,Part,Fit,JLCPCB Quote,Unit price", "--checkboxes", "Sourced,備料,Placed", "--blacklist", "TP*", str(ROOT / f"kicad/{BOARDS[board]}.kicad_pcb")],
                            env={**os.environ, "INTERACTIVE_HTML_BOM_NO_DISPLAY": "1"}, capture_output=True, text=True)
         if r.returncode or not (out / f"{name}.html").exists():
             sys.exit(r.stdout[-2000:] + r.stderr[-2000:])
