@@ -26,8 +26,9 @@ POTS = [("FM", 22.1, 34.3, 7.5, -100), ("SHAPE", 42.9, 34.3, 7.5, -110), ("CV1",
 # jacks per oscillator (gen_panel.py) and their nut finish (SPEC: CV1, CV2, WAVE SHAPE black, FM and outputs nickel, V/oct grey)
 JACKS = [("CV1", 11.3, 17.0, "black"), ("FM", 22.1, 17.0, "nickel"), ("CV2", 32.4, 17.0, "black"), ("SHAPE", 42.9, 17.0, "black"),
          ("OUT1", 53.6, 17.0, "nickel"), ("OUT2", 63.9, 17.0, "nickel"), ("OUT3", 74.2, 17.0, "nickel"), ("VOCT", 7.0, 38.5, "grey")]
-# board stack (gen_assembly.py), mm; each exported board has its front copper at z 1.6
-Z_CONTROL = -(1.6 + 10.0 + 1.6)
+# board stack (gen_assembly.py), mm; each exported board (panel too) spans z 0..1.6, so the
+# panel back is z 0 and the control board's front sits 10 mm below it
+Z_CONTROL = -10.0 - 1.6
 Z_CARD = Z_CONTROL - 11.0 - 1.6
 
 
