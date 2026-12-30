@@ -231,6 +231,8 @@ except Exception as ex:  # CPU fallback
     print("GPU unavailable:", ex)
 sc.cycles.samples = 48 if cfg["quick"] else 384
 sc.cycles.use_denoising = True
+sc.cycles.use_auto_tile = True  # the full-size hero runs out of GPU memory in one tile
+sc.cycles.tile_size = 512
 sc.render.film_transparent = True
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 sc.view_settings.view_transform = "Filmic"; sc.view_settings.look = "High Contrast"
